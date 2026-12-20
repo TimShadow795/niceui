@@ -18,7 +18,7 @@ dc:'Discord ID',dc_h:'Статус покажется, если ты зашёл 
 clock:'Часы',tz:'Часовой пояс',gh:'GitHub ник',rb:'Roblox ID',vis:'Счётчик просмотров',add:'Добавить ссылку',lname:'Название',lsub:'Подпись',save:'Сохранить',saved:'Сохранено',err:'Ошибка: ',copied:'Ссылка скопирована',enter:'Войти',
 nf:'Такой страницы нет.',mk:'Создай свою',online:'В сети',idle:'Неактивен',dnd:'Не беспокоить',offline:'Не в сети',playing:'Играет',repos:'репозиториев',fol:'подписчиков',fing:'подписок',fri:'друзей',
 find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Discord',time:'Время',vish:'просмотров страницы',play:'Играет',pause:'Пауза',vrb:'Профиль Roblox',joined:'с',b_owner:'Владелец',b_verified:'Подтверждён',b_dev:'Разработчик',b_early:'Ранний',b_premium:'Премиум',b_bug:'Багхантер',b_og:'OG',b_mod:'Модератор',
-t_nicks:'Ники',nicks_used:'Использовано ников',nicks_full:'Лимит ников исчерпан. Напиши владельцу, чтобы увеличить.',nick_ph:'новый ник',aka:'А также',cap:'Пройди проверку, что ты не бот.',rate:'С вашего адреса уже создавали страницу. Попробуйте через 24 часа.'},
+t_nicks:'Ники',nicks_used:'Использовано ников',nicks_full:'Лимит ников исчерпан. Напиши владельцу, чтобы увеличить.',nick_ph:'новый ник',aka:'А также',cap:'Пройди проверку, что ты не бот.',rate:'С вашего адреса уже создавали страницу. Попробуйте через 24 часа.',e_warp:'Cloudflare WARP / VPN этого типа запрещён. Отключи его и попробуй снова.',e_rate_hwid:'С этого устройства уже создавали страницу. Попробуйте через 24 часа.',e_rate_ip:'С вашей сети создано слишком много страниц. Попробуйте через 24 часа.',e_email_used:'Эта почта уже использовалась.',e_banned:'Регистрация с этого устройства недоступна.',e_too_many:'Слишком много попыток. Подожди час.',e_cap:'Проверка на бота не пройдена, попробуй ещё раз.',e_server:'Ошибка сервера, попробуй позже.',e_bad:'Проверь email.',e_closed:'Регистрация недоступна. Обнови страницу.'},
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 8+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
 your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
@@ -30,17 +30,36 @@ dc:'Discord ID',dc_h:'Status shows if you joined the discord.gg/lanyard server. 
 clock:'Clock',tz:'Time zone',gh:'GitHub username',rb:'Roblox ID',vis:'Views counter',add:'Add link',lname:'Title',lsub:'Subtitle',save:'Save',saved:'Saved',err:'Error: ',copied:'Link copied',enter:'Enter',
 nf:'This page does not exist.',mk:'Create yours',online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline',playing:'Playing',repos:'repos',fol:'followers',fing:'following',fri:'friends',
 find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page views',play:'Playing',pause:'Paused',vrb:'View Roblox profile',joined:'joined',b_owner:'Owner',b_verified:'Verified',b_dev:'Developer',b_early:'Early',b_premium:'Premium',b_bug:'Bug hunter',b_og:'OG',b_mod:'Moderator',
-t_nicks:'Usernames',nicks_used:'Usernames used',nicks_full:'Username limit reached. Ask the owner to raise it.',nick_ph:'new username',aka:'Also known as',cap:'Complete the human check first.',rate:'A page was already created from your network. Try again in 24 hours.'}
+t_nicks:'Usernames',nicks_used:'Usernames used',nicks_full:'Username limit reached. Ask the owner to raise it.',nick_ph:'new username',aka:'Also known as',cap:'Complete the human check first.',rate:'A page was already created from your network. Try again in 24 hours.',e_warp:'Cloudflare WARP is not allowed. Turn it off and try again.',e_rate_hwid:'A page was already created from this device. Try again in 24 hours.',e_rate_ip:'Too many pages were created from your network. Try again in 24 hours.',e_email_used:'This email was already used.',e_banned:'Sign-up from this device is not available.',e_too_many:'Too many attempts. Wait an hour.',e_cap:'Human check failed, try again.',e_server:'Server error, try later.',e_bad:'Check your email.',e_closed:'Sign-up unavailable. Reload the page.'}
 };
 let lang=store.get('lang')||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 document.documentElement.lang=lang;
 const t=k=>L[lang][k]??L.en[k]??k;
+
+/* отпечаток устройства: в браузере настоящего HWID нет, собираем максимум стабильных признаков железа */
+async function getFp(){
+  const p=[navigator.platform,navigator.hardwareConcurrency,navigator.deviceMemory,navigator.maxTouchPoints,
+    screen.width+'x'+screen.height+'x'+screen.colorDepth,devicePixelRatio,
+    Intl.DateTimeFormat().resolvedOptions().timeZone,(navigator.languages||[navigator.language]).join(',')];
+  try{
+    const c=document.createElement('canvas');c.width=240;c.height=60;const x=c.getContext('2d');
+    x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,5,100,30);
+    x.fillStyle='#069';x.fillText('niceui,\u{1F311}\u00e9\u00df',4,18);p.push(c.toDataURL());
+  }catch(e){p.push('nc')}
+  try{
+    const g=document.createElement('canvas').getContext('webgl'),d=g.getExtension('WEBGL_debug_renderer_info');
+    p.push(d?g.getParameter(d.UNMASKED_VENDOR_WEBGL)+'|'+g.getParameter(d.UNMASKED_RENDERER_WEBGL):'nw');
+    p.push(g.getParameter(g.MAX_TEXTURE_SIZE),g.getParameter(g.MAX_VIEWPORT_DIMS));
+  }catch(e){p.push('nw')}
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.join('|')));
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
 document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Language">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${({ru:'Русский',en:'English'})[k]||k}</option>`).join('')}</select>`);
 $('.lg').onchange=e=>{store.set('lang',e.target.value);location.reload()};
 
 const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace"};
 // вставь сюда Site Key из Cloudflare Turnstile (после этого включи капчу в Supabase)
-const TURNSTILE_SITEKEY='';
+const TURNSTILE_SITEKEY='0x4AAAAAAG5OajNrcTepC-d1';
 const RESERVED=['dashboard','login','admin','api','index','assets'];
 const WIDTH={narrow:'520px',normal:'760px',wide:'1040px'};
 const SHAPE={circle:'50%',round:'24%',square:'8px'};
@@ -83,23 +102,30 @@ async function home(){
   }
   $('#f').onsubmit=async e=>{
     e.preventDefault();
-    if(TURNSTILE_SITEKEY&&!tok)return msg(t('cap'));
+    if(!tok)return msg(t('cap'));
     const u=$('#u').value.trim().toLowerCase();
     if(!/^[a-z0-9_]{1,20}$/.test(u)||RESERVED.includes(u))return msg(t('err_nick'));
     const [{data:ex},{data:ex2}]=await Promise.all([
       sb.from('profiles').select('id').eq('username',u).maybeSingle(),
       sb.from('aliases').select('username').eq('username',u).maybeSingle()]);
     if(ex||ex2)return msg(t('taken'));
-    store.set('pend',u);
-    const {data,error}=await sb.auth.signUp({email:$('#e').value,password:$('#p').value,options:{captchaToken:tok||undefined}});
+    // 1) билет от нашего Worker: проверка WARP, Turnstile и лимитов 24ч по устройству/IP
+    let r,tk={};
+    try{
+      r=await fetch('/api/ticket',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({email:$('#e').value.trim(),fp:await getFp(),token:tok})});
+      tk=await r.json().catch(()=>({}));
+    }catch(err){resetCap();return msg(t('e_server'))}
     resetCap();
-    if(error)return msg(error.message);
+    if(!r.ok||!tk.ticket){const k='e_'+(tk.error||'server');return msg(t(k)===k?t('e_server'):t(k))}
+    // 2) обычный signUp, но Supabase пропустит его только с валидным билетом (Auth Hook)
+    store.set('pend',u);
+    const {data,error}=await sb.auth.signUp({email:$('#e').value.trim(),password:$('#p').value,options:{data:{ticket:tk.ticket}}});
+    if(error)return msg(/rate_limit/.test(error.message)?t('rate'):/signup_closed/.test(error.message)?t('e_closed'):error.message);
     if(data.session)location.href='/dashboard';else msg(t('mail'));
   };
   $('#log').onclick=async()=>{
-    if(TURNSTILE_SITEKEY&&!tok)return msg(t('cap'));
-    const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value,options:{captchaToken:tok||undefined}});
-    resetCap();
+    const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value});
     if(error)return msg(t('bad'));
     location.href='/dashboard';
   };
