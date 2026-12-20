@@ -132,7 +132,7 @@ const L={
 ru:{name:'Русский',tag:'Своя страница с музыкой, ссылками, Discord-статусом и виджетами. Бесплатно.',nick:'Ник для новой страницы',email:'Email',pass:'Пароль, минимум 6 символов',create:'Создать страницу',login:'Войти',
 err_nick:'Ник: 1–20 символов, только a–z, 0–9 и _ (и не служебное слово).',taken:'Этот ник уже занят.',bad:'Неверный email или пароль.',mail:'Мы отправили письмо. Подтверди почту и нажми «Войти».',
 your:'Твоя страница',open:'Открыть',out:'Выйти',views:'просмотров',name:'Имя',bio:'Описание',avatar:'Аватар',bg:'Фон',bg_h:'Картинка, gif или видео mp4/webm',music:'Музыка',music_h:'Файл mp3/ogg/wav. Играет после нажатия «Войти» на странице',track:'Название трека',
-upl:'Загрузить',uping:'Загрузка…',big:'Файл больше 25 МБ',upok:'Загружено. Нажми «Сохранить»',link_h:'Файл до 25 МБ',del:'Удалить',has:'Файл загружен',site:'Свой сайт',
+upl:'Загрузить',uping:'Загрузка…',big:'Файл слишком большой',upok:'Загружено. Нажми «Сохранить»',link_h:'Картинка до 3 МБ, музыка до 8 МБ, видео до 10 МБ',del:'Удалить',has:'Файл загружен',site:'Свой сайт',
 t_prof:'Профиль',t_look:'Внешний вид',t_fx:'Эффекты',t_wid:'Виджеты',t_links:'Ссылки',
 accent:'Цвет акцента',font:'Шрифт',shape:'Форма аватара',circle:'Круг',round:'Скругление',square:'Квадрат',lstyle:'Стиль ссылок',glass:'Стекло',solid:'Залитые',outline:'Контур',blur:'Размытие панелей',dim:'Затемнение фона',width:'Ширина страницы',narrow:'Узкая',normal:'Средняя',wide:'Широкая',
 glitch:'Глитч на имени',grain:'Плёночное зерно',particles:'Частицы',cursor:'Свой курсор',tilt:'Наклон панелей за мышью',type:'Печатающийся текст',type_h:'Каждая строка с новой строки',
@@ -143,7 +143,7 @@ find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Dis
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 6+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
 your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
-upl:'Upload',uping:'Uploading…',big:'File is over 25 MB',upok:'Uploaded. Press “Save”',link_h:'File up to 25 MB',del:'Remove',has:'File uploaded',site:'Website',
+upl:'Upload',uping:'Uploading…',big:'File is too large',upok:'Uploaded. Press “Save”',link_h:'Images up to 3 MB, music up to 8 MB, video up to 10 MB',del:'Remove',has:'File uploaded',site:'Website',
 t_prof:'Profile',t_look:'Look',t_fx:'Effects',t_wid:'Widgets',t_links:'Links',
 accent:'Accent color',font:'Font',shape:'Avatar shape',circle:'Circle',round:'Rounded',square:'Square',lstyle:'Link style',glass:'Glass',solid:'Filled',outline:'Outline',blur:'Panel blur',dim:'Background dimming',width:'Page width',narrow:'Narrow',normal:'Medium',wide:'Wide',
 glitch:'Glitch on name',grain:'Film grain',particles:'Particles',cursor:'Custom cursor',tilt:'Panels tilt with the mouse',type:'Typing text',type_h:'One line per row',
@@ -262,7 +262,7 @@ async function dash(){
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=e=>{
     e.preventDefault();const f=document.createElement('input');f.type='file';f.accept=b.dataset.acc;
     f.onchange=async()=>{
-      const file=f.files[0];if(!file)return;if(file.size>25e6)return msg(t('big'));
+      const file=f.files[0];if(!file)return;const lim=file.type.startsWith('image/')?3e6:file.type.startsWith('audio/')?8e6:10e6;if(file.size>lim)return msg(t('big')+' ('+lim/1e6+' MB)');
       const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
       const key=`${session.user.id}/${b.dataset.up}-${Date.now()}.${ext}`;
       b.textContent=t('uping');
