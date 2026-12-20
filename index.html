@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--line:rgba(255,255,255,.16);--bone:#f5f5f5;--mute:#9b9b9b;--ac:#fff;--ff:Syne,sans-serif;--bl:14px;--br:.45}
+:root{--bg:#000;--line:rgba(255,255,255,.16);--bone:#f5f5f5;--mute:#9b9b9b;--ac:#fff;--ff:Syne,sans-serif;--bl:14px;--br:.45;--mw:1040px;--mx:0;--my:0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--bone);font:400 1rem/1.5 Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
 a{color:inherit}
@@ -28,55 +28,94 @@ button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(-
 .row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1}
 .lg{position:fixed;top:.8rem;right:.8rem;z-index:60;width:auto;padding:.4rem .6rem;font-size:.85rem}
 
-.dash{max-width:640px;margin:0 auto;padding:3.2rem 1.25rem 5rem;display:grid;gap:1.1rem}
+/* editor */
+.dash{max-width:660px;margin:0 auto;padding:3.2rem 1.25rem 5rem;display:grid;gap:1.1rem}
 .dash h2{font:800 1.7rem Syne}
-.dash h3{font:800 1.15rem Syne;margin-top:.8rem;padding-top:1rem;border-top:1px solid var(--line)}
 .dash label{display:grid;gap:.35rem;font-weight:700;font-size:.9rem}
 .dash label small{font-weight:400;color:var(--mute)}
 .chk{display:flex!important;align-items:center;gap:.6rem}
-.lrow{display:grid;grid-template-columns:1fr 2fr auto;gap:.5rem;margin-bottom:.5rem}
+.tabs{display:flex;gap:.4rem;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:.7rem}
+.tabs button{background:none;color:var(--mute);border:1px solid transparent;padding:.5rem .9rem;flex:none}
+.tabs button.on{color:#000;background:var(--bone)}
+.dash section{display:none;gap:1.1rem}.dash section.on{display:grid}
+.up{display:flex;gap:.5rem}.up button{flex:none}
+.lrow{display:grid;grid-template-columns:1fr 1fr auto auto;gap:.5rem;margin-bottom:.8rem}
+.lrow .lu{grid-column:1/-1}
 .top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
 .save{position:sticky;bottom:1rem}
 
-.prof{min-height:100vh;display:grid;place-items:center;padding:3rem 1rem;position:relative;font-family:var(--ff)}
+/* profile */
+.prof{min-height:100vh;position:relative;font-family:var(--ff)}
 .bgm{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(var(--br));z-index:0}
 #fx{position:fixed;inset:0;z-index:1;pointer-events:none}
 .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.pcard{position:relative;z-index:2;width:min(480px,100%);text-align:center;background:rgba(10,10,10,.55);border:1px solid var(--line);border-radius:22px;padding:2rem 1.4rem;backdrop-filter:blur(var(--bl));-webkit-backdrop-filter:blur(var(--bl));transition:transform .15s}
-.av{width:112px;height:112px;object-fit:cover;margin:0 auto 1rem;display:block;border:2px solid var(--ac);box-shadow:0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)}
-.pcard h1{font:800 clamp(1.8rem,8vw,2.6rem)/1.1 var(--ff);letter-spacing:-.02em;overflow-wrap:anywhere}
-.tw{min-height:1.6em;margin-top:.5rem;color:var(--mute);font-family:Manrope,sans-serif}
-.tw::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ac);margin-left:3px;vertical-align:-.15em;animation:bl 1s steps(2) infinite}
+.wrap{position:relative;z-index:5;max-width:var(--mw);margin:0 auto;padding:clamp(1.5rem,5vw,3.5rem) 1.25rem 4rem}
+.hero{text-align:center;padding:1rem 0 2rem}
+.avatar{width:112px;height:112px;margin:0 auto 1.2rem;position:relative;display:grid;place-items:center;font:800 2.6rem Syne;background:#0c0c0c;border:2px solid var(--ac);box-shadow:0 0 30px color-mix(in srgb,var(--ac) 45%,transparent)}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.sd{position:absolute;right:2px;bottom:2px;width:20px;height:20px;border-radius:50%;border:4px solid #000;background:#6b6785}
+.sd.online,.dot.online{background:#3ddc97}.sd.idle,.dot.idle{background:#f5b942}.sd.dnd,.dot.dnd{background:#ed4245}
+.hero h1{font:800 clamp(2.2rem,10vw,6rem)/1.05 var(--ff);letter-spacing:-.02em;overflow-wrap:anywhere;
+  text-shadow:calc(var(--mx)*-10px) calc(var(--my)*-8px) 0 color-mix(in srgb,var(--ac) 20%,transparent),calc(var(--mx)*-22px) calc(var(--my)*-16px) 0 color-mix(in srgb,var(--ac) 9%,transparent)}
+.tw{min-height:1.7em;margin-top:.8rem;font:500 1.1rem Manrope,sans-serif;color:var(--mute)}
+.tw::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--ac);margin-left:3px;vertical-align:-.2em;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:0}}
-.pcard p.b{color:var(--mute);margin:.6rem 0 1.3rem;white-space:pre-line;font-family:Manrope,sans-serif}
-.pl{display:grid;gap:.6rem}
-.pl a{padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.4);text-decoration:none;font:700 1rem Manrope;transition:border-color .2s,transform .2s}
-.pl a:hover{border-color:var(--ac);transform:translateY(-2px)}
-.ls-solid a{background:var(--ac);color:#000;border-color:var(--ac)}
-.ls-outline a{background:none;border-color:var(--ac)}
-.wg{display:grid;gap:.6rem;margin-top:1rem;text-align:left}
-.w{display:flex;align-items:center;gap:.8rem;padding:.8rem;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.4);font-family:Manrope,sans-serif;min-width:0}
-.w>div{min-width:0}
-.w img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
-.w b{display:block}
-.w small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero p.b{max-width:560px;margin:.8rem auto 0;color:var(--mute);white-space:pre-line;font-family:Manrope,sans-serif}
+.grid{display:grid;gap:1rem}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1rem}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:1rem}
+.g2:empty,.g3:empty,#rbbox:empty{display:none}
+.panel{position:relative;background:rgba(10,10,10,.6);border:1px solid var(--line);border-radius:18px;padding:1.3rem;backdrop-filter:blur(var(--bl));-webkit-backdrop-filter:blur(var(--bl));transition:border-color .3s,transform .15s;font-family:Manrope,sans-serif;min-width:0}
+.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(380px circle at var(--sx,50%) var(--sy,50%),color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%)}
+.panel:hover::before{opacity:1}.panel:hover{border-color:color-mix(in srgb,var(--ac) 55%,transparent)}
+.panel h2{font:700 .95rem Manrope;color:var(--mute);margin-bottom:.9rem}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:.8rem}
+.link{display:flex;align-items:center;gap:.9rem;padding:.9rem 1rem;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.45);text-decoration:none;transition:transform .2s,border-color .2s;min-width:0}
+.link:hover{transform:translateY(-3px);border-color:var(--ac)}
+.link .ic{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.92);display:grid;place-items:center;flex:none}
+.link .ic img{width:22px;height:22px}
+.link span{min-width:0}.link b{display:block;font-weight:700}
+.link em{display:block;font-style:normal;font-size:.82rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-solid .link{background:var(--ac);color:#000;border-color:var(--ac)}.ls-solid .link em{color:#333}
+.ls-outline .link{background:none;border-color:var(--ac)}
+.now{display:flex;gap:1rem;align-items:center}
+.disc{width:64px;height:64px;border-radius:50%;flex:none;background:conic-gradient(#111,#777,#111,#bbb,#111);border:1px solid var(--line);position:relative;animation:spin 5s linear infinite;animation-play-state:paused}
+.disc::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#000}
+.playing .disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.now b{display:block}.now small{color:var(--mute)}
+#viz{width:100%;height:64px;display:block;margin:1rem 0 .6rem}
+.ctrl{display:flex;align-items:center;gap:.7rem}
+.ctrl button{width:42px;height:42px;border-radius:50%;padding:0;flex:none}
+.ctrl input[type=range]{flex:1;min-width:0}.ctrl .vol{flex:0 0 70px}
+.time{font-size:.78rem;color:var(--mute);font-variant-numeric:tabular-nums}
+.who{display:flex;align-items:center;gap:.9rem}
+.who img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.who>div{min-width:0}.who small{color:var(--mute);display:block}
 .dav{position:relative;flex:none}
 .dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:3px solid #111;background:#6b6785}
-.dot.online{background:#3ddc97}.dot.idle{background:#f5b942}.dot.dnd{background:#ed4245}
-.clk{font:800 1.9rem Syne;font-variant-numeric:tabular-nums}
-.meta{margin-top:1.2rem;font-size:.85rem;color:var(--mute);font-family:Manrope,sans-serif}
+.rb{display:flex;gap:1.2rem;flex-wrap:wrap}
+.rb .big{width:170px;height:170px;border-radius:16px;object-fit:cover;background:#0c0c0c;border:1px solid var(--line)}
+.rb>div{flex:1;min-width:220px}
+.rb h3{font:800 1.7rem Syne}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.9rem 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:.5rem;text-align:center;background:rgba(0,0,0,.4)}
+.stat b{display:block;font:800 1.15rem Syne}.stat small{color:var(--mute);font-size:.72rem}
+.clock{font:800 clamp(1.9rem,3.3vw,2.7rem) Syne;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock small{font-size:.42em;color:var(--mute);margin-left:.4em}
+.sub{color:var(--mute);font-size:.9rem;margin-top:.3rem}
+.foot{text-align:center;margin-top:2rem;font-size:.85rem;color:var(--mute);font-family:Manrope,sans-serif}
 .glitch{animation:glitch 6s infinite}
 @keyframes glitch{0%,93%,100%{transform:none;filter:none}94%{transform:translate(-3px,1px);filter:drop-shadow(3px 0 var(--ac)) drop-shadow(-3px 0 #555)}96%{transform:translate(3px,-1px);filter:drop-shadow(-3px 0 var(--ac)) drop-shadow(3px 0 #555)}98%{transform:none;filter:none}}
 #gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000;transition:opacity .8s,visibility .8s}
 #gate.gone{opacity:0;visibility:hidden}
 #gate button{background:none;color:var(--bone);font:800 clamp(1.4rem,5vw,2.2rem) Syne;border-bottom:2px solid var(--ac);border-radius:0;padding:.6rem 1.2rem}
-#mus{position:fixed;left:1rem;bottom:1rem;z-index:10;width:44px;height:44px;border-radius:50%;padding:0}
 body.cc,body.cc *{cursor:none}
 #c1,#c2{position:fixed;left:0;top:0;z-index:100;pointer-events:none;border-radius:50%}
 #c1{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--ac)}
 #c2{width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid var(--ac)}
 @media(hover:none){#c1,#c2{display:none}body.cc,body.cc *{cursor:auto}}
-@media(prefers-reduced-motion:reduce){.glitch{animation:none}}
+@media(prefers-reduced-motion:reduce){.glitch,.disc{animation:none}}
 </style>
 </head>
 <body>
@@ -90,20 +129,26 @@ const $=(s,e=document)=>e.querySelector(s),app=$('#app');
 const L={
 ru:{name:'Русский',tag:'Своя страница с музыкой, ссылками, Discord-статусом и виджетами. Бесплатно.',nick:'Ник для новой страницы',email:'Email',pass:'Пароль, минимум 6 символов',create:'Создать страницу',login:'Войти',
 err_nick:'Ник: 1–20 символов, только a–z, 0–9 и _ (и не служебное слово).',taken:'Этот ник уже занят.',bad:'Неверный email или пароль.',mail:'Мы отправили письмо. Подтверди почту и нажми «Войти».',
-your:'Твоя страница',open:'Открыть',out:'Выйти',views:'просмотров',name:'Имя',bio:'Описание',avatar:'Аватар',img_h:'Ссылка на картинку',bg:'Фон',bg_h:'Ссылка на картинку, gif или видео mp4/webm',music:'Музыка',music_h:'Ссылка на mp3. Играет после нажатия «Войти» на странице',
-s_look:'Внешний вид',s_fx:'Эффекты',s_wid:'Виджеты',s_links:'Ссылки',accent:'Цвет акцента',font:'Шрифт',shape:'Форма аватара',circle:'Круг',round:'Скругление',square:'Квадрат',lstyle:'Стиль ссылок',glass:'Стекло',solid:'Залитые',outline:'Контур',blur:'Размытие карточки',dim:'Затемнение фона',
-glitch:'Глитч на имени',grain:'Плёночное зерно',particles:'Частицы',cursor:'Свой курсор',tilt:'Наклон карточки за мышью',type:'Печатающийся текст',type_h:'Каждая строка с новой строки',
+your:'Твоя страница',open:'Открыть',out:'Выйти',views:'просмотров',name:'Имя',bio:'Описание',avatar:'Аватар',bg:'Фон',bg_h:'Картинка, gif или видео mp4/webm',music:'Музыка',music_h:'Файл mp3/ogg/wav. Играет после нажатия «Войти» на странице',track:'Название трека',
+upl:'Загрузить',uping:'Загрузка…',big:'Файл больше 25 МБ',upok:'Загружено. Нажми «Сохранить»',link_h:'Вставь ссылку или загрузи файл (до 25 МБ)',
+t_prof:'Профиль',t_look:'Внешний вид',t_fx:'Эффекты',t_wid:'Виджеты',t_links:'Ссылки',
+accent:'Цвет акцента',font:'Шрифт',shape:'Форма аватара',circle:'Круг',round:'Скругление',square:'Квадрат',lstyle:'Стиль ссылок',glass:'Стекло',solid:'Залитые',outline:'Контур',blur:'Размытие панелей',dim:'Затемнение фона',width:'Ширина страницы',narrow:'Узкая',normal:'Средняя',wide:'Широкая',
+glitch:'Глитч на имени',grain:'Плёночное зерно',particles:'Частицы',cursor:'Свой курсор',tilt:'Наклон панелей за мышью',type:'Печатающийся текст',type_h:'Каждая строка с новой строки',
 dc:'Discord ID',dc_h:'Статус покажется, если ты зашёл на сервер discord.gg/lanyard. ID: настройки → Расширенные → режим разработчика → ПКМ по себе → Копировать ID',dc_off:'Статус выключен: зайди на discord.gg/lanyard',
-clock:'Часы',tz:'Часовой пояс',gh:'GitHub ник',rb:'Roblox ID',add:'Добавить ссылку',lname:'Название',save:'Сохранить',saved:'Сохранено',err:'Ошибка: ',copied:'Ссылка скопирована',enter:'Войти',
-nf:'Такой страницы нет.',mk:'Создай свою',online:'В сети',idle:'Неактивен',dnd:'Не беспокоить',offline:'Не в сети',playing:'Играет',repos:'репозиториев',fol:'подписчиков',fri:'друзей'},
+clock:'Часы',tz:'Часовой пояс',gh:'GitHub ник',rb:'Roblox ID',vis:'Счётчик просмотров',add:'Добавить ссылку',lname:'Название',lsub:'Подпись',save:'Сохранить',saved:'Сохранено',err:'Ошибка: ',copied:'Ссылка скопирована',enter:'Войти',
+nf:'Такой страницы нет.',mk:'Создай свою',online:'В сети',idle:'Неактивен',dnd:'Не беспокоить',offline:'Не в сети',playing:'Играет',repos:'репозиториев',fol:'подписчиков',fing:'подписок',fri:'друзей',
+find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Discord',time:'Время',vish:'просмотров страницы',play:'Играет',pause:'Пауза',vrb:'Профиль Roblox',joined:'с'},
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 6+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
-your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',img_h:'Link to an image',bg:'Background',bg_h:'Link to an image, gif or mp4/webm video',music:'Music',music_h:'Link to an mp3. Plays after the visitor presses “Enter”',
-s_look:'Look',s_fx:'Effects',s_wid:'Widgets',s_links:'Links',accent:'Accent color',font:'Font',shape:'Avatar shape',circle:'Circle',round:'Rounded',square:'Square',lstyle:'Link style',glass:'Glass',solid:'Filled',outline:'Outline',blur:'Card blur',dim:'Background dimming',
-glitch:'Glitch on name',grain:'Film grain',particles:'Particles',cursor:'Custom cursor',tilt:'Card tilts with the mouse',type:'Typing text',type_h:'One line per row',
+your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
+upl:'Upload',uping:'Uploading…',big:'File is over 25 MB',upok:'Uploaded. Press “Save”',link_h:'Paste a link or upload a file (up to 25 MB)',
+t_prof:'Profile',t_look:'Look',t_fx:'Effects',t_wid:'Widgets',t_links:'Links',
+accent:'Accent color',font:'Font',shape:'Avatar shape',circle:'Circle',round:'Rounded',square:'Square',lstyle:'Link style',glass:'Glass',solid:'Filled',outline:'Outline',blur:'Panel blur',dim:'Background dimming',width:'Page width',narrow:'Narrow',normal:'Medium',wide:'Wide',
+glitch:'Glitch on name',grain:'Film grain',particles:'Particles',cursor:'Custom cursor',tilt:'Panels tilt with the mouse',type:'Typing text',type_h:'One line per row',
 dc:'Discord ID',dc_h:'Status shows if you joined the discord.gg/lanyard server. ID: settings → Advanced → developer mode → right-click yourself → Copy ID',dc_off:'Status is off: join discord.gg/lanyard',
-clock:'Clock',tz:'Time zone',gh:'GitHub username',rb:'Roblox ID',add:'Add link',lname:'Title',save:'Save',saved:'Saved',err:'Error: ',copied:'Link copied',enter:'Enter',
-nf:'This page does not exist.',mk:'Create yours',online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline',playing:'Playing',repos:'repos',fol:'followers',fri:'friends'}
+clock:'Clock',tz:'Time zone',gh:'GitHub username',rb:'Roblox ID',vis:'Views counter',add:'Add link',lname:'Title',lsub:'Subtitle',save:'Save',saved:'Saved',err:'Error: ',copied:'Link copied',enter:'Enter',
+nf:'This page does not exist.',mk:'Create yours',online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline',playing:'Playing',repos:'repos',fol:'followers',fing:'following',fri:'friends',
+find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page views',play:'Playing',pause:'Paused',vrb:'View Roblox profile',joined:'joined'}
 };
 let lang=localStorage.lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 document.documentElement.lang=lang;
@@ -112,11 +157,13 @@ document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Lan
 
 const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace"};
 const RESERVED=['dashboard','login','admin','api','index','assets'];
+const WIDTH={narrow:'520px',normal:'760px',wide:'1040px'};
+const SHAPE={circle:'50%',round:'24%',square:'8px'};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#ffffff';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',type:'',discord:'',clock:0,tz:'UTC',gh:'',rb:''};
-const SHAPE={circle:'50%',round:'24%',square:'6px'};
+const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
+const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:''};
 
 const path=decodeURIComponent(location.pathname).replace(/^\/|\/$/g,'').toLowerCase();
 if(!path)home();else if(path==='dashboard')dash();else profile(path);
@@ -165,47 +212,75 @@ async function dash(){
   const F={...DEF,...(p.fx||{})},links=Array.isArray(p.links)?p.links:[];
   const url=location.origin+'/'+p.username;
   const fld=(id,lb,v,h='',ph='')=>`<label>${lb}${h?`<small>${h}</small>`:''}<input id="${id}" value="${esc(v)}" placeholder="${ph}"></label>`;
+  const fu=(id,lb,v,h,acc)=>`<label>${lb}<small>${h}</small><div class="up"><input id="${id}" value="${esc(v)}" placeholder="https://…"><button type="button" class="ghost" data-up="${id}" data-acc="${acc}">${t('upl')}</button></div></label>`;
   const chk=(id,lb,v)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${lb}</label>`;
   const rng=(id,lb,v,max)=>`<label>${lb}: <b>${v}</b><input type="range" id="${id}" min="0" max="${max}" value="${v}" oninput="this.previousElementSibling.textContent=this.value"></label>`;
   const sel=(id,lb,opts,v)=>`<label>${lb}<select id="${id}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
   const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
+  const tabs=[['prof','t_prof'],['look','t_look'],['fx','t_fx'],['wid','t_wid'],['links','t_links']];
   app.innerHTML=`<div class="dash">
    <div class="top"><h2>${t('your')}</h2><div class="row"><a class="btn ghost" href="/${esc(p.username)}" target="_blank">${t('open')}</a><button class="ghost" id="out">${t('out')}</button></div></div>
    <p class="mute"><b id="cp" style="cursor:pointer">${esc(url)}</b> · ${t('views')}: ${p.views}</p>
-   ${fld('dn',t('name'),p.display_name)}
-   <label>${t('bio')}<textarea id="bio" rows="3" maxlength="300">${esc(p.bio)}</textarea></label>
-   ${fld('av',t('avatar'),p.avatar_url,t('img_h'),'https://…')}
-   ${fld('bg',t('bg'),p.bg_url,t('bg_h'),'https://…')}
-   ${fld('mu',t('music'),p.music_url,t('music_h'),'https://…')}
-   <h3>${t('s_look')}</h3>
-   <div class="row"><label>${t('accent')}<input id="ac" type="color" value="${hex(p.accent)}"></label>
-   ${sel('ft',t('font'),Object.keys(FONTS).map(f=>[f,f]),p.font)}</div>
-   <div class="row">${sel('sh',t('shape'),[['circle',t('circle')],['round',t('round')],['square',t('square')]],F.shape)}
-   ${sel('ls',t('lstyle'),[['glass',t('glass')],['solid',t('solid')],['outline',t('outline')]],F.lstyle)}</div>
-   ${rng('bl',t('blur'),F.blur,30)}${rng('dm',t('dim'),F.dim,90)}
-   <h3>${t('s_fx')}</h3>
-   ${chk('gl',t('glitch'),F.glitch)}${chk('gr',t('grain'),F.grain)}${chk('pa',t('particles'),F.particles)}${chk('cu',t('cursor'),F.cursor)}${chk('ti',t('tilt'),F.tilt)}
-   <label>${t('type')}<small>${t('type_h')}</small><textarea id="ty" rows="3" maxlength="200">${esc(F.type)}</textarea></label>
-   <h3>${t('s_wid')}</h3>
-   ${fld('dc',t('dc'),F.discord,t('dc_h'),'123456789012345678')}
-   ${chk('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}
-   ${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}
-   <h3>${t('s_links')}</h3>
-   <div><div id="ls2"></div><button class="ghost" id="add" type="button">${t('add')}</button></div>
+   <div class="tabs">${tabs.map(([k,n],i)=>`<button type="button" data-tab="${k}" class="${i?'':'on'}">${t(n)}</button>`).join('')}</div>
+   <section data-p="prof" class="on">
+    ${fld('dn',t('name'),p.display_name)}
+    <label>${t('bio')}<textarea id="bio" rows="3" maxlength="300">${esc(p.bio)}</textarea></label>
+    ${fu('av',t('avatar'),p.avatar_url,t('link_h'),'image/png,image/jpeg,image/gif,image/webp')}
+    ${fu('bg',t('bg'),p.bg_url,t('bg_h'),'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm')}
+    ${fu('mu',t('music'),p.music_url,t('music_h'),'audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac')}
+    ${fld('tr',t('track'),F.track)}
+   </section>
+   <section data-p="look">
+    <div class="row"><label>${t('accent')}<input id="ac" type="color" value="${hex(p.accent)}"></label>${sel('ft',t('font'),Object.keys(FONTS).map(f=>[f,f]),p.font)}</div>
+    <div class="row">${sel('sh',t('shape'),[['circle',t('circle')],['round',t('round')],['square',t('square')]],F.shape)}
+    ${sel('ls',t('lstyle'),[['glass',t('glass')],['solid',t('solid')],['outline',t('outline')]],F.lstyle)}</div>
+    ${sel('wd',t('width'),[['narrow',t('narrow')],['normal',t('normal')],['wide',t('wide')]],F.width)}
+    ${rng('bl',t('blur'),F.blur,30)}${rng('dm',t('dim'),F.dim,90)}
+   </section>
+   <section data-p="fx">
+    ${chk('gl',t('glitch'),F.glitch)}${chk('gr',t('grain'),F.grain)}${chk('pa',t('particles'),F.particles)}${chk('cu',t('cursor'),F.cursor)}${chk('ti',t('tilt'),F.tilt)}
+    <label>${t('type')}<small>${t('type_h')}</small><textarea id="ty" rows="3" maxlength="200">${esc(F.type)}</textarea></label>
+   </section>
+   <section data-p="wid">
+    ${chk('vs',t('vis'),F.vis)}
+    ${fld('dc',t('dc'),F.discord,t('dc_h'),'123456789012345678')}
+    ${chk('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}
+    ${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}
+   </section>
+   <section data-p="links"><div id="ls2"></div><button class="ghost" id="add" type="button">${t('add')}</button></section>
    <button class="save" id="sv">${t('save')}</button><p id="msg" role="status"></p></div>`;
+  const msg=x=>$('#msg').textContent=x;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('[data-p]').forEach(s=>s.classList.toggle('on',s.dataset.p===b.dataset.tab));
+  });
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=e=>{
+    e.preventDefault();const f=document.createElement('input');f.type='file';f.accept=b.dataset.acc;
+    f.onchange=async()=>{
+      const file=f.files[0];if(!file)return;if(file.size>25e6)return msg(t('big'));
+      const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const key=`${session.user.id}/${b.dataset.up}-${Date.now()}.${ext}`;
+      b.textContent=t('uping');
+      const {error}=await sb.storage.from('media').upload(key,file,{contentType:file.type,cacheControl:'31536000'});
+      b.textContent=t('upl');
+      if(error)return msg(t('err')+error.message);
+      $('#'+b.dataset.up).value=sb.storage.from('media').getPublicUrl(key).data.publicUrl;msg(t('upok'));
+    };f.click();
+  });
   const addRow=(l={})=>{
     const r=document.createElement('div');r.className='lrow';
-    r.innerHTML=`<input class="ln" placeholder="${t('lname')}" maxlength="30"><input class="lu" placeholder="https://…"><button type="button" class="ghost" aria-label="x">✕</button>`;
-    $('.ln',r).value=l.label||'';$('.lu',r).value=l.url||'';
-    $('button',r).onclick=()=>r.remove();$('#ls2').append(r);
+    r.innerHTML=`<input class="ln" placeholder="${t('lname')}" maxlength="30"><input class="lb" placeholder="${t('lsub')}" maxlength="40"><button type="button" class="ghost up1" aria-label="up">↑</button><button type="button" class="ghost rm" aria-label="x">✕</button><input class="lu" placeholder="https://…">`;
+    $('.ln',r).value=l.label||'';$('.lb',r).value=l.sub||'';$('.lu',r).value=l.url||'';
+    $('.rm',r).onclick=()=>r.remove();$('.up1',r).onclick=()=>r.previousElementSibling&&r.previousElementSibling.before(r);
+    $('#ls2').append(r);
   };
   links.forEach(addRow);$('#add').onclick=()=>addRow();
-  $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#msg').textContent=t('copied'));
+  $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>msg(t('copied')));
   $('#out').onclick=async()=>{await sb.auth.signOut();location.replace('/')};
   $('#sv').onclick=async()=>{
-    const ls=[...document.querySelectorAll('.lrow')].map(r=>({label:$('.ln',r).value.trim(),url:safeUrl($('.lu',r).value.trim())})).filter(l=>l.label&&l.url);
+    const ls=[...document.querySelectorAll('.lrow')].map(r=>({label:$('.ln',r).value.trim(),sub:$('.lb',r).value.trim(),url:safeUrl($('.lu',r).value.trim())})).filter(l=>l.label&&l.url);
     const fx={glitch:$('#gl').checked,grain:$('#gr').checked,particles:$('#pa').checked,cursor:$('#cu').checked,tilt:$('#ti').checked,
-      blur:+$('#bl').value,dim:+$('#dm').value,shape:$('#sh').value,lstyle:$('#ls').value,type:$('#ty').value.trim(),
+      blur:+$('#bl').value,dim:+$('#dm').value,shape:$('#sh').value,lstyle:$('#ls').value,width:$('#wd').value,type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
       discord:/^\d{15,21}$/.test($('#dc').value.trim())?$('#dc').value.trim():'',clock:$('#ck').checked,tz:$('#tz').value,
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():''};
     const {error}=await sb.from('profiles').update({
@@ -213,7 +288,7 @@ async function dash(){
       avatar_url:safeUrl($('#av').value.trim())||null,bg_url:safeUrl($('#bg').value.trim())||null,music_url:safeUrl($('#mu').value.trim())||null,
       accent:hex($('#ac').value),font:$('#ft').value,fx,links:ls
     }).eq('id',session.user.id);
-    $('#msg').textContent=error?t('err')+error.message:t('saved');
+    msg(error?t('err')+error.message:t('saved'));
   };
 }
 
@@ -223,33 +298,65 @@ async function profile(u){
   if(!p){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute">${t('nf')} <a href="/">${t('mk')}</a></p></div>`;return}
   let views=Number(p.views)||0;
   if(!sessionStorage['v_'+u]){sessionStorage['v_'+u]=1;sb.rpc('bump_views',{uname:u});views++}
-  const F={...DEF,...(p.fx||{})};
-  document.title=p.display_name||p.username;
+  const F={...DEF,...(p.fx||{})},name=p.display_name||p.username;
+  document.title=name;
   const R=document.documentElement.style;
-  R.setProperty('--ac',hex(p.accent));R.setProperty('--ff',FONTS[p.font]||FONTS.Syne);
+  R.setProperty('--ac',hex(p.accent));R.setProperty('--ff',FONTS[p.font]||FONTS.Syne);R.setProperty('--mw',WIDTH[F.width]||WIDTH.wide);
   R.setProperty('--bl',(+F.blur||0)+'px');R.setProperty('--br',Math.max(.05,1-(+F.dim||0)/100));
-  const bg=safeUrl(p.bg_url),av=safeUrl(p.avatar_url),mu=safeUrl(p.music_url);
-  const isVid=/\.(mp4|webm)(\?|#|$)/i.test(bg);
+  const bg=safeUrl(p.bg_url),av=safeUrl(p.avatar_url),mu=safeUrl(p.music_url),lk=(Array.isArray(p.links)?p.links:[]).filter(l=>safeUrl(l.url));
+  const isVid=/\.(mp4|webm)(\?|#|$)/i.test(bg),dcOn=/^\d{15,21}$/.test(F.discord);
+  const music=`<section class="panel" id="mp"><h2>${t('now')}</h2><div class="now"><div class="disc"></div><div><b id="trk"></b><small id="st">${t('pause')}</small></div></div>
+    <canvas id="viz" width="600" height="64"></canvas><div class="ctrl"><button id="pp" aria-label="Play">▶</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span class="time" id="tm">0:00</span><input type="range" id="vol" class="vol" min="0" max="100" value="70" aria-label="Volume"></div></section>`;
   app.innerHTML=`<main class="prof">
    ${bg?(isVid?`<video class="bgm" src="${esc(bg)}" autoplay muted loop playsinline></video>`:`<img class="bgm" src="${esc(bg)}" alt="">`):''}
    ${F.particles?'<canvas id="fx"></canvas>':''}${F.grain?'<div class="grain"></div>':''}
-   <section class="pcard">
-    ${av?`<img class="av" style="border-radius:${SHAPE[F.shape]||'50%'}" src="${esc(av)}" alt="">`:''}
-    <h1 class="${F.glitch?'glitch':''}">${esc(p.display_name||p.username)}</h1>
-    ${F.type?'<p class="tw"></p>':''}
-    ${p.bio?`<p class="b">${esc(p.bio)}</p>`:''}
-    <nav class="pl ls-${['solid','outline'].includes(F.lstyle)?F.lstyle:'glass'}">${(Array.isArray(p.links)?p.links:[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</nav>
-    <div class="wg"></div>
-    <p class="meta">👁 ${views} · <a href="/">niceui</a></p>
-   </section></main>
-   ${mu?`<div id="gate"><button id="enter">${t('enter')}</button></div><audio id="aud" src="${esc(mu)}" loop></audio><button id="mus" class="ghost" aria-label="Sound">♪</button>`:''}`;
-  if(mu){const a=$('#aud');$('#enter').onclick=()=>{$('#gate').classList.add('gone');a.play().catch(()=>{})};$('#mus').onclick=()=>a.paused?a.play():a.pause()}
+   <div class="wrap">
+    <header class="hero">
+     <div class="avatar" style="border-radius:${SHAPE[F.shape]||'50%'}">${av?`<img src="${esc(av)}" alt="">`:esc(name.slice(0,1).toUpperCase())}${dcOn?'<i class="sd" id="hdot"></i>':''}</div>
+     <h1 class="${F.glitch?'glitch':''}">${esc(name)}</h1>
+     ${F.type?'<p class="tw"></p>':''}
+     ${p.bio?`<p class="b">${esc(p.bio)}</p>`:''}
+    </header>
+    <div class="grid">
+     ${lk.length?`<section class="panel"><h2>${t('find')}</h2><nav class="links ls-${['solid','outline'].includes(F.lstyle)?F.lstyle:'glass'}">${lk.map(l=>`<a class="link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span class="ic"><img src="https://www.google.com/s2/favicons?sz=64&domain=${esc(host(l.url))}" alt=""></span><span><b>${esc(l.label)}</b>${l.sub?`<em>${esc(l.sub)}</em>`:''}</span></a>`).join('')}</nav></section>`:''}
+     <div class="g2" id="g2">${mu?music:''}</div>
+     <div id="rbbox"></div>
+     <div class="g3" id="g3"></div>
+    </div>
+    <p class="foot">© ${new Date().getFullYear()} ${esc(name)} · <a href="/">niceui</a></p>
+   </div></main>
+   ${mu?`<div id="gate"><button id="enter">${t('enter')}</button></div><audio id="aud" src="${esc(mu)}" loop></audio>`:''}`;
+  if(mu)player(F);
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(F.type)typer($('.tw'),F.type.split(/\n|\|/).map(s=>s.trim()).filter(Boolean).slice(0,6));
   if(F.particles&&!calm)parts($('#fx'));
   if(F.cursor)cursor();
-  if(F.tilt&&!calm){const c=$('.pcard');c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`};c.onmouseleave=()=>c.style.transform=''}
-  widgets(F);
+  let cur=null;
+  document.addEventListener('mousemove',e=>{
+    R.setProperty('--mx',(e.clientX/innerWidth-.5)*2);R.setProperty('--my',(e.clientY/innerHeight-.5)*2);
+    const pn=e.target.closest&&e.target.closest('.panel');
+    if(cur&&cur!==pn)cur.style.transform='';
+    cur=pn;if(!pn)return;
+    const r=pn.getBoundingClientRect();pn.style.setProperty('--sx',e.clientX-r.left+'px');pn.style.setProperty('--sy',e.clientY-r.top+'px');
+    if(F.tilt&&!calm)pn.style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-.5)*6}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*6}deg)`;
+  });
+  widgets(F,views);
+}
+
+function player(F){
+  const a=$('#aud'),pp=$('#pp'),seek=$('#seek'),vx=$('#viz').getContext('2d'),ac=getComputedStyle(document.documentElement).getPropertyValue('--ac')||'#fff';
+  $('#trk').textContent=F.track||'music';a.volume=.7;
+  const ui=on=>{pp.textContent=on?'❚❚':'▶';$('#st').textContent=on?t('play'):t('pause');$('#mp').classList.toggle('playing',on)};
+  const go=()=>a.play().then(()=>ui(true)).catch(()=>ui(false));
+  $('#enter').onclick=()=>{$('#gate').classList.add('gone');go()};
+  pp.onclick=()=>a.paused?go():(a.pause(),ui(false));
+  $('#vol').oninput=e=>a.volume=e.target.value/100;
+  seek.oninput=()=>{if(a.duration)a.currentTime=seek.value/1000*a.duration};
+  const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+  a.ontimeupdate=()=>{if(a.duration)seek.value=a.currentTime/a.duration*1000;$('#tm').textContent=fmt(a.currentTime)};
+  let ph=0;(function v(){vx.clearRect(0,0,600,64);vx.fillStyle=ac;const on=!a.paused;
+    for(let i=0;i<48;i++){const h=on?Math.max(3,(.3+.25*Math.sin(ph+i*.5)+.2*Math.sin(ph*1.7+i))*60):3;vx.globalAlpha=.35+.65*h/60;vx.fillRect(i*12.5+2,64-h,8.5,h)}
+    ph+=.12;requestAnimationFrame(v)})();
 }
 
 function typer(el,lines){let i=0,j=0,d=0;const s=()=>{const w=lines[i];el.textContent=w.slice(0,j);
@@ -267,42 +374,45 @@ function cursor(){document.body.classList.add('cc');const a=document.createEleme
   (function f(){x+=(X-x)*.18;y+=(Y-y)*.18;b.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(f)})()}
 
 /* ---------- виджеты ---------- */
-function widgets(F){
-  const box=$('.wg');
-  const add=h=>{const d=document.createElement('div');d.className='w';d.innerHTML=h;box.append(d);return d};
-  if(F.clock){
-    const w=add('<div style="margin:auto;text-align:center"><b class="clk"></b><small></small></div>'),b=$('b',w),s=$('small',w);
-    const tick=()=>{try{const d=new Date(),o={timeZone:F.tz};
-      b.textContent=new Intl.DateTimeFormat(lang,{...o,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d);
-      s.textContent=new Intl.DateTimeFormat(lang,{...o,weekday:'long',day:'numeric',month:'long'}).format(d)+' · '+F.tz.replace('_',' ')}catch(e){w.remove();clearInterval(iv)}};
-    const iv=setInterval(tick,1000);tick();
-  }
+function widgets(F,views){
+  const P=(host,title,h)=>{const s=document.createElement('section');s.className='panel';s.innerHTML=`<h2>${title}</h2>${h}`;$(host).append(s);return s};
+  const stat=(n,l)=>`<div class="stat"><b>${n}</b><small>${l}</small></div>`;
+  const nf=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n;
   if(/^\d{15,21}$/.test(F.discord)){
-    const w=add('<div class="dav"><img alt=""><i class="dot"></i></div><div><b>Discord</b><small></small></div>'),im=$('img',w),dt=$('.dot',w),nm=$('b',w),st=$('small',w);
+    const w=P('#g2',t('dcs'),'<div class="who"><div class="dav"><img alt=""><i class="dot"></i></div><div><b>Discord</b><small></small></div></div>'),im=$('img',w),dt=$('.dot',w),nm=$('b',w),st=$('small',w);
     const go=()=>fetch('https://api.lanyard.rest/v1/users/'+F.discord).then(r=>r.json()).then(j=>{
       if(!j.success){st.textContent=t('dc_off');return}
       const d=j.data,u=d.discord_user,acts=d.activities||[],game=acts.find(a=>a.type===0),cs=acts.find(a=>a.type===4);
       nm.textContent=u.global_name||u.username;
       if(u.avatar)im.src='https://cdn.discordapp.com/avatars/'+u.id+'/'+u.avatar+'.png?size=128';else im.style.display='none';
-      dt.className='dot '+d.discord_status;
+      dt.className='dot '+d.discord_status;const hd=$('#hdot');if(hd)hd.className='sd '+d.discord_status;
       const ex=d.listening_to_spotify&&d.spotify?'♪ '+d.spotify.song+' — '+d.spotify.artist:game?t('playing')+' '+game.name:cs&&cs.state?cs.state:'';
       st.textContent=t(d.discord_status)+(ex?' · '+ex:'');
     }).catch(()=>{});
     go();setInterval(go,30000);
   }
-  if(/^[a-z0-9-]{1,39}$/i.test(F.gh))fetch('https://api.github.com/users/'+F.gh).then(r=>r.json()).then(u=>{
-    if(!u.login)return;const w=add('<img alt=""><div><b></b><small></small></div>');
-    $('img',w).src=safeUrl(u.avatar_url);$('b',w).textContent='GitHub · '+u.login;$('small',w).textContent=u.public_repos+' '+t('repos')+' · '+u.followers+' '+t('fol');
-  }).catch(()=>{});
   if(/^\d{1,12}$/.test(F.rb)){
     const j=p=>fetch('https://'+p).then(r=>r.json());
-    Promise.all([j('users.roproxy.com/v1/users/'+F.rb),j('friends.roproxy.com/v1/users/'+F.rb+'/friends/count'),j('friends.roproxy.com/v1/users/'+F.rb+'/followers/count'),
-      j('thumbnails.roproxy.com/v1/users/avatar-headshot?userIds='+F.rb+'&size=150x150&format=Png')]).then(([u,fr,fo,th])=>{
-      if(!u||!u.name)return;const w=add('<img alt=""><div><b></b><small></small></div>'),i=th&&th.data&&th.data[0]&&safeUrl(th.data[0].imageUrl);
-      if(i)$('img',w).src=i;else $('img',w).style.display='none';
-      $('b',w).textContent='Roblox · '+(u.displayName||u.name);$('small',w).textContent='@'+u.name+' · '+(fr?fr.count:0)+' '+t('fri')+' · '+(fo?fo.count:0)+' '+t('fol');
+    Promise.all([j('users.roproxy.com/v1/users/'+F.rb),j('friends.roproxy.com/v1/users/'+F.rb+'/friends/count'),j('friends.roproxy.com/v1/users/'+F.rb+'/followers/count'),j('friends.roproxy.com/v1/users/'+F.rb+'/followings/count'),
+      j('thumbnails.roproxy.com/v1/users/avatar?userIds='+F.rb+'&size=420x420&format=Png&isCircular=false')]).then(([u,fr,fo,fi,th])=>{
+      if(!u||!u.name)return;
+      const w=P('#rbbox','Roblox',`<div class="rb"><img class="big" alt=""><div><h3></h3><p class="sub"></p><div class="stats">${stat(nf(fr.count||0),t('fri'))}${stat(nf(fo.count||0),t('fol'))}${stat(nf(fi.count||0),t('fing'))}</div><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.roblox.com/users/${F.rb}/profile">${t('vrb')}</a></div></div>`);
+      const i=th&&th.data&&th.data[0]&&safeUrl(th.data[0].imageUrl);if(i)$('.big',w).src=i;else $('.big',w).style.display='none';
+      $('h3',w).textContent=u.displayName||u.name;$('.sub',w).textContent='@'+u.name+' · '+t('joined')+' '+new Date(u.created).getFullYear();
     }).catch(()=>{});
   }
+  if(F.clock){
+    const w=P('#g3',t('time'),'<div class="clock"><span></span><small></small></div><p class="sub"></p>'),a=$('.clock span',w),s=$('.clock small',w),d=$('.sub',w);
+    const tick=()=>{try{const n=new Date(),o={timeZone:F.tz},[h,m,sec]=new Intl.DateTimeFormat('en-GB',{...o,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(n).split(':');
+      a.textContent=h+':'+m;s.textContent=sec;d.textContent=new Intl.DateTimeFormat(lang,{...o,weekday:'long',day:'numeric',month:'long'}).format(n)+' · '+F.tz.replace('_',' ')}catch(e){w.remove();clearInterval(iv)}};
+    const iv=setInterval(tick,1000);tick();
+  }
+  if(/^[a-z0-9-]{1,39}$/i.test(F.gh))fetch('https://api.github.com/users/'+F.gh).then(r=>r.json()).then(u=>{
+    if(!u.login)return;
+    const w=P('#g3','GitHub',`<div class="who"><img alt=""><div><b></b><small></small></div></div><div class="stats">${stat(u.public_repos,t('repos'))}${stat(u.followers,t('fol'))}${stat(u.following,t('fing'))}</div>`);
+    $('img',w).src=safeUrl(u.avatar_url);$('b',w).textContent=u.login;$('small',w).textContent=u.bio||'';
+  }).catch(()=>{});
+  if(F.vis)P('#g3',t('time')==='Time'?'Visitors':'Посетители',`<div class="clock"><span>${views}</span></div><p class="sub">${t('vish')}</p>`);
 }
 </script>
 </body>
