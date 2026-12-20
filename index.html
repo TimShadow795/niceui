@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>niceui</title>
+<meta name="description" content="Своя био-страница с музыкой, ссылками и настройкой всего. Бесплатно.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--line:rgba(255,255,255,.16);--bone:#f5f5f5;--mute:#9b9b9b;--ac:#fff;--ff:Syne,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--bone);font:400 1rem/1.5 Manrope,system-ui,sans-serif;min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.center{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:1rem;padding:1.5rem;text-align:center}
+.logo{font:800 clamp(3rem,14vw,7rem)/1 Syne,sans-serif;letter-spacing:-.03em}
+.mute{color:var(--mute)}
+.card{width:min(380px,100%);display:grid;gap:.7rem;text-align:left}
+input,select,textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--bone);font:inherit;padding:.7rem .9rem}
+input[type=color]{padding:.2rem;height:44px}
+input[type=checkbox]{width:auto}
+button,.btn{background:var(--bone);color:#000;border:0;border-radius:10px;font:700 1rem Manrope;padding:.75rem 1.1rem;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(--line)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1}
+#msg{min-height:1.4em;font-size:.9rem;color:#f5b942}
+
+/* dashboard */
+.dash{max-width:640px;margin:0 auto;padding:2rem 1.25rem 5rem;display:grid;gap:1.1rem}
+.dash h2{font:800 1.6rem Syne}
+.dash label{display:grid;gap:.35rem;font-weight:700;font-size:.9rem}
+.dash label small{font-weight:400;color:var(--mute)}
+.chk{display:flex!important;align-items:center;gap:.6rem}
+.lrow{display:grid;grid-template-columns:1fr 2fr auto;gap:.5rem;margin-bottom:.5rem}
+.top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+.save{position:sticky;bottom:1rem}
+
+/* profile */
+.prof{min-height:100vh;display:grid;place-items:center;padding:2rem 1rem;position:relative;font-family:var(--ff)}
+.bgm{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45);z-index:0}
+.grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pcard{position:relative;z-index:2;width:min(440px,100%);text-align:center;background:rgba(10,10,10,.55);border:1px solid var(--line);border-radius:22px;padding:2rem 1.4rem;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.av{width:112px;height:112px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;display:block;border:2px solid var(--ac);box-shadow:0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)}
+.pcard h1{font:800 clamp(1.8rem,8vw,2.6rem)/1.1 var(--ff);letter-spacing:-.02em;overflow-wrap:anywhere}
+.pcard p.b{color:var(--mute);margin:.6rem 0 1.3rem;white-space:pre-line;font-family:Manrope,sans-serif}
+.pl{display:grid;gap:.6rem}
+.pl a{padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.4);text-decoration:none;font:700 1rem Manrope;transition:border-color .2s,transform .2s}
+.pl a:hover{border-color:var(--ac);transform:translateY(-2px)}
+.meta{margin-top:1.2rem;font-size:.85rem;color:var(--mute);font-family:Manrope,sans-serif}
+.glitch{animation:glitch 6s infinite}
+@keyframes glitch{0%,93%,100%{transform:none;filter:none}94%{transform:translate(-3px,1px);filter:drop-shadow(3px 0 var(--ac)) drop-shadow(-3px 0 #555)}96%{transform:translate(3px,-1px);filter:drop-shadow(-3px 0 var(--ac)) drop-shadow(3px 0 #555)}98%{transform:none;filter:none}}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000;transition:opacity .8s,visibility .8s}
+#gate.gone{opacity:0;visibility:hidden}
+#gate button{background:none;color:var(--bone);font:800 clamp(1.4rem,5vw,2.2rem) Syne;border-bottom:2px solid var(--ac);border-radius:0;padding:.6rem 1.2rem}
+#mus{position:fixed;right:1rem;bottom:1rem;z-index:10;width:44px;height:44px;border-radius:50%;padding:0}
+@media(prefers-reduced-motion:reduce){.glitch{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://ayhmsmkotmjkdishixrb.supabase.co','sb_publishable_a2jwK1usWCx2MQHkVmAjyw_C8glzoBs');
+const $=(s,e=document)=>e.querySelector(s),app=$('#app');
+const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace"};
+const RESERVED=['dashboard','login','admin','api','index','assets'];
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#ffffff';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const path=decodeURIComponent(location.pathname).replace(/^\/|\/$/g,'').toLowerCase();
+if(!path)home();else if(path==='dashboard')dash();else profile(path);
+
+/* ---------- главная: регистрация и вход ---------- */
+async function home(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)return location.replace('/dashboard');
+  app.innerHTML=`<div class="center"><h1 class="logo">niceui</h1>
+  <p class="mute">Своя страница с музыкой, ссылками и любым оформлением. Бесплатно.</p>
+  <form id="f" class="card">
+    <input id="u" placeholder="Ник для новой страницы" autocomplete="username" maxlength="20">
+    <input id="e" type="email" placeholder="Email" autocomplete="email" required>
+    <input id="p" type="password" placeholder="Пароль, минимум 6 символов" minlength="6" autocomplete="current-password" required>
+    <div class="row"><button type="submit">Создать страницу</button><button type="button" id="log" class="ghost">Войти</button></div>
+    <p id="msg" role="status"></p></form></div>`;
+  const msg=t=>$('#msg').textContent=t;
+  $('#f').onsubmit=async e=>{
+    e.preventDefault();
+    const u=$('#u').value.trim().toLowerCase();
+    if(!/^[a-z0-9_]{3,20}$/.test(u)||RESERVED.includes(u))return msg('Ник: 3–20 символов, только a–z, 0–9 и _ (и не служебное слово).');
+    const {data:ex}=await sb.from('profiles').select('id').eq('username',u).maybeSingle();
+    if(ex)return msg('Этот ник уже занят.');
+    localStorage.pend=u;
+    const {data,error}=await sb.auth.signUp({email:$('#e').value,password:$('#p').value});
+    if(error)return msg(error.message);
+    if(data.session)location.href='/dashboard';else msg('Мы отправили письмо. Подтверди почту и нажми «Войти».');
+  };
+  $('#log').onclick=async()=>{
+    const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value});
+    if(error)return msg('Неверный email или пароль.');
+    location.href='/dashboard';
+  };
+}
+
+/* ---------- редактор ---------- */
+async function dash(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return location.replace('/');
+  let {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  if(!p){
+    const u=(localStorage.pend||prompt('Выбери ник: a–z, 0–9, _')||'').toLowerCase();
+    const {data,error}=await sb.from('profiles').insert({id:session.user.id,username:u,display_name:u}).select().single();
+    if(error){alert('Не получилось создать страницу: '+error.message);await sb.auth.signOut();return location.replace('/')}
+    p=data;localStorage.removeItem('pend');
+  }
+  const fx=p.fx||{},links=Array.isArray(p.links)?p.links:[];
+  const url=location.origin+'/'+p.username;
+  app.innerHTML=`<div class="dash">
+   <div class="top"><h2>Твоя страница</h2><div class="row"><a class="btn ghost" href="/${esc(p.username)}" target="_blank">Открыть</a><button class="ghost" id="out">Выйти</button></div></div>
+   <p class="mute"><b id="cp" style="cursor:pointer">${esc(url)}</b> · просмотров: ${p.views}</p>
+   <label>Имя<input id="dn" maxlength="40" value="${esc(p.display_name)}"></label>
+   <label>Описание<textarea id="bio" rows="3" maxlength="300">${esc(p.bio)}</textarea></label>
+   <label>Аватар<small>Ссылка на картинку</small><input id="av" placeholder="https://…" value="${esc(p.avatar_url)}"></label>
+   <label>Фон<small>Ссылка на картинку, gif или видео mp4/webm</small><input id="bg" placeholder="https://…" value="${esc(p.bg_url)}"></label>
+   <label>Музыка<small>Ссылка на mp3. Включится после нажатия «Войти» на странице</small><input id="mu" placeholder="https://…" value="${esc(p.music_url)}"></label>
+   <div class="row"><label>Цвет акцента<input id="ac" type="color" value="${hex(p.accent)}"></label>
+   <label>Шрифт<select id="ft">${Object.keys(FONTS).map(f=>`<option ${f===p.font?'selected':''}>${f}</option>`).join('')}</select></label></div>
+   <label class="chk"><input type="checkbox" id="gl" ${fx.glitch?'checked':''}> Глитч-эффект на имени</label>
+   <label class="chk"><input type="checkbox" id="gr" ${fx.grain?'checked':''}> Плёночное зерно</label>
+   <div><b>Ссылки</b><div id="ls" style="margin-top:.5rem"></div><button class="ghost" id="add" type="button">Добавить ссылку</button></div>
+   <button class="save" id="sv">Сохранить</button><p id="msg" role="status"></p></div>`;
+  const addRow=(l={})=>{
+    const r=document.createElement('div');r.className='lrow';
+    r.innerHTML='<input class="ln" placeholder="Название" maxlength="30"><input class="lu" placeholder="https://…"><button type="button" class="ghost" aria-label="Удалить">✕</button>';
+    $('.ln',r).value=l.label||'';$('.lu',r).value=l.url||'';
+    $('button',r).onclick=()=>r.remove();$('#ls').append(r);
+  };
+  links.forEach(addRow);$('#add').onclick=()=>addRow();
+  $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#msg').textContent='Ссылка скопирована');
+  $('#out').onclick=async()=>{await sb.auth.signOut();location.replace('/')};
+  $('#sv').onclick=async()=>{
+    const ls=[...document.querySelectorAll('.lrow')].map(r=>({label:$('.ln',r).value.trim(),url:safeUrl($('.lu',r).value.trim())})).filter(l=>l.label&&l.url);
+    const {error}=await sb.from('profiles').update({
+      display_name:$('#dn').value.trim(),bio:$('#bio').value.trim(),
+      avatar_url:safeUrl($('#av').value.trim())||null,bg_url:safeUrl($('#bg').value.trim())||null,music_url:safeUrl($('#mu').value.trim())||null,
+      accent:hex($('#ac').value),font:$('#ft').value,fx:{glitch:$('#gl').checked,grain:$('#gr').checked},links:ls
+    }).eq('id',session.user.id);
+    $('#msg').textContent=error?'Ошибка: '+error.message:'Сохранено';
+  };
+}
+
+/* ---------- публичная страница ---------- */
+async function profile(u){
+  const {data:p}=await sb.from('profiles').select('*').eq('username',u).maybeSingle();
+  if(!p){app.innerHTML='<div class="center"><h1 class="logo">404</h1><p class="mute">Такой страницы нет. <a href="/">Создай свою</a></p></div>';return}
+  let views=Number(p.views)||0;
+  if(!sessionStorage['v_'+u]){sessionStorage['v_'+u]=1;sb.rpc('bump_views',{uname:u});views++}
+  document.title=p.display_name||p.username;
+  document.documentElement.style.setProperty('--ac',hex(p.accent));
+  document.documentElement.style.setProperty('--ff',FONTS[p.font]||FONTS.Syne);
+  const fx=p.fx||{},bg=safeUrl(p.bg_url),av=safeUrl(p.avatar_url),mu=safeUrl(p.music_url);
+  const isVid=/\.(mp4|webm)(\?|#|$)/i.test(bg);
+  app.innerHTML=`<main class="prof">
+   ${bg?(isVid?`<video class="bgm" src="${esc(bg)}" autoplay muted loop playsinline></video>`:`<img class="bgm" src="${esc(bg)}" alt="">`):''}
+   ${fx.grain?'<div class="grain"></div>':''}
+   <section class="pcard">
+    ${av?`<img class="av" src="${esc(av)}" alt="">`:''}
+    <h1 class="${fx.glitch?'glitch':''}">${esc(p.display_name||p.username)}</h1>
+    ${p.bio?`<p class="b">${esc(p.bio)}</p>`:''}
+    <nav class="pl">${(Array.isArray(p.links)?p.links:[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</nav>
+    <p class="meta">👁 ${views} · <a href="/">niceui</a></p>
+   </section></main>
+   ${mu?`<div id="gate"><button id="enter">Войти</button></div><audio id="aud" src="${esc(mu)}" loop></audio><button id="mus" class="ghost" aria-label="Звук">♪</button>`:''}`;
+  if(mu){
+    const a=$('#aud');
+    $('#enter').onclick=()=>{$('#gate').classList.add('gone');a.play().catch(()=>{})};
+    $('#mus').onclick=()=>a.paused?a.play():a.pause();
+  }
+}
+</script>
+</body>
+</html>
