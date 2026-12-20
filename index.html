@@ -39,8 +39,10 @@ button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(-
 .tabs button.on{color:#000;background:var(--bone)}
 .dash section{display:none;gap:1.1rem}.dash section.on{display:grid}
 .up{display:flex;gap:.5rem}.up button{flex:none}
-.lrow{display:grid;grid-template-columns:1fr 1fr auto auto;gap:.5rem;margin-bottom:.8rem}
-.lrow .lu{grid-column:1/-1}
+.lrow{display:grid;grid-template-columns:140px 1fr auto auto;gap:.5rem;margin-bottom:.9rem}
+.lrow .l2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.dash .fl{display:grid;gap:.35rem;font-weight:700;font-size:.9rem}.dash .fl small{font-weight:400;color:var(--mute)}
+.up{align-items:center}
 .top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
 .save{position:sticky;bottom:1rem}
 
@@ -130,7 +132,7 @@ const L={
 ru:{name:'Русский',tag:'Своя страница с музыкой, ссылками, Discord-статусом и виджетами. Бесплатно.',nick:'Ник для новой страницы',email:'Email',pass:'Пароль, минимум 6 символов',create:'Создать страницу',login:'Войти',
 err_nick:'Ник: 1–20 символов, только a–z, 0–9 и _ (и не служебное слово).',taken:'Этот ник уже занят.',bad:'Неверный email или пароль.',mail:'Мы отправили письмо. Подтверди почту и нажми «Войти».',
 your:'Твоя страница',open:'Открыть',out:'Выйти',views:'просмотров',name:'Имя',bio:'Описание',avatar:'Аватар',bg:'Фон',bg_h:'Картинка, gif или видео mp4/webm',music:'Музыка',music_h:'Файл mp3/ogg/wav. Играет после нажатия «Войти» на странице',track:'Название трека',
-upl:'Загрузить',uping:'Загрузка…',big:'Файл больше 25 МБ',upok:'Загружено. Нажми «Сохранить»',link_h:'Вставь ссылку или загрузи файл (до 25 МБ)',
+upl:'Загрузить',uping:'Загрузка…',big:'Файл больше 25 МБ',upok:'Загружено. Нажми «Сохранить»',link_h:'Файл до 25 МБ',del:'Удалить',has:'Файл загружен',site:'Свой сайт',
 t_prof:'Профиль',t_look:'Внешний вид',t_fx:'Эффекты',t_wid:'Виджеты',t_links:'Ссылки',
 accent:'Цвет акцента',font:'Шрифт',shape:'Форма аватара',circle:'Круг',round:'Скругление',square:'Квадрат',lstyle:'Стиль ссылок',glass:'Стекло',solid:'Залитые',outline:'Контур',blur:'Размытие панелей',dim:'Затемнение фона',width:'Ширина страницы',narrow:'Узкая',normal:'Средняя',wide:'Широкая',
 glitch:'Глитч на имени',grain:'Плёночное зерно',particles:'Частицы',cursor:'Свой курсор',tilt:'Наклон панелей за мышью',type:'Печатающийся текст',type_h:'Каждая строка с новой строки',
@@ -141,7 +143,7 @@ find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Dis
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 6+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
 your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
-upl:'Upload',uping:'Uploading…',big:'File is over 25 MB',upok:'Uploaded. Press “Save”',link_h:'Paste a link or upload a file (up to 25 MB)',
+upl:'Upload',uping:'Uploading…',big:'File is over 25 MB',upok:'Uploaded. Press “Save”',link_h:'File up to 25 MB',del:'Remove',has:'File uploaded',site:'Website',
 t_prof:'Profile',t_look:'Look',t_fx:'Effects',t_wid:'Widgets',t_links:'Links',
 accent:'Accent color',font:'Font',shape:'Avatar shape',circle:'Circle',round:'Rounded',square:'Square',lstyle:'Link style',glass:'Glass',solid:'Filled',outline:'Outline',blur:'Panel blur',dim:'Background dimming',width:'Page width',narrow:'Narrow',normal:'Medium',wide:'Wide',
 glitch:'Glitch on name',grain:'Film grain',particles:'Particles',cursor:'Custom cursor',tilt:'Panels tilt with the mouse',type:'Typing text',type_h:'One line per row',
@@ -153,7 +155,7 @@ find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page vie
 let lang=localStorage.lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 document.documentElement.lang=lang;
 const t=k=>L[lang][k]??L.en[k]??k;
-document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Language" onchange="localStorage.lang=this.value;location.reload()">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${L[k].name}</option>`).join('')}</select>`);
+document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Language" onchange="localStorage.lang=this.value;location.reload()">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${({ru:'Русский',en:'English'})[k]||k}</option>`).join('')}</select>`);
 
 const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace"};
 const RESERVED=['dashboard','login','admin','api','index','assets'];
@@ -165,6 +167,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:''};
 
+const PRE={discord:['Discord','https://discord.com/users/{}','ID'],telegram:['Telegram','https://t.me/{}','username'],github:['GitHub','https://github.com/{}','username'],roblox:['Roblox','https://www.roblox.com/users/{}/profile','ID'],youtube:['YouTube','https://youtube.com/@{}','channel'],tiktok:['TikTok','https://tiktok.com/@{}','username'],instagram:['Instagram','https://instagram.com/{}','username'],x:['X','https://x.com/{}','username'],twitch:['Twitch','https://twitch.tv/{}','username'],steam:['Steam','https://steamcommunity.com/id/{}','id'],spotify:['Spotify','https://open.spotify.com/user/{}','user id'],vk:['VK','https://vk.com/{}','id']};
 const path=decodeURIComponent(location.pathname).replace(/^\/|\/$/g,'').toLowerCase();
 if(!path)home();else if(path==='dashboard')dash();else profile(path);
 
@@ -212,7 +215,7 @@ async function dash(){
   const F={...DEF,...(p.fx||{})},links=Array.isArray(p.links)?p.links:[];
   const url=location.origin+'/'+p.username;
   const fld=(id,lb,v,h='',ph='')=>`<label>${lb}${h?`<small>${h}</small>`:''}<input id="${id}" value="${esc(v)}" placeholder="${ph}"></label>`;
-  const fu=(id,lb,v,h,acc)=>`<label>${lb}<small>${h}</small><div class="up"><input id="${id}" value="${esc(v)}" placeholder="https://…"><button type="button" class="ghost" data-up="${id}" data-acc="${acc}">${t('upl')}</button></div></label>`;
+  const fu=(id,lb,v,h,acc)=>`<div class="fl"><span>${lb}</span><small>${h}</small><input type="hidden" id="${id}" value="${esc(v)}"><div class="up"><button type="button" class="ghost" data-up="${id}" data-acc="${acc}">${t('upl')}</button><button type="button" class="ghost" data-rm="${id}" style="${v?'':'display:none'}">${t('del')}</button><span class="mute" id="${id}s">${v?'✓ '+t('has'):''}</span></div></div>`;
   const chk=(id,lb,v)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${lb}</label>`;
   const rng=(id,lb,v,max)=>`<label>${lb}: <b>${v}</b><input type="range" id="${id}" min="0" max="${max}" value="${v}" oninput="this.previousElementSibling.textContent=this.value"></label>`;
   const sel=(id,lb,opts,v)=>`<label>${lb}<select id="${id}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
@@ -254,6 +257,8 @@ async function dash(){
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('[data-p]').forEach(s=>s.classList.toggle('on',s.dataset.p===b.dataset.tab));
   });
+  const setU=(id,v)=>{$('#'+id).value=v;$('#'+id+'s').textContent=v?'✓ '+t('has'):'';$(`[data-rm=${id}]`).style.display=v?'':'none'};
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>setU(b.dataset.rm,''));
   document.querySelectorAll('[data-up]').forEach(b=>b.onclick=e=>{
     e.preventDefault();const f=document.createElement('input');f.type='file';f.accept=b.dataset.acc;
     f.onchange=async()=>{
@@ -264,13 +269,16 @@ async function dash(){
       const {error}=await sb.storage.from('media').upload(key,file,{contentType:file.type,cacheControl:'31536000'});
       b.textContent=t('upl');
       if(error)return msg(t('err')+error.message);
-      $('#'+b.dataset.up).value=sb.storage.from('media').getPublicUrl(key).data.publicUrl;msg(t('upok'));
+      setU(b.dataset.up,sb.storage.from('media').getPublicUrl(key).data.publicUrl);msg(t('upok'));
     };f.click();
   });
   const addRow=(l={})=>{
     const r=document.createElement('div');r.className='lrow';
-    r.innerHTML=`<input class="ln" placeholder="${t('lname')}" maxlength="30"><input class="lb" placeholder="${t('lsub')}" maxlength="40"><button type="button" class="ghost up1" aria-label="up">↑</button><button type="button" class="ghost rm" aria-label="x">✕</button><input class="lu" placeholder="https://…">`;
-    $('.ln',r).value=l.label||'';$('.lb',r).value=l.sub||'';$('.lu',r).value=l.url||'';
+    r.innerHTML=`<select class="lt"><option value="site">${t('site')}</option>${Object.entries(PRE).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><input class="lv"><button type="button" class="ghost up1" aria-label="up">↑</button><button type="button" class="ghost rm" aria-label="x">✕</button><div class="l2"><input class="ln" maxlength="30"><input class="lb" placeholder="${t('lsub')}" maxlength="40"></div>`;
+    const k0=PRE[l.type]?l.type:'site';
+    $('.lt',r).value=k0;$('.lv',r).value=k0==='site'?(l.url||''):(l.val||'');$('.ln',r).value=l.label||'';$('.lb',r).value=l.sub||'';
+    const sync=()=>{const k=$('.lt',r).value;$('.lv',r).placeholder=k==='site'?'https://…':PRE[k][2];$('.ln',r).placeholder=k==='site'?t('lname'):PRE[k][0]};
+    $('.lt',r).onchange=sync;sync();
     $('.rm',r).onclick=()=>r.remove();$('.up1',r).onclick=()=>r.previousElementSibling&&r.previousElementSibling.before(r);
     $('#ls2').append(r);
   };
@@ -278,7 +286,9 @@ async function dash(){
   $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>msg(t('copied')));
   $('#out').onclick=async()=>{await sb.auth.signOut();location.replace('/')};
   $('#sv').onclick=async()=>{
-    const ls=[...document.querySelectorAll('.lrow')].map(r=>({label:$('.ln',r).value.trim(),sub:$('.lb',r).value.trim(),url:safeUrl($('.lu',r).value.trim())})).filter(l=>l.label&&l.url);
+    const ls=[...document.querySelectorAll('.lrow')].map(r=>{const k=$('.lt',r).value,v=$('.lv',r).value.trim();
+      const url=k==='site'?safeUrl(v):v?PRE[k][1].replace('{}',encodeURIComponent(v.replace(/^@/,''))):'';
+      return{type:k,val:v,label:$('.ln',r).value.trim()||(k==='site'?'':PRE[k][0]),sub:$('.lb',r).value.trim(),url}}).filter(l=>l.label&&l.url);
     const fx={glitch:$('#gl').checked,grain:$('#gr').checked,particles:$('#pa').checked,cursor:$('#cu').checked,tilt:$('#ti').checked,
       blur:+$('#bl').value,dim:+$('#dm').value,shape:$('#sh').value,lstyle:$('#ls').value,width:$('#wd').value,type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
       discord:/^\d{15,21}$/.test($('#dc').value.trim())?$('#dc').value.trim():'',clock:$('#ck').checked,tz:$('#tz').value,
