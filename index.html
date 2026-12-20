@@ -226,11 +226,33 @@ input.sw:checked{background:var(--bone)}input.sw:checked::after{transform:transl
   .ds-foot{display:flex;margin:0 0 0 auto}.ds-foot a{display:none}
   .lrow{grid-template-columns:1fr auto auto}.lrow .lt{grid-column:1/-1}
 }
+
+/* ===== v9: кастомизация как в guns.lol ===== */
+.panel{background:var(--pbg,rgba(10,10,10,.6));--mute:var(--pmute,#9b9b9b);--bone:var(--ptx,#f5f5f5);color:var(--bone)}
+.prof.sw .link,.prof.sw .stat{background:rgba(0,0,0,.1)}
+.links.mono .link .ic{background:var(--ic)}.links.mono .link .ic img{filter:brightness(0)}
+.glow-n{filter:drop-shadow(0 0 12px var(--ac))}
+.glow-s .link{box-shadow:0 0 18px color-mix(in srgb,var(--ac) 40%,transparent)}
+.glow-b .bd{box-shadow:0 0 14px color-mix(in srgb,var(--ac) 50%,transparent);border-color:var(--ac)}
+.avatar img.deco{position:absolute;inset:-14%;width:128%;height:128%;object-fit:contain;border-radius:0;pointer-events:none}
+.meta{margin-top:.7rem;font:600 .9rem Manrope,sans-serif;color:var(--mute)}
+.dash h4{font:700 .78rem Manrope;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-top:.4rem}
+.cm{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:1rem}
+.cm-b{background:#0c0c0f;border:1px solid var(--line);border-radius:18px;padding:1.2rem;display:grid;gap:.9rem;width:min(380px,100%)}
+.cm-b h3{font:800 1.1rem Syne}.cm-b p{font-size:.8rem;color:var(--mute)}
+.cm-b label{display:grid;gap:.35rem;font-weight:700;font-size:.9rem}
+.cm-v{border:2px solid var(--bone);border-radius:12px;overflow:hidden;line-height:0;background:#111}
+.cm-v canvas{width:100%;aspect-ratio:1;touch-action:none;cursor:grab;display:block}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem}
+.tc{border:1px solid var(--line);border-radius:16px;padding:.7rem;display:grid;gap:.6rem;background:rgba(0,0,0,.25);align-content:start}
+.tpv{height:96px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font:800 1rem Syne;position:relative;overflow:hidden;background-size:cover;background-position:center;text-align:center;padding:0 .5rem}
+.tpv i{position:absolute;left:0;right:0;bottom:0;height:5px}
+.tinfo{display:grid;gap:.15rem;min-width:0}.tinfo small{color:var(--mute);font-size:.78rem}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="/supabase.js"></script>
-<script src="/app.js?v=8"></script>
+<script src="/app.js?v=9"></script>
 </body>
 </html>
