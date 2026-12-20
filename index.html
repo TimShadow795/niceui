@@ -141,7 +141,8 @@ glitch:'Глитч на имени',grain:'Плёночное зерно',partic
 dc:'Discord ID',dc_h:'Статус покажется, если ты зашёл на сервер discord.gg/lanyard. ID: настройки → Расширенные → режим разработчика → ПКМ по себе → Копировать ID',dc_off:'Статус выключен: зайди на discord.gg/lanyard',
 clock:'Часы',tz:'Часовой пояс',gh:'GitHub ник',rb:'Roblox ID',vis:'Счётчик просмотров',add:'Добавить ссылку',lname:'Название',lsub:'Подпись',save:'Сохранить',saved:'Сохранено',err:'Ошибка: ',copied:'Ссылка скопирована',enter:'Войти',
 nf:'Такой страницы нет.',mk:'Создай свою',online:'В сети',idle:'Неактивен',dnd:'Не беспокоить',offline:'Не в сети',playing:'Играет',repos:'репозиториев',fol:'подписчиков',fing:'подписок',fri:'друзей',
-find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Discord',time:'Время',vish:'просмотров страницы',play:'Играет',pause:'Пауза',vrb:'Профиль Roblox',joined:'с',b_owner:'Владелец',b_verified:'Подтверждён',b_dev:'Разработчик',b_early:'Ранний',b_premium:'Премиум',b_bug:'Багхантер',b_og:'OG',b_mod:'Модератор'},
+find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Discord',time:'Время',vish:'просмотров страницы',play:'Играет',pause:'Пауза',vrb:'Профиль Roblox',joined:'с',b_owner:'Владелец',b_verified:'Подтверждён',b_dev:'Разработчик',b_early:'Ранний',b_premium:'Премиум',b_bug:'Багхантер',b_og:'OG',b_mod:'Модератор',
+t_nicks:'Ники',nicks_used:'Использовано ников',nicks_full:'Лимит ников исчерпан. Напиши владельцу, чтобы увеличить.',nick_ph:'новый ник'},
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 6+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
 your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
@@ -152,7 +153,8 @@ glitch:'Glitch on name',grain:'Film grain',particles:'Particles',cursor:'Custom 
 dc:'Discord ID',dc_h:'Status shows if you joined the discord.gg/lanyard server. ID: settings → Advanced → developer mode → right-click yourself → Copy ID',dc_off:'Status is off: join discord.gg/lanyard',
 clock:'Clock',tz:'Time zone',gh:'GitHub username',rb:'Roblox ID',vis:'Views counter',add:'Add link',lname:'Title',lsub:'Subtitle',save:'Save',saved:'Saved',err:'Error: ',copied:'Link copied',enter:'Enter',
 nf:'This page does not exist.',mk:'Create yours',online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline',playing:'Playing',repos:'repos',fol:'followers',fing:'following',fri:'friends',
-find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page views',play:'Playing',pause:'Paused',vrb:'View Roblox profile',joined:'joined',b_owner:'Owner',b_verified:'Verified',b_dev:'Developer',b_early:'Early',b_premium:'Premium',b_bug:'Bug hunter',b_og:'OG',b_mod:'Moderator'}
+find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page views',play:'Playing',pause:'Paused',vrb:'View Roblox profile',joined:'joined',b_owner:'Owner',b_verified:'Verified',b_dev:'Developer',b_early:'Early',b_premium:'Premium',b_bug:'Bug hunter',b_og:'OG',b_mod:'Moderator',
+t_nicks:'Usernames',nicks_used:'Usernames used',nicks_full:'Username limit reached. Ask the owner to raise it.',nick_ph:'new username'}
 };
 let lang=localStorage.lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 document.documentElement.lang=lang;
@@ -190,8 +192,10 @@ async function home(){
     e.preventDefault();
     const u=$('#u').value.trim().toLowerCase();
     if(!/^[a-z0-9_]{1,20}$/.test(u)||RESERVED.includes(u))return msg(t('err_nick'));
-    const {data:ex}=await sb.from('profiles').select('id').eq('username',u).maybeSingle();
-    if(ex)return msg(t('taken'));
+    const [{data:ex},{data:ex2}]=await Promise.all([
+      sb.from('profiles').select('id').eq('username',u).maybeSingle(),
+      sb.from('aliases').select('username').eq('username',u).maybeSingle()]);
+    if(ex||ex2)return msg(t('taken'));
     localStorage.pend=u;
     const {data,error}=await sb.auth.signUp({email:$('#e').value,password:$('#p').value});
     if(error)return msg(error.message);
@@ -216,6 +220,8 @@ async function dash(){
     p=data;localStorage.removeItem('pend');
   }
   const F={...DEF,...(p.fx||{})},links=Array.isArray(p.links)?p.links:[];
+  const {data:al}=await sb.from('aliases').select('username').eq('user_id',session.user.id);
+  const aliases=(al||[]).map(a=>a.username),max=p.max_usernames||1;
   const url=location.origin+'/'+p.username;
   const fld=(id,lb,v,h='',ph='')=>`<label>${lb}${h?`<small>${h}</small>`:''}<input id="${id}" value="${esc(v)}" placeholder="${ph}"></label>`;
   const fu=(id,lb,v,h,acc)=>`<div class="fl"><span>${lb}</span><small>${h}</small><input type="hidden" id="${id}" value="${esc(v)}"><div class="up"><button type="button" class="ghost" data-up="${id}" data-acc="${acc}">${t('upl')}</button><button type="button" class="ghost" data-rm="${id}" style="${v?'':'display:none'}">${t('del')}</button><span class="mute" id="${id}s">${v?'✓ '+t('has'):''}</span></div></div>`;
@@ -223,7 +229,7 @@ async function dash(){
   const rng=(id,lb,v,max)=>`<label>${lb}: <b>${v}</b><input type="range" id="${id}" min="0" max="${max}" value="${v}" oninput="this.previousElementSibling.textContent=this.value"></label>`;
   const sel=(id,lb,opts,v)=>`<label>${lb}<select id="${id}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
   const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
-  const tabs=[['prof','t_prof'],['look','t_look'],['fx','t_fx'],['wid','t_wid'],['links','t_links']];
+  const tabs=[['prof','t_prof'],['look','t_look'],['fx','t_fx'],['wid','t_wid'],['links','t_links'],['nicks','t_nicks']];
   app.innerHTML=`<div class="dash">
    <div class="top"><h2>${t('your')}</h2><div class="row"><a class="btn ghost" href="/${esc(p.username)}" target="_blank">${t('open')}</a><button class="ghost" id="out">${t('out')}</button></div></div>
    <p class="mute"><b id="cp" style="cursor:pointer">${esc(url)}</b> · ${t('views')}: ${p.views}</p>
@@ -252,6 +258,11 @@ async function dash(){
     ${fld('dc',t('dc'),F.discord,t('dc_h'),'123456789012345678')}
     ${chk('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}
     ${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}
+   </section>
+   <section data-p="nicks">
+    <p class="mute">${t('nicks_used')}: <b id="ncnt"></b> / ${max}</p>
+    <div id="nl" class="grid"></div>
+    <div class="up" id="nadd"><input id="nn" maxlength="20" placeholder="${t('nick_ph')}"><button type="button" id="na">${t('add')}</button></div>
    </section>
    <section data-p="links"><div id="ls2"></div><button class="ghost" id="add" type="button">${t('add')}</button></section>
    <button class="save" id="sv">${t('save')}</button><p id="msg" role="status"></p></div>`;
@@ -286,6 +297,27 @@ async function dash(){
     $('#ls2').append(r);
   };
   links.forEach(addRow);$('#add').onclick=()=>addRow();
+
+  /* ники */
+  const renderN=()=>{
+    $('#ncnt').textContent=aliases.length+1;
+    $('#nl').innerHTML=aliases.map(a=>`<div class="up"><input value="${esc(a)}" readonly><button type="button" class="ghost" data-dn="${esc(a)}">✕</button></div>`).join('');
+    $('#nadd').style.display=aliases.length+1>=max?'none':'flex';
+    document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=async()=>{
+      const {error}=await sb.from('aliases').delete().eq('username',b.dataset.dn);
+      if(error)return msg(t('err')+error.message);
+      aliases.splice(aliases.indexOf(b.dataset.dn),1);renderN();
+    });
+  };
+  $('#na').onclick=async()=>{
+    const n=$('#nn').value.trim().toLowerCase();
+    if(!/^[a-z0-9_]{1,20}$/.test(n)||RESERVED.includes(n))return msg(t('err_nick'));
+    const {error}=await sb.from('aliases').insert({username:n,user_id:session.user.id});
+    if(error)return msg(/taken|duplicate/.test(error.message)?t('taken'):/limit/.test(error.message)?t('nicks_full'):t('err')+error.message);
+    aliases.push(n);$('#nn').value='';renderN();msg(t('saved'));
+  };
+  renderN();
+
   $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>msg(t('copied')));
   $('#out').onclick=async()=>{await sb.auth.signOut();location.replace('/')};
   $('#sv').onclick=async()=>{
@@ -307,10 +339,14 @@ async function dash(){
 
 /* ---------- публичная страница ---------- */
 async function profile(u){
-  const {data:p}=await sb.from('profiles').select('*').eq('username',u).maybeSingle();
+  let {data:p}=await sb.from('profiles').select('*').eq('username',u).maybeSingle();
+  if(!p){
+    const {data:a}=await sb.from('aliases').select('profiles(*)').eq('username',u).maybeSingle();
+    p=a&&a.profiles;
+  }
   if(!p){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute">${t('nf')} <a href="/">${t('mk')}</a></p></div>`;return}
   let views=Number(p.views)||0;
-  if(!sessionStorage['v_'+u]){sessionStorage['v_'+u]=1;sb.rpc('bump_views',{uname:u});views++}
+  if(!sessionStorage['v_'+p.username]){sessionStorage['v_'+p.username]=1;sb.rpc('bump_views',{uname:p.username});views++}
   const F={...DEF,...(p.fx||{})},name=p.display_name||p.username;
   document.title=name;
   const R=document.documentElement.style;
