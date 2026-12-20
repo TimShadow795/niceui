@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
+Disallow: /preview
+Disallow: /api/
