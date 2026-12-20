@@ -38,6 +38,10 @@ export default {
     if (url.pathname !== '/api/ticket') return env.ASSETS.fetch(request);
 
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
+    if (!env.SUPABASE_SERVICE_KEY || !env.TURNSTILE_SECRET || !env.SUPABASE_URL) {
+      console.error('missing secrets', { key: !!env.SUPABASE_SERVICE_KEY, ts: !!env.TURNSTILE_SECRET, url: !!env.SUPABASE_URL });
+      return json({ error: 'server' }, 500);
+    }
     if (request.headers.get('origin') !== url.origin) return json({ error: 'origin' }, 403);
 
     // ---- 1. Cloudflare WARP / 1.1.1.1 ----
@@ -81,19 +85,23 @@ export default {
     const headers = { apikey: key, 'content-type': 'application/json' };
     if (key.startsWith('eyJ')) headers.authorization = `Bearer ${key}`;   // старый JWT-ключ; sb_secret_ уходит только в apikey
 
-    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/issue_signup_ticket`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        p_email: email,
-        p_email_norm: normEmail(email),
-        p_did: did,
-        p_fp: fp,
-        p_ip: ipKey(ip)
-      })
-    });
-    if (!res.ok) return json({ error: 'server' }, 502, setCookie);
-    const out = await res.json();
+    let res;
+    try {
+      res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/issue_signup_ticket`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          p_email: email,
+          p_email_norm: normEmail(email),
+          p_did: did,
+          p_fp: fp,
+          p_ip: ipKey(ip)
+        })
+      });
+    } catch (e) { console.error('rpc fetch failed', e); return json({ error: 'server' }, 502, setCookie); }
+    if (!res.ok) { console.error('rpc error', res.status, await res.text().catch(() => '')); return json({ error: 'server' }, 502, setCookie); }
+    const out = await res.json().catch(() => null);
+    if (!out) return json({ error: 'server' }, 502, setCookie);
     if (!out.ok) return json({ error: out.reason }, 429, setCookie);
     return json({ ticket: out.ticket }, 200, setCookie);
   }
