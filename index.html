@@ -87,7 +87,7 @@ async function home(){
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     const u=$('#u').value.trim().toLowerCase();
-    if(!/^[a-z0-9_]{3,20}$/.test(u)||RESERVED.includes(u))return msg('Ник: 3–20 символов, только a–z, 0–9 и _ (и не служебное слово).');
+    if(!/^[a-z0-9_]{1,20}$/.test(u)||RESERVED.includes(u))return msg('Ник: 1–20 символов, только a–z, 0–9 и _ (и не служебное слово).');
     const {data:ex}=await sb.from('profiles').select('id').eq('username',u).maybeSingle();
     if(ex)return msg('Этот ник уже занят.');
     localStorage.pend=u;
