@@ -10,3 +10,4 @@ wrangler.toml
 *.sql
 *.md
 *.bak
+worker.js
