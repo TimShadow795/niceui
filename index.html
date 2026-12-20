@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>niceui</title>
-<meta name="description" content="Своя био-страница с музыкой, ссылками и настройкой всего. Бесплатно.">
+<meta name="description" content="Bio page with music, links, Discord status and widgets. Free.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--line:rgba(255,255,255,.16);--bone:#f5f5f5;--mute:#9b9b9b;--ac:#fff;--ff:Syne,sans-serif}
+:root{--bg:#000;--line:rgba(255,255,255,.16);--bone:#f5f5f5;--mute:#9b9b9b;--ac:#fff;--ff:Syne,sans-serif;--bl:14px;--br:.45}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--bone);font:400 1rem/1.5 Manrope,system-ui,sans-serif;min-height:100vh}
+body{background:var(--bg);color:var(--bone);font:400 1rem/1.5 Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .center{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:1rem;padding:1.5rem;text-align:center}
@@ -18,16 +18,19 @@ a{color:inherit}
 .mute{color:var(--mute)}
 .card{width:min(380px,100%);display:grid;gap:.7rem;text-align:left}
 input,select,textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--bone);font:inherit;padding:.7rem .9rem}
+select option{background:#111}
 input[type=color]{padding:.2rem;height:44px}
 input[type=checkbox]{width:auto}
+input[type=range]{padding:0;accent-color:#fff}
 button,.btn{background:var(--bone);color:#000;border:0;border-radius:10px;font:700 1rem Manrope;padding:.75rem 1.1rem;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(--line)}
-.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1}
 #msg{min-height:1.4em;font-size:.9rem;color:#f5b942}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}.row>*{flex:1}
+.lg{position:fixed;top:.8rem;right:.8rem;z-index:60;width:auto;padding:.4rem .6rem;font-size:.85rem}
 
-/* dashboard */
-.dash{max-width:640px;margin:0 auto;padding:2rem 1.25rem 5rem;display:grid;gap:1.1rem}
-.dash h2{font:800 1.6rem Syne}
+.dash{max-width:640px;margin:0 auto;padding:3.2rem 1.25rem 5rem;display:grid;gap:1.1rem}
+.dash h2{font:800 1.7rem Syne}
+.dash h3{font:800 1.15rem Syne;margin-top:.8rem;padding-top:1rem;border-top:1px solid var(--line)}
 .dash label{display:grid;gap:.35rem;font-weight:700;font-size:.9rem}
 .dash label small{font-weight:400;color:var(--mute)}
 .chk{display:flex!important;align-items:center;gap:.6rem}
@@ -35,24 +38,44 @@ button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(-
 .top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
 .save{position:sticky;bottom:1rem}
 
-/* profile */
-.prof{min-height:100vh;display:grid;place-items:center;padding:2rem 1rem;position:relative;font-family:var(--ff)}
-.bgm{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45);z-index:0}
+.prof{min-height:100vh;display:grid;place-items:center;padding:3rem 1rem;position:relative;font-family:var(--ff)}
+.bgm{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(var(--br));z-index:0}
+#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
 .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.pcard{position:relative;z-index:2;width:min(440px,100%);text-align:center;background:rgba(10,10,10,.55);border:1px solid var(--line);border-radius:22px;padding:2rem 1.4rem;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.av{width:112px;height:112px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;display:block;border:2px solid var(--ac);box-shadow:0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)}
+.pcard{position:relative;z-index:2;width:min(480px,100%);text-align:center;background:rgba(10,10,10,.55);border:1px solid var(--line);border-radius:22px;padding:2rem 1.4rem;backdrop-filter:blur(var(--bl));-webkit-backdrop-filter:blur(var(--bl));transition:transform .15s}
+.av{width:112px;height:112px;object-fit:cover;margin:0 auto 1rem;display:block;border:2px solid var(--ac);box-shadow:0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)}
 .pcard h1{font:800 clamp(1.8rem,8vw,2.6rem)/1.1 var(--ff);letter-spacing:-.02em;overflow-wrap:anywhere}
+.tw{min-height:1.6em;margin-top:.5rem;color:var(--mute);font-family:Manrope,sans-serif}
+.tw::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ac);margin-left:3px;vertical-align:-.15em;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
 .pcard p.b{color:var(--mute);margin:.6rem 0 1.3rem;white-space:pre-line;font-family:Manrope,sans-serif}
 .pl{display:grid;gap:.6rem}
 .pl a{padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.4);text-decoration:none;font:700 1rem Manrope;transition:border-color .2s,transform .2s}
 .pl a:hover{border-color:var(--ac);transform:translateY(-2px)}
+.ls-solid a{background:var(--ac);color:#000;border-color:var(--ac)}
+.ls-outline a{background:none;border-color:var(--ac)}
+.wg{display:grid;gap:.6rem;margin-top:1rem;text-align:left}
+.w{display:flex;align-items:center;gap:.8rem;padding:.8rem;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.4);font-family:Manrope,sans-serif;min-width:0}
+.w>div{min-width:0}
+.w img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.w b{display:block}
+.w small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dav{position:relative;flex:none}
+.dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:3px solid #111;background:#6b6785}
+.dot.online{background:#3ddc97}.dot.idle{background:#f5b942}.dot.dnd{background:#ed4245}
+.clk{font:800 1.9rem Syne;font-variant-numeric:tabular-nums}
 .meta{margin-top:1.2rem;font-size:.85rem;color:var(--mute);font-family:Manrope,sans-serif}
 .glitch{animation:glitch 6s infinite}
 @keyframes glitch{0%,93%,100%{transform:none;filter:none}94%{transform:translate(-3px,1px);filter:drop-shadow(3px 0 var(--ac)) drop-shadow(-3px 0 #555)}96%{transform:translate(3px,-1px);filter:drop-shadow(-3px 0 var(--ac)) drop-shadow(3px 0 #555)}98%{transform:none;filter:none}}
 #gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000;transition:opacity .8s,visibility .8s}
 #gate.gone{opacity:0;visibility:hidden}
 #gate button{background:none;color:var(--bone);font:800 clamp(1.4rem,5vw,2.2rem) Syne;border-bottom:2px solid var(--ac);border-radius:0;padding:.6rem 1.2rem}
-#mus{position:fixed;right:1rem;bottom:1rem;z-index:10;width:44px;height:44px;border-radius:50%;padding:0}
+#mus{position:fixed;left:1rem;bottom:1rem;z-index:10;width:44px;height:44px;border-radius:50%;padding:0}
+body.cc,body.cc *{cursor:none}
+#c1,#c2{position:fixed;left:0;top:0;z-index:100;pointer-events:none;border-radius:50%}
+#c1{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--ac)}
+#c2{width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid var(--ac)}
+@media(hover:none){#c1,#c2{display:none}body.cc,body.cc *{cursor:auto}}
 @media(prefers-reduced-motion:reduce){.glitch{animation:none}}
 </style>
 </head>
@@ -62,42 +85,68 @@ button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(-
 <script>
 const sb=supabase.createClient('https://ayhmsmkotmjkdishixrb.supabase.co','sb_publishable_a2jwK1usWCx2MQHkVmAjyw_C8glzoBs');
 const $=(s,e=document)=>e.querySelector(s),app=$('#app');
+
+/* ---------- языки: чтобы добавить язык, скопируй блок и переведи ---------- */
+const L={
+ru:{name:'Русский',tag:'Своя страница с музыкой, ссылками, Discord-статусом и виджетами. Бесплатно.',nick:'Ник для новой страницы',email:'Email',pass:'Пароль, минимум 6 символов',create:'Создать страницу',login:'Войти',
+err_nick:'Ник: 1–20 символов, только a–z, 0–9 и _ (и не служебное слово).',taken:'Этот ник уже занят.',bad:'Неверный email или пароль.',mail:'Мы отправили письмо. Подтверди почту и нажми «Войти».',
+your:'Твоя страница',open:'Открыть',out:'Выйти',views:'просмотров',name:'Имя',bio:'Описание',avatar:'Аватар',img_h:'Ссылка на картинку',bg:'Фон',bg_h:'Ссылка на картинку, gif или видео mp4/webm',music:'Музыка',music_h:'Ссылка на mp3. Играет после нажатия «Войти» на странице',
+s_look:'Внешний вид',s_fx:'Эффекты',s_wid:'Виджеты',s_links:'Ссылки',accent:'Цвет акцента',font:'Шрифт',shape:'Форма аватара',circle:'Круг',round:'Скругление',square:'Квадрат',lstyle:'Стиль ссылок',glass:'Стекло',solid:'Залитые',outline:'Контур',blur:'Размытие карточки',dim:'Затемнение фона',
+glitch:'Глитч на имени',grain:'Плёночное зерно',particles:'Частицы',cursor:'Свой курсор',tilt:'Наклон карточки за мышью',type:'Печатающийся текст',type_h:'Каждая строка с новой строки',
+dc:'Discord ID',dc_h:'Статус покажется, если ты зашёл на сервер discord.gg/lanyard. ID: настройки → Расширенные → режим разработчика → ПКМ по себе → Копировать ID',dc_off:'Статус выключен: зайди на discord.gg/lanyard',
+clock:'Часы',tz:'Часовой пояс',gh:'GitHub ник',rb:'Roblox ID',add:'Добавить ссылку',lname:'Название',save:'Сохранить',saved:'Сохранено',err:'Ошибка: ',copied:'Ссылка скопирована',enter:'Войти',
+nf:'Такой страницы нет.',mk:'Создай свою',online:'В сети',idle:'Неактивен',dnd:'Не беспокоить',offline:'Не в сети',playing:'Играет',repos:'репозиториев',fol:'подписчиков',fri:'друзей'},
+en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 6+ characters',create:'Create page',login:'Log in',
+err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
+your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',img_h:'Link to an image',bg:'Background',bg_h:'Link to an image, gif or mp4/webm video',music:'Music',music_h:'Link to an mp3. Plays after the visitor presses “Enter”',
+s_look:'Look',s_fx:'Effects',s_wid:'Widgets',s_links:'Links',accent:'Accent color',font:'Font',shape:'Avatar shape',circle:'Circle',round:'Rounded',square:'Square',lstyle:'Link style',glass:'Glass',solid:'Filled',outline:'Outline',blur:'Card blur',dim:'Background dimming',
+glitch:'Glitch on name',grain:'Film grain',particles:'Particles',cursor:'Custom cursor',tilt:'Card tilts with the mouse',type:'Typing text',type_h:'One line per row',
+dc:'Discord ID',dc_h:'Status shows if you joined the discord.gg/lanyard server. ID: settings → Advanced → developer mode → right-click yourself → Copy ID',dc_off:'Status is off: join discord.gg/lanyard',
+clock:'Clock',tz:'Time zone',gh:'GitHub username',rb:'Roblox ID',add:'Add link',lname:'Title',save:'Save',saved:'Saved',err:'Error: ',copied:'Link copied',enter:'Enter',
+nf:'This page does not exist.',mk:'Create yours',online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline',playing:'Playing',repos:'repos',fol:'followers',fri:'friends'}
+};
+let lang=localStorage.lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
+document.documentElement.lang=lang;
+const t=k=>L[lang][k]??L.en[k]??k;
+document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Language" onchange="localStorage.lang=this.value;location.reload()">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${L[k].name}</option>`).join('')}</select>`);
+
 const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace"};
 const RESERVED=['dashboard','login','admin','api','index','assets'];
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#ffffff';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',type:'',discord:'',clock:0,tz:'UTC',gh:'',rb:''};
+const SHAPE={circle:'50%',round:'24%',square:'6px'};
 
 const path=decodeURIComponent(location.pathname).replace(/^\/|\/$/g,'').toLowerCase();
 if(!path)home();else if(path==='dashboard')dash();else profile(path);
 
-/* ---------- главная: регистрация и вход ---------- */
+/* ---------- главная ---------- */
 async function home(){
   const {data:{session}}=await sb.auth.getSession();
   if(session)return location.replace('/dashboard');
-  app.innerHTML=`<div class="center"><h1 class="logo">niceui</h1>
-  <p class="mute">Своя страница с музыкой, ссылками и любым оформлением. Бесплатно.</p>
+  app.innerHTML=`<div class="center"><h1 class="logo">niceui</h1><p class="mute">${t('tag')}</p>
   <form id="f" class="card">
-    <input id="u" placeholder="Ник для новой страницы" autocomplete="username" maxlength="20">
-    <input id="e" type="email" placeholder="Email" autocomplete="email" required>
-    <input id="p" type="password" placeholder="Пароль, минимум 6 символов" minlength="6" autocomplete="current-password" required>
-    <div class="row"><button type="submit">Создать страницу</button><button type="button" id="log" class="ghost">Войти</button></div>
+    <input id="u" placeholder="${t('nick')}" autocomplete="username" maxlength="20">
+    <input id="e" type="email" placeholder="${t('email')}" autocomplete="email" required>
+    <input id="p" type="password" placeholder="${t('pass')}" minlength="6" autocomplete="current-password" required>
+    <div class="row"><button type="submit">${t('create')}</button><button type="button" id="log" class="ghost">${t('login')}</button></div>
     <p id="msg" role="status"></p></form></div>`;
-  const msg=t=>$('#msg').textContent=t;
+  const msg=x=>$('#msg').textContent=x;
   $('#f').onsubmit=async e=>{
     e.preventDefault();
     const u=$('#u').value.trim().toLowerCase();
-    if(!/^[a-z0-9_]{1,20}$/.test(u)||RESERVED.includes(u))return msg('Ник: 1–20 символов, только a–z, 0–9 и _ (и не служебное слово).');
+    if(!/^[a-z0-9_]{1,20}$/.test(u)||RESERVED.includes(u))return msg(t('err_nick'));
     const {data:ex}=await sb.from('profiles').select('id').eq('username',u).maybeSingle();
-    if(ex)return msg('Этот ник уже занят.');
+    if(ex)return msg(t('taken'));
     localStorage.pend=u;
     const {data,error}=await sb.auth.signUp({email:$('#e').value,password:$('#p').value});
     if(error)return msg(error.message);
-    if(data.session)location.href='/dashboard';else msg('Мы отправили письмо. Подтверди почту и нажми «Войти».');
+    if(data.session)location.href='/dashboard';else msg(t('mail'));
   };
   $('#log').onclick=async()=>{
     const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value});
-    if(error)return msg('Неверный email или пароль.');
+    if(error)return msg(t('bad'));
     location.href='/dashboard';
   };
 }
@@ -108,73 +157,151 @@ async function dash(){
   if(!session)return location.replace('/');
   let {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(!p){
-    const u=(localStorage.pend||prompt('Выбери ник: a–z, 0–9, _')||'').toLowerCase();
+    const u=(localStorage.pend||prompt('a–z, 0–9, _')||'').toLowerCase();
     const {data,error}=await sb.from('profiles').insert({id:session.user.id,username:u,display_name:u}).select().single();
-    if(error){alert('Не получилось создать страницу: '+error.message);await sb.auth.signOut();return location.replace('/')}
+    if(error){alert(t('err')+error.message);await sb.auth.signOut();return location.replace('/')}
     p=data;localStorage.removeItem('pend');
   }
-  const fx=p.fx||{},links=Array.isArray(p.links)?p.links:[];
+  const F={...DEF,...(p.fx||{})},links=Array.isArray(p.links)?p.links:[];
   const url=location.origin+'/'+p.username;
+  const fld=(id,lb,v,h='',ph='')=>`<label>${lb}${h?`<small>${h}</small>`:''}<input id="${id}" value="${esc(v)}" placeholder="${ph}"></label>`;
+  const chk=(id,lb,v)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${lb}</label>`;
+  const rng=(id,lb,v,max)=>`<label>${lb}: <b>${v}</b><input type="range" id="${id}" min="0" max="${max}" value="${v}" oninput="this.previousElementSibling.textContent=this.value"></label>`;
+  const sel=(id,lb,opts,v)=>`<label>${lb}<select id="${id}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+  const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
   app.innerHTML=`<div class="dash">
-   <div class="top"><h2>Твоя страница</h2><div class="row"><a class="btn ghost" href="/${esc(p.username)}" target="_blank">Открыть</a><button class="ghost" id="out">Выйти</button></div></div>
-   <p class="mute"><b id="cp" style="cursor:pointer">${esc(url)}</b> · просмотров: ${p.views}</p>
-   <label>Имя<input id="dn" maxlength="40" value="${esc(p.display_name)}"></label>
-   <label>Описание<textarea id="bio" rows="3" maxlength="300">${esc(p.bio)}</textarea></label>
-   <label>Аватар<small>Ссылка на картинку</small><input id="av" placeholder="https://…" value="${esc(p.avatar_url)}"></label>
-   <label>Фон<small>Ссылка на картинку, gif или видео mp4/webm</small><input id="bg" placeholder="https://…" value="${esc(p.bg_url)}"></label>
-   <label>Музыка<small>Ссылка на mp3. Включится после нажатия «Войти» на странице</small><input id="mu" placeholder="https://…" value="${esc(p.music_url)}"></label>
-   <div class="row"><label>Цвет акцента<input id="ac" type="color" value="${hex(p.accent)}"></label>
-   <label>Шрифт<select id="ft">${Object.keys(FONTS).map(f=>`<option ${f===p.font?'selected':''}>${f}</option>`).join('')}</select></label></div>
-   <label class="chk"><input type="checkbox" id="gl" ${fx.glitch?'checked':''}> Глитч-эффект на имени</label>
-   <label class="chk"><input type="checkbox" id="gr" ${fx.grain?'checked':''}> Плёночное зерно</label>
-   <div><b>Ссылки</b><div id="ls" style="margin-top:.5rem"></div><button class="ghost" id="add" type="button">Добавить ссылку</button></div>
-   <button class="save" id="sv">Сохранить</button><p id="msg" role="status"></p></div>`;
+   <div class="top"><h2>${t('your')}</h2><div class="row"><a class="btn ghost" href="/${esc(p.username)}" target="_blank">${t('open')}</a><button class="ghost" id="out">${t('out')}</button></div></div>
+   <p class="mute"><b id="cp" style="cursor:pointer">${esc(url)}</b> · ${t('views')}: ${p.views}</p>
+   ${fld('dn',t('name'),p.display_name)}
+   <label>${t('bio')}<textarea id="bio" rows="3" maxlength="300">${esc(p.bio)}</textarea></label>
+   ${fld('av',t('avatar'),p.avatar_url,t('img_h'),'https://…')}
+   ${fld('bg',t('bg'),p.bg_url,t('bg_h'),'https://…')}
+   ${fld('mu',t('music'),p.music_url,t('music_h'),'https://…')}
+   <h3>${t('s_look')}</h3>
+   <div class="row"><label>${t('accent')}<input id="ac" type="color" value="${hex(p.accent)}"></label>
+   ${sel('ft',t('font'),Object.keys(FONTS).map(f=>[f,f]),p.font)}</div>
+   <div class="row">${sel('sh',t('shape'),[['circle',t('circle')],['round',t('round')],['square',t('square')]],F.shape)}
+   ${sel('ls',t('lstyle'),[['glass',t('glass')],['solid',t('solid')],['outline',t('outline')]],F.lstyle)}</div>
+   ${rng('bl',t('blur'),F.blur,30)}${rng('dm',t('dim'),F.dim,90)}
+   <h3>${t('s_fx')}</h3>
+   ${chk('gl',t('glitch'),F.glitch)}${chk('gr',t('grain'),F.grain)}${chk('pa',t('particles'),F.particles)}${chk('cu',t('cursor'),F.cursor)}${chk('ti',t('tilt'),F.tilt)}
+   <label>${t('type')}<small>${t('type_h')}</small><textarea id="ty" rows="3" maxlength="200">${esc(F.type)}</textarea></label>
+   <h3>${t('s_wid')}</h3>
+   ${fld('dc',t('dc'),F.discord,t('dc_h'),'123456789012345678')}
+   ${chk('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}
+   ${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}
+   <h3>${t('s_links')}</h3>
+   <div><div id="ls2"></div><button class="ghost" id="add" type="button">${t('add')}</button></div>
+   <button class="save" id="sv">${t('save')}</button><p id="msg" role="status"></p></div>`;
   const addRow=(l={})=>{
     const r=document.createElement('div');r.className='lrow';
-    r.innerHTML='<input class="ln" placeholder="Название" maxlength="30"><input class="lu" placeholder="https://…"><button type="button" class="ghost" aria-label="Удалить">✕</button>';
+    r.innerHTML=`<input class="ln" placeholder="${t('lname')}" maxlength="30"><input class="lu" placeholder="https://…"><button type="button" class="ghost" aria-label="x">✕</button>`;
     $('.ln',r).value=l.label||'';$('.lu',r).value=l.url||'';
-    $('button',r).onclick=()=>r.remove();$('#ls').append(r);
+    $('button',r).onclick=()=>r.remove();$('#ls2').append(r);
   };
   links.forEach(addRow);$('#add').onclick=()=>addRow();
-  $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#msg').textContent='Ссылка скопирована');
+  $('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#msg').textContent=t('copied'));
   $('#out').onclick=async()=>{await sb.auth.signOut();location.replace('/')};
   $('#sv').onclick=async()=>{
     const ls=[...document.querySelectorAll('.lrow')].map(r=>({label:$('.ln',r).value.trim(),url:safeUrl($('.lu',r).value.trim())})).filter(l=>l.label&&l.url);
+    const fx={glitch:$('#gl').checked,grain:$('#gr').checked,particles:$('#pa').checked,cursor:$('#cu').checked,tilt:$('#ti').checked,
+      blur:+$('#bl').value,dim:+$('#dm').value,shape:$('#sh').value,lstyle:$('#ls').value,type:$('#ty').value.trim(),
+      discord:/^\d{15,21}$/.test($('#dc').value.trim())?$('#dc').value.trim():'',clock:$('#ck').checked,tz:$('#tz').value,
+      gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():''};
     const {error}=await sb.from('profiles').update({
       display_name:$('#dn').value.trim(),bio:$('#bio').value.trim(),
       avatar_url:safeUrl($('#av').value.trim())||null,bg_url:safeUrl($('#bg').value.trim())||null,music_url:safeUrl($('#mu').value.trim())||null,
-      accent:hex($('#ac').value),font:$('#ft').value,fx:{glitch:$('#gl').checked,grain:$('#gr').checked},links:ls
+      accent:hex($('#ac').value),font:$('#ft').value,fx,links:ls
     }).eq('id',session.user.id);
-    $('#msg').textContent=error?'Ошибка: '+error.message:'Сохранено';
+    $('#msg').textContent=error?t('err')+error.message:t('saved');
   };
 }
 
 /* ---------- публичная страница ---------- */
 async function profile(u){
   const {data:p}=await sb.from('profiles').select('*').eq('username',u).maybeSingle();
-  if(!p){app.innerHTML='<div class="center"><h1 class="logo">404</h1><p class="mute">Такой страницы нет. <a href="/">Создай свою</a></p></div>';return}
+  if(!p){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute">${t('nf')} <a href="/">${t('mk')}</a></p></div>`;return}
   let views=Number(p.views)||0;
   if(!sessionStorage['v_'+u]){sessionStorage['v_'+u]=1;sb.rpc('bump_views',{uname:u});views++}
+  const F={...DEF,...(p.fx||{})};
   document.title=p.display_name||p.username;
-  document.documentElement.style.setProperty('--ac',hex(p.accent));
-  document.documentElement.style.setProperty('--ff',FONTS[p.font]||FONTS.Syne);
-  const fx=p.fx||{},bg=safeUrl(p.bg_url),av=safeUrl(p.avatar_url),mu=safeUrl(p.music_url);
+  const R=document.documentElement.style;
+  R.setProperty('--ac',hex(p.accent));R.setProperty('--ff',FONTS[p.font]||FONTS.Syne);
+  R.setProperty('--bl',(+F.blur||0)+'px');R.setProperty('--br',Math.max(.05,1-(+F.dim||0)/100));
+  const bg=safeUrl(p.bg_url),av=safeUrl(p.avatar_url),mu=safeUrl(p.music_url);
   const isVid=/\.(mp4|webm)(\?|#|$)/i.test(bg);
   app.innerHTML=`<main class="prof">
    ${bg?(isVid?`<video class="bgm" src="${esc(bg)}" autoplay muted loop playsinline></video>`:`<img class="bgm" src="${esc(bg)}" alt="">`):''}
-   ${fx.grain?'<div class="grain"></div>':''}
+   ${F.particles?'<canvas id="fx"></canvas>':''}${F.grain?'<div class="grain"></div>':''}
    <section class="pcard">
-    ${av?`<img class="av" src="${esc(av)}" alt="">`:''}
-    <h1 class="${fx.glitch?'glitch':''}">${esc(p.display_name||p.username)}</h1>
+    ${av?`<img class="av" style="border-radius:${SHAPE[F.shape]||'50%'}" src="${esc(av)}" alt="">`:''}
+    <h1 class="${F.glitch?'glitch':''}">${esc(p.display_name||p.username)}</h1>
+    ${F.type?'<p class="tw"></p>':''}
     ${p.bio?`<p class="b">${esc(p.bio)}</p>`:''}
-    <nav class="pl">${(Array.isArray(p.links)?p.links:[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</nav>
+    <nav class="pl ls-${['solid','outline'].includes(F.lstyle)?F.lstyle:'glass'}">${(Array.isArray(p.links)?p.links:[]).filter(l=>safeUrl(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</nav>
+    <div class="wg"></div>
     <p class="meta">👁 ${views} · <a href="/">niceui</a></p>
    </section></main>
-   ${mu?`<div id="gate"><button id="enter">Войти</button></div><audio id="aud" src="${esc(mu)}" loop></audio><button id="mus" class="ghost" aria-label="Звук">♪</button>`:''}`;
-  if(mu){
-    const a=$('#aud');
-    $('#enter').onclick=()=>{$('#gate').classList.add('gone');a.play().catch(()=>{})};
-    $('#mus').onclick=()=>a.paused?a.play():a.pause();
+   ${mu?`<div id="gate"><button id="enter">${t('enter')}</button></div><audio id="aud" src="${esc(mu)}" loop></audio><button id="mus" class="ghost" aria-label="Sound">♪</button>`:''}`;
+  if(mu){const a=$('#aud');$('#enter').onclick=()=>{$('#gate').classList.add('gone');a.play().catch(()=>{})};$('#mus').onclick=()=>a.paused?a.play():a.pause()}
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(F.type)typer($('.tw'),F.type.split(/\n|\|/).map(s=>s.trim()).filter(Boolean).slice(0,6));
+  if(F.particles&&!calm)parts($('#fx'));
+  if(F.cursor)cursor();
+  if(F.tilt&&!calm){const c=$('.pcard');c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`};c.onmouseleave=()=>c.style.transform=''}
+  widgets(F);
+}
+
+function typer(el,lines){let i=0,j=0,d=0;const s=()=>{const w=lines[i];el.textContent=w.slice(0,j);
+  if(!d&&j===w.length){d=1;return setTimeout(s,1400)}
+  if(d&&j===0){d=0;i=(i+1)%lines.length}
+  j+=d?-1:1;setTimeout(s,d?35:70)};s()}
+
+function parts(c){const x=c.getContext('2d');let W,H;const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--ac');
+  const P=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,vx:(Math.random()-.5)*.3,vy:Math.random()*.4+.1}));
+  (function f(){x.clearRect(0,0,W,H);x.fillStyle=col;x.globalAlpha=.6;P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.y>H)p.y=-5;if(p.x<0||p.x>W)p.vx*=-1;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(f)})()}
+
+function cursor(){document.body.classList.add('cc');const a=document.createElement('i'),b=document.createElement('i');a.id='c1';b.id='c2';document.body.append(a,b);
+  let X=0,Y=0,x=0,y=0;addEventListener('mousemove',e=>{X=e.clientX;Y=e.clientY;a.style.transform=`translate(${X}px,${Y}px)`});
+  (function f(){x+=(X-x)*.18;y+=(Y-y)*.18;b.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(f)})()}
+
+/* ---------- виджеты ---------- */
+function widgets(F){
+  const box=$('.wg');
+  const add=h=>{const d=document.createElement('div');d.className='w';d.innerHTML=h;box.append(d);return d};
+  if(F.clock){
+    const w=add('<div style="margin:auto;text-align:center"><b class="clk"></b><small></small></div>'),b=$('b',w),s=$('small',w);
+    const tick=()=>{try{const d=new Date(),o={timeZone:F.tz};
+      b.textContent=new Intl.DateTimeFormat(lang,{...o,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d);
+      s.textContent=new Intl.DateTimeFormat(lang,{...o,weekday:'long',day:'numeric',month:'long'}).format(d)+' · '+F.tz.replace('_',' ')}catch(e){w.remove();clearInterval(iv)}};
+    const iv=setInterval(tick,1000);tick();
+  }
+  if(/^\d{15,21}$/.test(F.discord)){
+    const w=add('<div class="dav"><img alt=""><i class="dot"></i></div><div><b>Discord</b><small></small></div>'),im=$('img',w),dt=$('.dot',w),nm=$('b',w),st=$('small',w);
+    const go=()=>fetch('https://api.lanyard.rest/v1/users/'+F.discord).then(r=>r.json()).then(j=>{
+      if(!j.success){st.textContent=t('dc_off');return}
+      const d=j.data,u=d.discord_user,acts=d.activities||[],game=acts.find(a=>a.type===0),cs=acts.find(a=>a.type===4);
+      nm.textContent=u.global_name||u.username;
+      if(u.avatar)im.src='https://cdn.discordapp.com/avatars/'+u.id+'/'+u.avatar+'.png?size=128';else im.style.display='none';
+      dt.className='dot '+d.discord_status;
+      const ex=d.listening_to_spotify&&d.spotify?'♪ '+d.spotify.song+' — '+d.spotify.artist:game?t('playing')+' '+game.name:cs&&cs.state?cs.state:'';
+      st.textContent=t(d.discord_status)+(ex?' · '+ex:'');
+    }).catch(()=>{});
+    go();setInterval(go,30000);
+  }
+  if(/^[a-z0-9-]{1,39}$/i.test(F.gh))fetch('https://api.github.com/users/'+F.gh).then(r=>r.json()).then(u=>{
+    if(!u.login)return;const w=add('<img alt=""><div><b></b><small></small></div>');
+    $('img',w).src=safeUrl(u.avatar_url);$('b',w).textContent='GitHub · '+u.login;$('small',w).textContent=u.public_repos+' '+t('repos')+' · '+u.followers+' '+t('fol');
+  }).catch(()=>{});
+  if(/^\d{1,12}$/.test(F.rb)){
+    const j=p=>fetch('https://'+p).then(r=>r.json());
+    Promise.all([j('users.roproxy.com/v1/users/'+F.rb),j('friends.roproxy.com/v1/users/'+F.rb+'/friends/count'),j('friends.roproxy.com/v1/users/'+F.rb+'/followers/count'),
+      j('thumbnails.roproxy.com/v1/users/avatar-headshot?userIds='+F.rb+'&size=150x150&format=Png')]).then(([u,fr,fo,th])=>{
+      if(!u||!u.name)return;const w=add('<img alt=""><div><b></b><small></small></div>'),i=th&&th.data&&th.data[0]&&safeUrl(th.data[0].imageUrl);
+      if(i)$('img',w).src=i;else $('img',w).style.display='none';
+      $('b',w).textContent='Roblox · '+(u.displayName||u.name);$('small',w).textContent='@'+u.name+' · '+(fr?fr.count:0)+' '+t('fri')+' · '+(fo?fo.count:0)+' '+t('fol');
+    }).catch(()=>{});
   }
 }
 </script>
