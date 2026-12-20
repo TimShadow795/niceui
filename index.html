@@ -108,6 +108,7 @@ button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(-
 .clock{font:800 clamp(1.9rem,3.3vw,2.7rem) Syne;font-variant-numeric:tabular-nums;white-space:nowrap}
 .clock small{font-size:.42em;color:var(--mute);margin-left:.4em}
 .sub{color:var(--mute);font-size:.9rem;margin-top:.3rem}
+.aka{margin-top:.8rem;font:500 .95rem Manrope,sans-serif;color:var(--mute)}.aka a{color:var(--bone);text-decoration:none;border-bottom:1px solid var(--line)}.aka a:hover{border-color:var(--ac)}
 .foot{text-align:center;margin-top:2rem;font-size:.85rem;color:var(--mute);font-family:Manrope,sans-serif}
 .glitch{animation:glitch 6s infinite}
 @keyframes glitch{0%,93%,100%{transform:none;filter:none}94%{transform:translate(-3px,1px);filter:drop-shadow(3px 0 var(--ac)) drop-shadow(-3px 0 #555)}96%{transform:translate(3px,-1px);filter:drop-shadow(-3px 0 var(--ac)) drop-shadow(3px 0 #555)}98%{transform:none;filter:none}}
@@ -142,7 +143,7 @@ dc:'Discord ID',dc_h:'Статус покажется, если ты зашёл 
 clock:'Часы',tz:'Часовой пояс',gh:'GitHub ник',rb:'Roblox ID',vis:'Счётчик просмотров',add:'Добавить ссылку',lname:'Название',lsub:'Подпись',save:'Сохранить',saved:'Сохранено',err:'Ошибка: ',copied:'Ссылка скопирована',enter:'Войти',
 nf:'Такой страницы нет.',mk:'Создай свою',online:'В сети',idle:'Неактивен',dnd:'Не беспокоить',offline:'Не в сети',playing:'Играет',repos:'репозиториев',fol:'подписчиков',fing:'подписок',fri:'друзей',
 find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Discord',time:'Время',vish:'просмотров страницы',play:'Играет',pause:'Пауза',vrb:'Профиль Roblox',joined:'с',b_owner:'Владелец',b_verified:'Подтверждён',b_dev:'Разработчик',b_early:'Ранний',b_premium:'Премиум',b_bug:'Багхантер',b_og:'OG',b_mod:'Модератор',
-t_nicks:'Ники',nicks_used:'Использовано ников',nicks_full:'Лимит ников исчерпан. Напиши владельцу, чтобы увеличить.',nick_ph:'новый ник'},
+t_nicks:'Ники',nicks_used:'Использовано ников',nicks_full:'Лимит ников исчерпан. Напиши владельцу, чтобы увеличить.',nick_ph:'новый ник',aka:'А также'},
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 6+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
 your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
@@ -154,7 +155,7 @@ dc:'Discord ID',dc_h:'Status shows if you joined the discord.gg/lanyard server. 
 clock:'Clock',tz:'Time zone',gh:'GitHub username',rb:'Roblox ID',vis:'Views counter',add:'Add link',lname:'Title',lsub:'Subtitle',save:'Save',saved:'Saved',err:'Error: ',copied:'Link copied',enter:'Enter',
 nf:'This page does not exist.',mk:'Create yours',online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline',playing:'Playing',repos:'repos',fol:'followers',fing:'following',fri:'friends',
 find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page views',play:'Playing',pause:'Paused',vrb:'View Roblox profile',joined:'joined',b_owner:'Owner',b_verified:'Verified',b_dev:'Developer',b_early:'Early',b_premium:'Premium',b_bug:'Bug hunter',b_og:'OG',b_mod:'Moderator',
-t_nicks:'Usernames',nicks_used:'Usernames used',nicks_full:'Username limit reached. Ask the owner to raise it.',nick_ph:'new username'}
+t_nicks:'Usernames',nicks_used:'Usernames used',nicks_full:'Username limit reached. Ask the owner to raise it.',nick_ph:'new username',aka:'Also known as'}
 };
 let lang=localStorage.lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 document.documentElement.lang=lang;
@@ -166,6 +167,7 @@ const RESERVED=['dashboard','login','admin','api','index','assets'];
 const WIDTH={narrow:'520px',normal:'760px',wide:'1040px'};
 const SHAPE={circle:'50%',round:'24%',square:'8px'};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const mediaUrl=u=>typeof u==='string'&&u.startsWith('https://ayhmsmkotmjkdishixrb.supabase.co/storage/v1/object/public/media/')?u:'';
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#ffffff';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
@@ -232,7 +234,7 @@ async function dash(){
   const tabs=[['prof','t_prof'],['look','t_look'],['fx','t_fx'],['wid','t_wid'],['links','t_links'],['nicks','t_nicks']];
   app.innerHTML=`<div class="dash">
    <div class="top"><h2>${t('your')}</h2><div class="row"><a class="btn ghost" href="/${esc(p.username)}" target="_blank">${t('open')}</a><button class="ghost" id="out">${t('out')}</button></div></div>
-   <p class="mute"><b id="cp" style="cursor:pointer">${esc(url)}</b> · ${t('views')}: ${p.views}</p>
+   <p class="mute"><b id="cp" style="cursor:pointer">${esc(url)}</b> · ${t('views')}: ${Number(p.views)||0}</p>
    <div class="tabs">${tabs.map(([k,n],i)=>`<button type="button" data-tab="${k}" class="${i?'':'on'}">${t(n)}</button>`).join('')}</div>
    <section data-p="prof" class="on">
     ${fld('dn',t('name'),p.display_name)}
@@ -267,6 +269,7 @@ async function dash(){
    <section data-p="links"><div id="ls2"></div><button class="ghost" id="add" type="button">${t('add')}</button></section>
    <button class="save" id="sv">${t('save')}</button><p id="msg" role="status"></p></div>`;
   const msg=x=>$('#msg').textContent=x;
+  $('#dn').maxLength=50;
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('[data-p]').forEach(s=>s.classList.toggle('on',s.dataset.p===b.dataset.tab));
@@ -330,7 +333,7 @@ async function dash(){
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():''};
     const {error}=await sb.from('profiles').update({
       display_name:$('#dn').value.trim(),bio:$('#bio').value.trim(),
-      avatar_url:safeUrl($('#av').value.trim())||null,bg_url:safeUrl($('#bg').value.trim())||null,music_url:safeUrl($('#mu').value.trim())||null,
+      avatar_url:mediaUrl($('#av').value.trim())||null,bg_url:mediaUrl($('#bg').value.trim())||null,music_url:mediaUrl($('#mu').value.trim())||null,
       accent:hex($('#ac').value),font:$('#ft').value,fx,links:ls
     }).eq('id',session.user.id);
     msg(error?t('err')+error.message:t('saved'));
@@ -345,6 +348,8 @@ async function profile(u){
     p=a&&a.profiles;
   }
   if(!p){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute">${t('nf')} <a href="/">${t('mk')}</a></p></div>`;return}
+  const {data:als}=await sb.from('aliases').select('username').eq('user_id',p.id).order('created_at');
+  const names=[p.username,...(als||[]).map(a=>a.username)].filter(n=>n!==u);
   let views=Number(p.views)||0;
   if(!sessionStorage['v_'+p.username]){sessionStorage['v_'+p.username]=1;sb.rpc('bump_views',{uname:p.username});views++}
   const F={...DEF,...(p.fx||{})},name=p.display_name||p.username;
@@ -352,7 +357,7 @@ async function profile(u){
   const R=document.documentElement.style;
   R.setProperty('--ac',hex(p.accent));R.setProperty('--ff',FONTS[p.font]||FONTS.Syne);R.setProperty('--mw',WIDTH[F.width]||WIDTH.wide);
   R.setProperty('--bl',(+F.blur||0)+'px');R.setProperty('--br',Math.max(.05,1-(+F.dim||0)/100));
-  const bg=safeUrl(p.bg_url),av=safeUrl(p.avatar_url),mu=safeUrl(p.music_url),lk=(Array.isArray(p.links)?p.links:[]).filter(l=>safeUrl(l.url));
+  const bg=mediaUrl(p.bg_url),av=mediaUrl(p.avatar_url),mu=mediaUrl(p.music_url),lk=(Array.isArray(p.links)?p.links:[]).filter(l=>safeUrl(l.url));
   const isVid=/\.(mp4|webm)(\?|#|$)/i.test(bg),dcOn=/^\d{15,21}$/.test(F.discord);
   const music=`<section class="panel" id="mp"><h2>${t('now')}</h2><div class="now"><div class="disc"></div><div><b id="trk"></b><small id="st">${t('pause')}</small></div></div>
     <canvas id="viz" width="600" height="64"></canvas><div class="ctrl"><button id="pp" aria-label="Play">▶</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span class="time" id="tm">0:00</span><input type="range" id="vol" class="vol" min="0" max="100" value="70" aria-label="Volume"></div></section>`;
@@ -364,6 +369,7 @@ async function profile(u){
      <div class="avatar" style="border-radius:${SHAPE[F.shape]||'50%'}">${av?`<img src="${esc(av)}" alt="">`:esc(name.slice(0,1).toUpperCase())}${dcOn?'<i class="sd" id="hdot"></i>':''}</div>
      <h1 class="${F.glitch?'glitch':''}">${esc(name)}</h1>
      ${(Array.isArray(p.badges)?p.badges:[]).filter(k=>BADGES[k]).length?`<div class="badges">${p.badges.filter(k=>BADGES[k]).map(k=>`<span class="bd">${BADGES[k]} ${esc(t('b_'+k))}</span>`).join('')}</div>`:''}
+     ${names.length?`<p class="aka">${t('aka')}: ${names.map(n=>`<a href="/${esc(n)}">${esc(n)}</a>`).join(' · ')}</p>`:''}
      ${F.type?'<p class="tw"></p>':''}
      ${p.bio?`<p class="b">${esc(p.bio)}</p>`:''}
     </header>
