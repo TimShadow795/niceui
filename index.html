@@ -59,6 +59,8 @@ button.ghost,.btn.ghost{background:none;color:var(--bone);border:1px solid var(-
 .sd.online,.dot.online{background:#3ddc97}.sd.idle,.dot.idle{background:#f5b942}.sd.dnd,.dot.dnd{background:#ed4245}
 .hero h1{font:800 clamp(2.2rem,10vw,6rem)/1.05 var(--ff);letter-spacing:-.02em;overflow-wrap:anywhere;
   text-shadow:calc(var(--mx)*-10px) calc(var(--my)*-8px) 0 color-mix(in srgb,var(--ac) 20%,transparent),calc(var(--mx)*-22px) calc(var(--my)*-16px) 0 color-mix(in srgb,var(--ac) 9%,transparent)}
+.badges{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.9rem}
+.bd{font:700 .8rem Manrope,sans-serif;padding:.3rem .75rem;border:1px solid var(--line);border-radius:99px;background:rgba(0,0,0,.45)}
 .tw{min-height:1.7em;margin-top:.8rem;font:500 1.1rem Manrope,sans-serif;color:var(--mute)}
 .tw::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--ac);margin-left:3px;vertical-align:-.2em;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:0}}
@@ -139,7 +141,7 @@ glitch:'Глитч на имени',grain:'Плёночное зерно',partic
 dc:'Discord ID',dc_h:'Статус покажется, если ты зашёл на сервер discord.gg/lanyard. ID: настройки → Расширенные → режим разработчика → ПКМ по себе → Копировать ID',dc_off:'Статус выключен: зайди на discord.gg/lanyard',
 clock:'Часы',tz:'Часовой пояс',gh:'GitHub ник',rb:'Roblox ID',vis:'Счётчик просмотров',add:'Добавить ссылку',lname:'Название',lsub:'Подпись',save:'Сохранить',saved:'Сохранено',err:'Ошибка: ',copied:'Ссылка скопирована',enter:'Войти',
 nf:'Такой страницы нет.',mk:'Создай свою',online:'В сети',idle:'Неактивен',dnd:'Не беспокоить',offline:'Не в сети',playing:'Играет',repos:'репозиториев',fol:'подписчиков',fing:'подписок',fri:'друзей',
-find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Discord',time:'Время',vish:'просмотров страницы',play:'Играет',pause:'Пауза',vrb:'Профиль Roblox',joined:'с'},
+find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Discord',time:'Время',vish:'просмотров страницы',play:'Играет',pause:'Пауза',vrb:'Профиль Roblox',joined:'с',b_owner:'Владелец',b_verified:'Подтверждён',b_dev:'Разработчик',b_early:'Ранний',b_premium:'Премиум',b_bug:'Багхантер',b_og:'OG',b_mod:'Модератор'},
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 6+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
 your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
@@ -150,7 +152,7 @@ glitch:'Glitch on name',grain:'Film grain',particles:'Particles',cursor:'Custom 
 dc:'Discord ID',dc_h:'Status shows if you joined the discord.gg/lanyard server. ID: settings → Advanced → developer mode → right-click yourself → Copy ID',dc_off:'Status is off: join discord.gg/lanyard',
 clock:'Clock',tz:'Time zone',gh:'GitHub username',rb:'Roblox ID',vis:'Views counter',add:'Add link',lname:'Title',lsub:'Subtitle',save:'Save',saved:'Saved',err:'Error: ',copied:'Link copied',enter:'Enter',
 nf:'This page does not exist.',mk:'Create yours',online:'Online',idle:'Idle',dnd:'Do not disturb',offline:'Offline',playing:'Playing',repos:'repos',fol:'followers',fing:'following',fri:'friends',
-find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page views',play:'Playing',pause:'Paused',vrb:'View Roblox profile',joined:'joined'}
+find:'Find me',now:'Now playing',dcs:'Discord status',time:'Time',vish:'page views',play:'Playing',pause:'Paused',vrb:'View Roblox profile',joined:'joined',b_owner:'Owner',b_verified:'Verified',b_dev:'Developer',b_early:'Early',b_premium:'Premium',b_bug:'Bug hunter',b_og:'OG',b_mod:'Moderator'}
 };
 let lang=localStorage.lang||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 document.documentElement.lang=lang;
@@ -168,6 +170,7 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:''};
 
 const PRE={discord:['Discord','https://discord.com/users/{}','ID'],telegram:['Telegram','https://t.me/{}','username'],github:['GitHub','https://github.com/{}','username'],roblox:['Roblox','https://www.roblox.com/users/{}/profile','ID'],youtube:['YouTube','https://youtube.com/@{}','channel'],tiktok:['TikTok','https://tiktok.com/@{}','username'],instagram:['Instagram','https://instagram.com/{}','username'],x:['X','https://x.com/{}','username'],twitch:['Twitch','https://twitch.tv/{}','username'],steam:['Steam','https://steamcommunity.com/id/{}','id'],spotify:['Spotify','https://open.spotify.com/user/{}','user id'],vk:['VK','https://vk.com/{}','id']};
+const BADGES={owner:'👑',verified:'✔️',dev:'🛠',early:'🌱',premium:'💎',bug:'🐞',og:'🔥',mod:'🛡'};
 const path=decodeURIComponent(location.pathname).replace(/^\/|\/$/g,'').toLowerCase();
 if(!path)home();else if(path==='dashboard')dash();else profile(path);
 
@@ -324,6 +327,7 @@ async function profile(u){
     <header class="hero">
      <div class="avatar" style="border-radius:${SHAPE[F.shape]||'50%'}">${av?`<img src="${esc(av)}" alt="">`:esc(name.slice(0,1).toUpperCase())}${dcOn?'<i class="sd" id="hdot"></i>':''}</div>
      <h1 class="${F.glitch?'glitch':''}">${esc(name)}</h1>
+     ${(Array.isArray(p.badges)?p.badges:[]).filter(k=>BADGES[k]).length?`<div class="badges">${p.badges.filter(k=>BADGES[k]).map(k=>`<span class="bd">${BADGES[k]} ${esc(t('b_'+k))}</span>`).join('')}</div>`:''}
      ${F.type?'<p class="tw"></p>':''}
      ${p.bio?`<p class="b">${esc(p.bio)}</p>`:''}
     </header>
