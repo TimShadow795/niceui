@@ -96,7 +96,7 @@ async function getFp(){
 document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Language">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${({ru:'Русский',en:'English'})[k]||k}</option>`).join('')}</select>`);
 $('.lg').onchange=e=>{store.set('lang',e.target.value);location.reload()};
 
-const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace"};
+const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace",Inter:'Inter,sans-serif',Montserrat:'Montserrat,sans-serif',Rubik:'Rubik,sans-serif',Oswald:'Oswald,sans-serif',Unbounded:'Unbounded,sans-serif','Exo 2':"'Exo 2',sans-serif",'Russo One':"'Russo One',sans-serif",'Bebas Neue':"'Bebas Neue',sans-serif",Comfortaa:'Comfortaa,sans-serif',Jura:'Jura,sans-serif','Space Grotesk':"'Space Grotesk',sans-serif",Orbitron:'Orbitron,sans-serif','Playfair Display':"'Playfair Display',serif",Pacifico:'Pacifico,cursive',Lobster:'Lobster,cursive',Caveat:'Caveat,cursive','Marck Script':"'Marck Script',cursive",'Press Start 2P':"'Press Start 2P',monospace"};
 // вставь сюда Site Key из Cloudflare Turnstile (после этого включи капчу в Supabase)
 const TURNSTILE_SITEKEY='0x4AAAAAAG5OajNrcTepC-d1';
 const RESERVED=['dashboard','login','admin','api','index','assets','preview'];
@@ -136,6 +136,17 @@ const BADGE_META={
   og:{c:'#ff8a3d',i:'<path d="M12 3.2c.9 3.8 5.2 5.3 5.2 9.9a5.2 5.2 0 01-10.4 0c0-2 .9-3.3 2.1-4.3.2 1.5 1 2.3 2 2.5-.4-3-.4-5.6 1.1-8.1z"/>'},
   mod:{c:'#3ddc97',i:'<path d="M12 3l7.8 2.9v5.9c0 4.8-3.3 8-7.8 9.2-4.5-1.2-7.8-4.4-7.8-9.2V5.9z"/><path d="M8.6 12l2.5 2.5 4.4-4.6"/>'}
 };
+Object.assign(BADGE_META,{
+  new:{c:'#8be9fd',i:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'},
+  supporter:{c:'#ff5d8f',i:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.2 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/>'},
+  star:{c:'#ffd54a',i:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>'},
+  partner:{c:'#7cf0c8',i:'<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/>'},
+  creator:{c:'#ff5a5a',i:'<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>'},
+  winner:{c:'#ffb020',i:'<path d="M8 4.5h8v5a4 4 0 01-8 0z"/><path d="M8 6H4.5c0 3 1.5 4.5 3.7 4.8M16 6h3.5c0 3-1.5 4.5-3.7 4.8M12 13.5V17M8.5 19.5h7M9.5 17h5"/>'},
+  tester:{c:'#9be564',i:'<path d="M9.5 4h5M10.5 4v5.5L5.5 18a1.8 1.8 0 001.6 2.5h9.8a1.8 1.8 0 001.6-2.5l-5-8.5V4"/><path d="M8 15h8"/>'}
+});
+Object.assign(L.ru,{b_new:'Новый пользователь',b_supporter:'Поддержал проект',b_star:'Звезда',b_partner:'Партнёр',b_creator:'Контент-мейкер',b_winner:'Победитель',b_tester:'Тестер'});
+Object.assign(L.en,{b_new:'New User',b_supporter:'Supporter',b_star:'Star',b_partner:'Partner',b_creator:'Creator',b_winner:'Winner',b_tester:'Tester'});
 const badgeSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${BADGE_META[k].i}</svg>`;
 // значок: серый кружок с цветной иконкой; название показывается сверху при наведении (data-tip)
 const badgeHtml=k=>{const nm=t('b_'+k);return `<span class="bdg" tabindex="0" role="img" aria-label="${esc(nm)}" data-tip="${esc(nm)}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</span>`};
@@ -283,7 +294,7 @@ async function dash(){
    <aside class="ds-side"><div class="ds-logo">niceui</div>
     <nav>${NAV.map(([k,ic,n],i)=>`<button type="button" data-nav="${k}" class="${i?'':'on'}"><i>${ic}</i><span>${t(n)}</span></button>`).join('')}</nav>
     <div class="ds-foot"><a class="btn ghost sm" href="/${esc(p.username)}" target="_blank" rel="noopener">${t('open')} ↗</a>
-     <select id="dl" class="sm" aria-label="Language">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${esc(L[k].name||k)}</option>`).join('')}</select>
+     <select id="dl" class="sm" aria-label="Language">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${esc(({ru:'Русский',en:'English'})[k]||k)}</option>`).join('')}</select>
      <button type="button" class="ghost sm" id="out">${t('out')}</button></div></aside>
 
    <main class="ds-main">
