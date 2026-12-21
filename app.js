@@ -58,6 +58,19 @@ Object.assign(L.en,{n_media:'Media',n_badges:'Badges',st_views:'views',st_links:
   badges_h:'Badges are given by the site owner. Hover a badge to see its name. Click to hide or show it on your page.',
   b_locked:'not earned',b_pv:'How badges look on your page',v_real:'Only real views are counted: one person = one view per hour.',
   vtitle:'Visitors',pv:'Live preview',pv_m:'Phone',pv_d:'Desktop'});
+const DC_INVITE='https://discord.gg/vzRgShy2qN';
+Object.assign(L.ru,{dc_connect:'Подключить Discord',dc_disc:'Отключить',dc_in:'ты на нашем сервере',dc_out:'на сервер добавить не получилось',dc_srv:'Наш сервер',
+  dc_h3:'Нажми кнопку, войди в Discord и разреши доступ. Мы подтвердим аккаунт, добавим тебя на наш сервер и включим виджет Discord. Вводить ID вручную не нужно.',
+  dc_h2:'Аватар и статус берутся из Discord. Чтобы статус показывался в реальном времени, зайди ещё и на сервер discord.gg/lanyard.',
+  dc_ok:'Discord подключён, ты добавлен на сервер',dc_okp:'Discord подключён, но добавить тебя на сервер не получилось. Зайди по ссылке «Наш сервер»',
+  dc_taken:'Этот Discord-аккаунт уже привязан к другому профилю',dc_unverified:'У этого Discord-аккаунта не подтверждена почта',
+  dc_young:'Этот Discord-аккаунт слишком новый',dc_cancel:'Подключение отменено',dc_fail:'Не получилось подключить Discord. Попробуй ещё раз'});
+Object.assign(L.en,{dc_connect:'Connect Discord',dc_disc:'Disconnect',dc_in:'you are on our server',dc_out:'could not add you to the server',dc_srv:'Our server',
+  dc_h3:'Press the button, sign in to Discord and allow access. We verify the account, add you to our server and enable the Discord widget. No need to type an ID.',
+  dc_h2:'Avatar and status come from Discord. For live status to show, also join the discord.gg/lanyard server.',
+  dc_ok:'Discord connected and you were added to the server',dc_okp:'Discord connected, but we could not add you to the server. Use the “Our server” link',
+  dc_taken:'This Discord account is already linked to another profile',dc_unverified:'This Discord account has no verified email',
+  dc_young:'This Discord account is too new',dc_cancel:'Connection cancelled',dc_fail:'Could not connect Discord. Try again'});
 let lang=store.get('lang')||(navigator.language||'en').slice(0,2);if(!L[lang])lang='en';
 document.documentElement.lang=lang;
 const t=k=>L[lang][k]??L.en[k]??k;
@@ -244,6 +257,8 @@ async function dash(){
   const F=cleanFx(p.fx),links=(Array.isArray(p.links)?p.links:[]).filter(l=>l&&typeof l==='object').slice(0,30);
   const {data:al}=await sb.from('aliases').select('username').eq('user_id',uid);
   const aliases=(al||[]).map(a=>a.username),max=p.max_usernames||1;
+  const {data:dl}=await sb.from('discord_links').select('discord_id,username,joined').eq('user_id',uid).maybeSingle();
+  let dcLink=dl&&/^\d{15,21}$/.test(dl.discord_id||'')?dl:null;
   const url=location.origin+'/'+p.username;
   const owned=(Array.isArray(p.badges)?p.badges:[]).filter(k=>BADGE_META[k]);
   const hid=new Set(F.bhide);
@@ -319,7 +334,7 @@ async function dash(){
 
     <section class="pane" data-pane="wid">
      <div class="cd"><h3>${t('vis')}</h3>${sw('vs',t('vis'),F.vis)}<p class="mute sm">${t('v_real')}</p></div>
-     <div class="cd"><h3>Discord</h3>${fld('dc',t('dc'),F.discord,t('dc_h'),'123456789012345678')}</div>
+     <div class="cd" id="dccard" data-nd></div>
      <div class="cd"><h3>${t('clock')}</h3>${sw('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}</div>
      <div class="cd"><h3>GitHub · Roblox</h3>${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}</div>
     </section>
@@ -459,13 +474,34 @@ async function dash(){
   };
   renderN();
 
+  /* ----- Discord: подключение через наш сервер, ID вводить не нужно ----- */
+  const renderDc=()=>{
+    const c=$('#dccard');
+    c.innerHTML='<h3>Discord</h3>'+(dcLink
+      ?`<div class="who"><div><b>${esc(dcLink.username||'')}</b><small>ID ${esc(dcLink.discord_id)} · ${dcLink.joined?t('dc_in'):t('dc_out')}</small></div></div><p class="mute sm">${t('dc_h2')}</p><div class="row"><a class="btn ghost sm" href="${DC_INVITE}" target="_blank" rel="noopener noreferrer">${t('dc_srv')} ↗</a><button type="button" class="ghost sm" id="dcx">${t('dc_disc')}</button></div>`
+      :`<p class="mute sm">${t('dc_h3')}</p><button type="button" id="dcc">${t('dc_connect')}</button>`);
+    const x=$('#dcx');
+    if(x)x.onclick=async()=>{const {error}=await sb.rpc('unlink_discord');if(error)return msg(t('err')+error.message);dcLink=null;p.discord_id=null;renderDc();schedule()};
+    const b=$('#dcc');
+    if(b)b.onclick=async()=>{
+      b.disabled=true;
+      try{
+        const {data:{session:s}}=await sb.auth.getSession();
+        const r=await fetch('/api/discord/start',{method:'POST',headers:{authorization:'Bearer '+s.access_token}});
+        const j=await r.json().catch(()=>({}));
+        if(j.url&&String(j.url).startsWith('https://discord.com/oauth2/authorize?'))location.href=j.url;else{b.disabled=false;msg(t('dc_fail'))}
+      }catch(e){b.disabled=false;msg(t('dc_fail'))}
+    };
+  };
+  renderDc();
+
   /* ----- сохранение ----- */
   const collect=()=>{
     const ls=[...document.querySelectorAll('.lrow')].map(r=>{const k=$('.lt',r).value,v=$('.lv',r).value.trim();
       const u=k==='site'?safeUrl(v):v?PRE[k][1].replace('{}',encodeURIComponent(v.replace(/^@/,''))):'';
       return{type:k,val:v,label:$('.ln',r).value.trim()||(k==='site'?'':PRE[k][0]),sub:$('.lb',r).value.trim(),url:u}}).filter(l=>l.label&&l.url).slice(0,30);
     const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
-      discord:/^\d{15,21}$/.test($('#dc').value.trim())?$('#dc').value.trim():'',clock:$('#ck').checked,tz:$('#tz').value,
+      clock:$('#ck').checked,tz:$('#tz').value,
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():'',
       loc:$('#loc').value.trim().slice(0,40),pron:$('#pron').value.trim().slice(0,30),occ:$('#occ').value.trim().slice(0,40),
       curl:mediaUrl($('#cur').value.trim()),bhide:[...hid]};
@@ -499,7 +535,7 @@ async function dash(){
     dev.style.width=W*k+pad+'px';dev.style.height=H*k+pad+'px';
     fr.style.width=W+'px';fr.style.height=H+'px';fr.style.transform=`scale(${k})`;
   };
-  const draft=()=>({...collect(),username:p.username,badges:owned,names:aliases.slice(),views});
+  const draft=()=>({...collect(),username:p.username,discord_id:p.discord_id||null,badges:owned,names:aliases.slice(),views});
   const post=()=>{const w=fr.contentWindow;if(ready&&w)w.postMessage({t:'pv-draft',d:draft()},location.origin)};
   let pt;const schedule=()=>{clearTimeout(pt);pt=setTimeout(post,250)};
   addEventListener('message',e=>{if(e.origin===location.origin&&e.source===fr.contentWindow&&e.data&&e.data.t==='pv-ready'){ready=true;post()}});
@@ -606,6 +642,9 @@ async function dash(){
   /* ----- готово: убираем «загрузочный» режим, дальше любая правка = несохранённое изменение ----- */
   go('prof');$('#st_l').textContent=nLinks();
   boot=false;
+  // возврат из Discord: показываем результат и открываем вкладку «Виджеты»
+  const dq=new URLSearchParams(location.search).get('dc');
+  if(dq){history.replaceState(null,'','/dashboard');go('wid');const k='dc_'+dq;msg(t(k)===k?t('dc_fail'):t(k))}
 }
 
 /* ---------- публичная страница ---------- */
@@ -637,7 +676,7 @@ function previewPage(){
     let s;try{s=JSON.stringify(m.d)}catch(_){return}
     if(s.length>200000||s===last)return;last=s;
     const d=m.d;
-    renderProfile({username:String(d.username||'').slice(0,20),display_name:String(d.display_name||'').slice(0,50),bio:String(d.bio||'').slice(0,300),
+    renderProfile({username:String(d.username||'').slice(0,20),discord_id:String(d.discord_id||'').slice(0,21),display_name:String(d.display_name||'').slice(0,50),bio:String(d.bio||'').slice(0,300),
       avatar_url:d.avatar_url,bg_url:d.bg_url,music_url:d.music_url,accent:d.accent,font:d.font,fx:d.fx,links:d.links,badges:d.badges},
       {preview:true,names:Array.isArray(d.names)?d.names:[],views:Number(d.views)||0});
   });
@@ -650,6 +689,7 @@ function renderProfile(p,o={}){
   const names=(Array.isArray(o.names)?o.names:[]).map(String).filter(n=>/^[a-z0-9_]{1,20}$/.test(n)).slice(0,10);
   const views=Number(o.views)||0;
   const F=cleanFx(p.fx),name=String(p.display_name||p.username||'?');
+  F.discord=/^\d{15,21}$/.test(String(p.discord_id||''))?String(p.discord_id):'';
   if(!pre)document.title=name;
   const R=document.documentElement.style;
   R.setProperty('--ac',hex(p.accent));R.setProperty('--ff',FONTS[p.font]||FONTS.Syne);R.setProperty('--mw',WIDTH[F.width]||WIDTH.wide);
