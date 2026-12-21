@@ -9,6 +9,8 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    "SUPABASE_URL": "https://ayhmsmkotmjkdishixrb.supabase.co"
+    "SUPABASE_URL": "https://ayhmsmkotmjkdishixrb.supabase.co",
+    "DISCORD_CLIENT_ID": "1584481136241807382",
+    "DISCORD_GUILD_ID": "1584479429365596282"
   }
 }
