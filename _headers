@@ -1,7 +1,7 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://ayhmsmkotmjkdishixrb.supabase.co https://www.google.com https://*.gstatic.com https://cdn.discordapp.com https://avatars.githubusercontent.com https://*.rbxcdn.com; media-src https://ayhmsmkotmjkdishixrb.supabase.co; frame-src https://challenges.cloudflare.com; connect-src 'self' https://ayhmsmkotmjkdishixrb.supabase.co https://api.lanyard.rest https://api.github.com https://users.roproxy.com https://friends.roproxy.com https://thumbnails.roproxy.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://ayhmsmkotmjkdishixrb.supabase.co https://www.google.com https://*.gstatic.com https://cdn.discordapp.com https://avatars.githubusercontent.com https://*.rbxcdn.com; media-src https://ayhmsmkotmjkdishixrb.supabase.co; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://ayhmsmkotmjkdishixrb.supabase.co https://api.lanyard.rest https://api.github.com https://users.roproxy.com https://friends.roproxy.com https://thumbnails.roproxy.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  X-Frame-Options: DENY
+  X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
