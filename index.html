@@ -248,11 +248,34 @@ input.sw:checked{background:var(--bone)}input.sw:checked::after{transform:transl
 .tpv{height:96px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font:800 1rem Syne;position:relative;overflow:hidden;background-size:cover;background-position:center;text-align:center;padding:0 .5rem}
 .tpv i{position:absolute;left:0;right:0;bottom:0;height:5px}
 .tinfo{display:grid;gap:.15rem;min-width:0}.tinfo small{color:var(--mute);font-size:.78rem}
+
+/* ===== v10: значки-кружки, превью, мелочи редактора ===== */
+.bdg{background:rgba(255,255,255,.1);border-color:transparent}
+.bdg svg{width:19px;height:19px;fill:none;stroke:var(--bc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.bdg.big svg{width:26px;height:26px}
+.bdg:focus{outline:none}
+.bdg:focus::after,.bdg:focus::before{opacity:1}
+.bdg:focus::after{transform:translate(-50%,0)}
+.bdg:focus::before{transform:translate(-50%,0) rotate(45deg)}
+.bdg.big.off{opacity:.4;filter:grayscale(.9)}
+.badges .bpanel{margin-top:0}
+.glow-b .bdg{box-shadow:0 0 14px color-mix(in srgb,var(--bc) 50%,transparent)}
+.pvm .lg{display:none}
+.ds-side nav button i{font-style:normal;width:1.3rem;text-align:center}
+.chip{cursor:pointer}
+.pv .nx-glitch{animation-duration:2.2s}
+.pv .nm{max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.pv-dev iframe{max-width:none}
+#pvx{display:none}
+.row2 + .row2{margin-top:-.2rem}
+.cd .grid{gap:.7rem}
+.ds-main .pane>p.sm{margin:0 .2rem}
+@media(max-width:1180px){#pvx{display:inline-block}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="/supabase.js"></script>
-<script src="/app.js?v=9"></script>
+<script src="/app.js?v=10"></script>
 </body>
 </html>
