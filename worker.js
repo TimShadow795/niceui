@@ -1,5 +1,6 @@
 // Cloudflare Worker: выдаёт одноразовый билет на регистрацию.
 // Секреты: SUPABASE_URL, SUPABASE_SERVICE_KEY, TURNSTILE_SECRET
+// Discord: DISCORD_CLIENT_ID, DISCORD_GUILD_ID (в wrangler.jsonc), DISCORD_CLIENT_SECRET, DISCORD_BOT_TOKEN, STATE_SECRET (секреты)
 // Всё остальное (статика сайта) отдаётся как раньше через ASSETS.
 
 const json = (obj, status = 200, extra = {}) =>
@@ -35,6 +36,8 @@ function getCookie(req, name) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/discord/start') return discordStart(request, env, url);
+    if (url.pathname === '/api/discord/callback') return discordCallback(request, env, url);
     if (url.pathname !== '/api/ticket') return env.ASSETS.fetch(request);
 
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -106,3 +109,147 @@ export default {
     return json({ ticket: out.ticket }, 200, setCookie);
   }
 };
+
+
+/* =====================================================================
+   Подключение Discord: OAuth2 (identify, email, guilds.join) + бот добавляет человека на сервер.
+   Секреты остаются в Worker, браузер их не видит. Токен пользователя нигде не сохраняется.
+   ===================================================================== */
+const DC = 'https://discord.com/api/v10';
+const DC_UA = 'DiscordBot (https://niceui.bond, 1.0)';
+const SB_PUB = 'sb_publishable_a2jwK1usWCx2MQHkVmAjyw_C8glzoBs';   // публичный ключ, он и так лежит в app.js
+const enc = new TextEncoder();
+
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const randHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+const hmacKey = secret => crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+
+async function signState(secret, obj) {
+  const p = b64u(enc.encode(JSON.stringify(obj)));
+  const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret), enc.encode(p));
+  return p + '.' + b64u(sig);
+}
+async function readState(secret, state) {
+  const [p, sg] = String(state || '').split('.');
+  if (!p || !sg) return null;
+  try {
+    if (!(await crypto.subtle.verify('HMAC', await hmacKey(secret), unb64u(sg), enc.encode(p)))) return null;
+    const o = JSON.parse(new TextDecoder().decode(unb64u(p)));
+    return o && typeof o.uid === 'string' && typeof o.n === 'string' && o.exp > Date.now() ? o : null;
+  } catch { return null; }
+}
+
+function dcConfigOk(env) {
+  const miss = ['DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_BOT_TOKEN', 'DISCORD_GUILD_ID', 'STATE_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_KEY'].filter(k => !env[k]);
+  if (miss.length) { console.error('discord: не заданы', miss.join(', ')); return false; }
+  if (!/^\d{15,21}$/.test(env.DISCORD_GUILD_ID)) { console.error('discord: DISCORD_GUILD_ID должен быть числом (ID сервера)'); return false; }
+  if (env.DISCORD_ROLE_ID && !/^\d{15,21}$/.test(env.DISCORD_ROLE_ID)) { console.error('discord: DISCORD_ROLE_ID должен быть числом'); return false; }
+  if (String(env.STATE_SECRET).length < 24) { console.error('discord: STATE_SECRET слишком короткий'); return false; }
+  return true;
+}
+
+// шаг 1: браузер просит ссылку на Discord; мы узнаём, кто это, и подписываем state
+async function discordStart(request, env, url) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (request.headers.get('origin') !== url.origin) return json({ error: 'origin' }, 403);
+  if (!dcConfigOk(env)) return json({ error: 'server' }, 500);
+  const jwt = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!jwt || jwt.length > 4096) return json({ error: 'auth' }, 401);
+  const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SB_PUB, authorization: 'Bearer ' + jwt } }).catch(() => null);
+  const u = r && r.ok ? await r.json().catch(() => null) : null;
+  if (!u || !u.id) return json({ error: 'auth' }, 401);
+
+  const n = randHex(16);
+  const state = await signState(env.STATE_SECRET, { uid: u.id, n, exp: Date.now() + 10 * 60 * 1000 });
+  const q = new URLSearchParams({
+    client_id: env.DISCORD_CLIENT_ID, response_type: 'code',
+    redirect_uri: url.origin + '/api/discord/callback',
+    scope: 'identify email guilds.join', state
+  });
+  return json({ url: 'https://discord.com/oauth2/authorize?' + q }, 200,
+    { 'set-cookie': `dnonce=${n}; Path=/api/discord; Max-Age=600; HttpOnly; Secure; SameSite=Lax` });
+}
+
+// шаг 2: Discord вернул человека сюда с кодом
+async function discordCallback(request, env, url) {
+  const back = code => new Response(null, {
+    status: 302,
+    headers: {
+      location: '/dashboard?dc=' + code,
+      'cache-control': 'no-store',
+      'set-cookie': 'dnonce=; Path=/api/discord; Max-Age=0; HttpOnly; Secure; SameSite=Lax'
+    }
+  });
+  if (request.method !== 'GET') return json({ error: 'method' }, 405);
+  if (!dcConfigOk(env)) return back('fail');
+  if (url.searchParams.get('error')) return back('cancel');
+
+  const st = await readState(env.STATE_SECRET, url.searchParams.get('state'));
+  const nonce = ((request.headers.get('cookie') || '').match(/(?:^|; )dnonce=([0-9a-f]{32})/) || [])[1];
+  if (!st || !nonce || st.n !== nonce) return back('fail');         // подделка или чужой браузер
+  const code = url.searchParams.get('code') || '';
+  if (!code || code.length > 512) return back('fail');
+
+  // код -> токен
+  const tr = await fetch(DC + '/oauth2/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': DC_UA },
+    body: new URLSearchParams({
+      client_id: env.DISCORD_CLIENT_ID, client_secret: env.DISCORD_CLIENT_SECRET,
+      grant_type: 'authorization_code', code, redirect_uri: url.origin + '/api/discord/callback'
+    })
+  }).catch(() => null);
+  const tk = tr && tr.ok ? await tr.json().catch(() => null) : null;
+  if (!tk || !tk.access_token) { console.error('discord token', tr && tr.status); return back('fail'); }
+
+  // кто это
+  const ur = await fetch(DC + '/users/@me', { headers: { authorization: 'Bearer ' + tk.access_token, 'user-agent': DC_UA } }).catch(() => null);
+  const du = ur && ur.ok ? await ur.json().catch(() => null) : null;
+  if (!du || !/^\d{15,21}$/.test(du.id || '')) return back('fail');
+  if (!du.verified) return back('unverified');                       // почта в Discord не подтверждена
+  const minDays = Number(env.DISCORD_MIN_AGE_DAYS) || 0;             // по желанию: не пускать совсем новые аккаунты
+  if (minDays > 0) {
+    const created = Number((BigInt(du.id) >> 22n) + 1420070400000n);
+    if (Date.now() - created < minDays * 864e5) return back('young');
+  }
+
+  // бот добавляет человека на сервер (и выдаёт роль, если задана)
+  let joined = false;
+  try {
+    const jr = await fetch(`${DC}/guilds/${env.DISCORD_GUILD_ID}/members/${du.id}`, {
+      method: 'PUT',
+      headers: { authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'content-type': 'application/json', 'user-agent': DC_UA },
+      body: JSON.stringify({ access_token: tk.access_token })
+    });
+    joined = jr.status === 201 || jr.status === 204;                 // 201 добавлен, 204 уже был на сервере
+    if (!joined) console.error('discord guild join', jr.status, (await jr.text().catch(() => '')).slice(0, 300));
+    if (joined && env.DISCORD_ROLE_ID) {
+      const rr = await fetch(`${DC}/guilds/${env.DISCORD_GUILD_ID}/members/${du.id}/roles/${env.DISCORD_ROLE_ID}`, {
+        method: 'PUT', headers: { authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'user-agent': DC_UA }
+      });
+      if (!rr.ok) console.error('discord role', rr.status);
+    }
+  } catch (e) { console.error('discord join error', e); }
+
+  // запись в базу: только через сервисный ключ
+  const key = env.SUPABASE_SERVICE_KEY;
+  const headers = { apikey: key, 'content-type': 'application/json' };
+  if (key.startsWith('eyJ')) headers.authorization = `Bearer ${key}`;
+  let out = null;
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/link_discord`, {
+      method: 'POST', headers,
+      body: JSON.stringify({
+        p_user: st.uid, p_did: du.id,
+        p_username: String(du.username || '').slice(0, 40), p_name: String(du.global_name || '').slice(0, 40),
+        p_email: String(du.email || '').slice(0, 254), p_verified: true, p_joined: joined
+      })
+    });
+    out = res.ok ? await res.json().catch(() => null) : null;
+    if (!res.ok) console.error('link_discord', res.status, (await res.text().catch(() => '')).slice(0, 300));
+  } catch (e) { console.error('link_discord error', e); }
+  if (!out) return back('fail');
+  if (!out.ok) return back(out.reason === 'taken' ? 'taken' : 'fail');
+  return back(joined ? 'ok' : 'okp');
+}
