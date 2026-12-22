@@ -358,6 +358,44 @@ html{color-scheme:dark}
 .sc img,.sc i{width:64px;height:64px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#222;font:800 1.5rem Manrope,sans-serif}
 .sc b,.sc small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc small{opacity:.6}
 @media(prefers-reduced-motion:reduce){.stk,.scr>div{animation:none}}
+#mp input[type=range]{-webkit-appearance:none;appearance:none;height:18px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+#mp input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:#ffffff38}
+#mp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 8px #fffa}
+#mp input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:#ffffff38}
+#mp input[type=range]::-moz-range-progress{height:4px;border-radius:9px;background:#fff}
+#mp input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+#mp input.vol{max-width:80px}
+.say{justify-self:center;width:max-content;max-width:90%;margin:0 auto .8rem;padding:.55rem 1rem;border-radius:18px;background:#fff;color:#000;font:700 .9rem Manrope,sans-serif;overflow-wrap:anywhere}
+.share{display:block;margin:.8rem auto 0;padding:.5rem 1rem;border-radius:99px;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;font:700 .85rem Manrope,sans-serif;cursor:pointer}
+.center.auth{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;box-sizing:border-box;padding-left:1rem;padding-right:1rem}
+.center.auth>.card{width:100%;max-width:360px;box-sizing:border-box;margin:1rem auto 0;padding:1.4rem;border-radius:22px;border:1px solid #ffffff1c;background:#ffffff0a;box-shadow:none}
+.auth #cf iframe{border-radius:8px}
+.auth #msg:empty{display:none}
+.auth .show{width:100%}
+.stat{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
+.stat .sc{margin:0;width:150px}
+.show:has(.stat){-webkit-mask:none;mask:none}
+.center.auth{justify-content:flex-start;gap:0;font-family:Manrope,sans-serif}
+.auth>.logo,.auth>.mute{display:none}
+.nav{position:sticky;top:12px;z-index:20;display:flex;align-items:center;gap:.5rem;width:100%;max-width:900px;box-sizing:border-box;padding:.7rem .8rem .7rem 1.4rem;border-radius:99px;border:1px solid #ffffff18;background:#0e0e10cc;backdrop-filter:blur(14px)}
+.nav b{margin-right:auto;font:800 1.3rem Syne,sans-serif}
+.auth .nav button,.auth .claim button{width:auto;flex:none;margin:0;padding:.6rem 1.1rem;border-radius:99px;border:1px solid #ffffff22;background:none;color:#fff;font:700 .9rem Manrope,sans-serif;cursor:pointer}
+.auth button.main{background:#fff;color:#000}
+.lhero{text-align:center;padding:5rem 0 1rem;max-width:800px}
+.lhero h1{margin:0;font:800 clamp(2rem,6vw,3.8rem)/1.15 Manrope,sans-serif;background:linear-gradient(#fff 40%,#8a8a93);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lhero p{color:#a1a1aa;font-size:1.1rem}
+.claim{display:flex;align-items:center;gap:.3rem;max-width:440px;margin:2rem auto 0;padding:.4rem .4rem .4rem 1.1rem;border-radius:99px;border:1px solid #ffffff22;background:#101012;box-shadow:0 0 50px #ffffff14}
+.auth .claim input{flex:1;min-width:0;width:auto;margin:0;padding:.3rem 0;border:0;background:none;color:#fff}
+.auth .show{margin-top:3rem;perspective:900px;padding:1rem 0}
+.auth .stat .sc{width:180px;padding:2rem 1rem;transform:rotateY(-12deg) rotateX(4deg);box-shadow:0 30px 50px #000,0 0 30px #ffffff0d;transition:transform .4s}
+.auth .stat .sc:hover{transform:translateY(-10px)}
+.nums{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-top:3rem}
+.nums div{min-width:200px;padding:1.3rem 1.6rem;border-radius:18px;background:#101012;border:1px solid #ffffff14}
+.nums b{display:block;font-size:2rem}.nums span{color:#a1a1aa}
+.lh{margin:5rem 0 .5rem;text-align:center;font:800 1.8rem Manrope,sans-serif}
+.faq{width:100%;max-width:700px;padding-bottom:5rem}.faq .lh{margin-bottom:1.5rem}
+.faq details{margin-bottom:.7rem;padding:1.1rem 1.3rem;border-radius:16px;background:#101012;border:1px solid #ffffff14}
+.faq summary{cursor:pointer;font-weight:700}.faq p{margin:.8rem 0 0;color:#a1a1aa}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -366,6 +404,6 @@ html{color-scheme:dark}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=22"></script>
+<script src="/app.js?v=25"></script>
 </body>
 </html>
