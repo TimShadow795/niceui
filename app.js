@@ -149,6 +149,7 @@ const BADGE_META={
   winner:{c:'#fbbf24',i:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8.5 20h7"/>'},
   gifter:{c:'#fb923c',i:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M3.5 9h17M12 9c-2.5 0-4.5-1-4.5-2.8S10 3.8 12 9zM12 9c2.5 0 4.5-1 4.5-2.8S14 3.8 12 9z"/>'}
 };
+Object.assign(L.ru,{n_shop:'Магазин'});Object.assign(L.en,{n_shop:'Shop'});
 const badgeSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${BADGE_META[k].i}</svg>`;
 // значок: серый кружок с цветной иконкой; название показывается сверху при наведении (data-tip)
 const badgeHtml=k=>{const nm=t('b_'+k);return `<span class="bdg" tabindex="0" role="img" aria-label="${esc(nm)}" data-tip="${esc(nm)}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</span>`};
@@ -290,7 +291,7 @@ async function dash(){
   const up=(id,lb,v,h,acc)=>`<div class="cd"><div class="up2"><div class="thumb" id="${id}t">${ICONS[id]}</div><div class="upi"><b>${lb}</b><small>${h}</small><div class="up"><button type="button" class="sm" data-up="${id}" data-acc="${acc}">${t('upl')}</button><button type="button" class="ghost sm" data-rm="${id}" style="display:none">${t('del')}</button></div></div></div><input type="hidden" id="${id}" value="${esc(v)}"></div>`;
   const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
   const noneCard='<div class="pv"><i class="none">—</i></div>';
-  const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks']];
+  const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['shop','🛍️','n_shop'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks']];
 
   app.innerHTML=`<div class="ds">
    <aside class="ds-side"><div class="ds-logo">niceui</div>
@@ -353,6 +354,8 @@ async function dash(){
     </section>
 
     <section class="pane" data-pane="links"><div class="cd"><div id="ls2" class="grid"></div><button class="ghost" id="add" type="button">${t('add')}</button></div></section>
+
+    <section class="pane" data-pane="shop" data-nd><div id="shopmount"></div></section>
 
     <section class="pane" data-pane="tpl" data-nd>
      <p class="mute sm">${t('tpl_hint')}</p>
@@ -657,6 +660,7 @@ async function dash(){
   boot=false;
   // возврат из Discord: показываем результат и открываем вкладку «Виджеты»
   const dq=new URLSearchParams(location.search).get('dc');
+  if(typeof shopEditor==='function')shopEditor($('#shopmount'),p,uid).catch(console.error);
   if(dq){history.replaceState(null,'','/dashboard');go('wid');const k='dc_'+dq;msg(t(k)===k?t('dc_fail'):t(k))}
 }
 
@@ -671,6 +675,7 @@ async function profile(u){
   const {data:als}=await sb.from('aliases').select('username').eq('user_id',p.id).order('created_at');
   const names=[p.username,...(als||[]).map(a=>a.username)].filter(n=>n!==u);
   renderProfile(p,{names,views:Number(p.views)||0});
+  if(typeof shopLink==='function')shopLink(p);
   // просмотр засчитывается на сервере (1 с одного IP в час), функция возвращает настоящее число — показываем его
   const key='v_'+p.username;
   if(!seen.has(key)){seen.add(key);
@@ -894,4 +899,5 @@ function widgets(F,views,live){
 if(!path)home().catch(fail);
 else if(path==='dashboard')dash().catch(fail);
 else if(path==='preview')previewPage();
+else if(/^[a-z0-9_]{1,20}\/shop$/.test(path))shopPage(path.split('/')[0]).catch(fail);
 else profile(path).catch(fail);
