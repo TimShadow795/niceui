@@ -308,12 +308,21 @@ html{color-scheme:dark}
 .cp-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cp-pre{display:grid;grid-template-columns:repeat(10,1fr);gap:.25rem}
 .cp-pre button{padding:0;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+
+/* ===== v12: UID и больше данных в виджете Discord ===== */
+.uid{display:inline-flex;align-items:center;gap:.4rem;margin-top:.6rem;padding:.28rem .75rem;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line);font:700 .78rem Manrope,sans-serif;color:var(--mute);cursor:default}
+.uid b{color:var(--bone);font-family:'JetBrains Mono',monospace}
+.dcr{display:grid;gap:.45rem;margin-top:1rem}
+.dcr:empty{display:none}
+.dcr>div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem .8rem;border-radius:10px;background:rgba(0,0,0,.28);font-size:.85rem}
+.dcr span{color:var(--mute);flex:none}
+.dcr b{text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="/supabase.js"></script>
-<script src="/ui.js?v=2"></script>
-<script src="/app.js?v=11"></script>
+<script src="/ui.js?v=1"></script>
+<script src="/app.js?v=12"></script>
 </body>
 </html>
