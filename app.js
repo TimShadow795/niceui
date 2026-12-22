@@ -122,7 +122,7 @@ const SHUFFLE=Object.values(FONTS);FONTS.Shuffle=FONTS.Syne;
 /* кнопка «включить всё» и подсветка под курсором */
 addEventListener('click',e=>{
   if(!e.target.closest('#wowall'))return;
-  ['lux','aura','rgb','trail','tilt','glowN','glowS','glowB'].forEach(k=>{const c=document.getElementById('s_'+k);if(c&&!c.checked)c.click()});
+  ['lux','aura','trail','tilt','glowN','glowS','glowB'].forEach(k=>{const c=document.getElementById('s_'+k);if(c&&!c.checked)c.click()});
 });
 addEventListener('pointermove',e=>{
   const el=e.target.closest?.('.prof.lux :is(.panel,.link)');if(!el)return;
@@ -132,8 +132,8 @@ addEventListener('pointermove',e=>{
 let sparkAt=0;
 addEventListener('pointermove',e=>{
   if(!document.querySelector('.prof.trail')||Date.now()-sparkAt<30||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  sparkAt=Date.now();const i=document.createElement('i');i.className='spark';i.textContent='✦';
-  i.style.left=e.clientX+'px';i.style.top=e.clientY+'px';i.style.color=`hsl(${sparkAt/8%360} 100% 75%)`;
+  sparkAt=Date.now();const i=document.createElement('i');i.className='spark';i.textContent='·';
+  i.style.left=e.clientX+'px';i.style.top=e.clientY+'px';
   document.body.append(i);setTimeout(()=>i.remove(),700);
 },{passive:true});
 // вставь сюда Site Key из Cloudflare Turnstile (после этого включи капчу в Supabase)
@@ -149,8 +149,8 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,rgb:0,trail:0,lux:0};
-const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','rgb','trail','lux'];
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0};
+const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux'];
 const sane=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
@@ -158,7 +158,7 @@ const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
   for(const k of ['type','track','discord','tz','gh','rb','shape','lstyle','width','loc','pron','occ','curl'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
-  for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','rgb','trail','lux','vis','clock'])f[k]=!!f[k];
+  for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','vis','clock'])f[k]=!!f[k];
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
   f.bgfx=BGFX.includes(r.bgfx)?r.bgfx:(r.particles?'particles':'none');
   f.bhide=Array.isArray(r.bhide)?[...new Set(r.bhide.filter(k=>typeof k==='string'&&BADGE_META[k]))].slice(0,20):[];
@@ -376,7 +376,7 @@ async function dash(){
      <div class="cd"><h3>${t('bgfx')}</h3>${og('s_bgfx',BGFX.map(k=>[k,t(k==='none'?'fx_none':'bf_'+k)]),F.bgfx,k=>k==='none'?noneCard:`<div class="pv"><canvas data-fx="${k}"></canvas></div>`)}${col('s_fxc',t('c_fx'),F.fxc)}</div>
      <div class="cd"><h3>${t('glow')}</h3>${sw('s_glowN',t('glow_n'),F.glowN)}${sw('s_glowS',t('glow_s'),F.glowS)}${sw('s_glowB',t('glow_b'),F.glowB)}</div>
      <div class="cd"><h3>${t('other')}</h3>${sw('s_grain',t('grain'),F.grain)}${sw('s_cursor',t('curt'),F.cursor)}${sw('s_tilt',t('tilt'),F.tilt)}</div>
-<div class="cd"><h3>✨ Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'Включить всё ✨':'Enable all ✨'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}${sw('s_aura',lang==='ru'?'Аврора на фоне':'Aurora',F.aura)}${sw('s_rgb',lang==='ru'?'Бегущая радужная рамка':'RGB border',F.rgb)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
+<div class="cd"><h3>✨ Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'Включить всё ✨':'Enable all ✨'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}${sw('s_aura',lang==='ru'?'Мягкий свет на фоне':'Soft light',F.aura)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
     </section>
 
     <section class="pane" data-pane="badges">
@@ -556,7 +556,7 @@ async function dash(){
     const ls=[...document.querySelectorAll('.lrow')].map(r=>{const k=$('.lt',r).value,v=$('.lv',r).value.trim();
       const u=k==='site'?safeUrl(v):v?PRE[k][1].replace('{}',encodeURIComponent(v.replace(/^@/,''))):'';
       return{type:k,val:v,label:$('.ln',r).value.trim()||(k==='site'?'':PRE[k][0]),sub:$('.lb',r).value.trim(),url:u}}).filter(l=>l.label&&l.url).slice(0,30);
-    const fx={...styleNow(),pos:sane(p.fx).pos,type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
+    const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
       clock:$('#ck').checked,tz:$('#tz').value,
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():'',
       loc:$('#loc').value.trim().slice(0,40),pron:$('#pron').value.trim().slice(0,30),occ:$('#occ').value.trim().slice(0,40),
@@ -745,41 +745,6 @@ function previewPage(){
   if(parent!==window)parent.postMessage({t:'pv-ready'},location.origin);
 }
 
-/* перетаскивание блоков: владелец двигает их прямо на своей странице (только широкий экран) */
-const DRAG={ava:'.avatar',name:'.hero h1',badges:'.badges',bio:'.hero .b',links:'.grid>.panel',extra:'#g2',dc:'#g3'};
-async function layoutUI(p){
-  if(innerWidth<700)return;
-  const pos={...sane(sane(p.fx).pos)},clamp=n=>Math.max(-700,Math.min(700,Math.round(Number(n)||0)));
-  const items=Object.entries(DRAG).map(([k,q])=>[k,$(q,app)]).filter(x=>x[1]);
-  const put=(k,el)=>{const v=Array.isArray(pos[k])?pos[k]:[0,0];el.style.translate=clamp(v[0])+'px '+clamp(v[1])+'px'};
-  items.forEach(x=>put(...x));
-  const main=$('.prof',app);
-  const uid=(await sb.auth.getSession()).data.session?.user?.id;if(!uid)return;
-  const {data:me}=await sb.from('profiles').select('username').eq('id',uid).maybeSingle();
-  if(!me||!main.isConnected||String(me.username).toLowerCase()!==String(p.username).toLowerCase())return;
-  const ru=lang==='ru',bar=document.createElement('div');bar.className='lay';
-  const btn=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;bar.append(b);return b};
-  const edit=btn(ru?'✥ Двигать блоки':'✥ Move blocks',async()=>{
-    if(!main.classList.contains('editing')){main.classList.add('editing');edit.textContent=ru?'✓ Сохранить':'✓ Save';reset.hidden=false;return}
-    const {data,error}=await sb.from('profiles').select('fx').eq('id',uid).single();
-    const res=error?{error}:await sb.from('profiles').update({fx:{...sane(data.fx),pos}}).eq('id',uid).select('id');
-    if(res.error||!res.data.length){edit.textContent=ru?'Не сохранилось, ещё раз':'Failed, retry';return}
-    p.fx={...sane(p.fx),pos};main.classList.remove('editing');edit.textContent=ru?'✥ Двигать блоки':'✥ Move blocks';reset.hidden=true;
-  });
-  const reset=btn(ru?'Сбросить':'Reset',()=>{items.forEach(([k,el])=>{delete pos[k];put(k,el)})});reset.hidden=true;
-  items.forEach(([k,el])=>{
-    el.classList.add('drag');
-    el.addEventListener('click',e=>{if(main.classList.contains('editing')){e.preventDefault();e.stopPropagation()}},true);
-    el.addEventListener('pointerdown',e=>{
-      if(!main.classList.contains('editing'))return;
-      e.preventDefault();el.setPointerCapture(e.pointerId);
-      const v=pos[k]||[0,0],sx=e.clientX,sy=e.clientY;
-      el.onpointermove=m=>{pos[k]=[clamp(v[0]+m.clientX-sx),clamp(v[1]+m.clientY-sy)];put(k,el)};
-      el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null};
-    });
-  });
-  app.append(bar);
-}
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
   const names=(Array.isArray(o.names)?o.names:[]).map(String).filter(n=>/^[a-z0-9_]{1,20}$/.test(n)).slice(0,10);
@@ -801,7 +766,7 @@ function renderProfile(p,o={}){
     <canvas id="viz" width="600" height="64"></canvas><div class="ctrl"><button id="pp" aria-label="Play">▶</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span class="time" id="tm">0:00</span>${F.volc?'<input type="range" id="vol" class="vol" min="0" max="100" value="70" aria-label="Volume">':''}</div></section>`;
   // в превью не перезагружаем фон, если он не поменялся (иначе видео мигает при каждой правке)
   const oldBg=pre?$('.bgm'):null,oldSrc=oldBg&&oldBg.getAttribute('src');if(oldBg)oldBg.remove();
-  app.innerHTML=`<main class="prof ${F.swap?'sw':''} ${F.rgb?'rgbb':''} ${F.trail?'trail':''} ${F.lux?'lux':''}">
+  app.innerHTML=`<main class="prof ${F.swap?'sw':''} ${F.trail?'trail':''} ${F.lux?'lux':''}">
    ${bg?(isVid?`<video class="bgm" src="${esc(bg)}" autoplay muted loop playsinline></video>`:`<img class="bgm" src="${esc(bg)}" alt="">`):''}
    ${F.bgfx!=='none'?'<canvas id="fx"></canvas>':''}${F.grain?'<div class="grain"></div>':''}${F.aura?'<div class="aura"></div>':''}
    <div class="wrap">
@@ -825,7 +790,6 @@ function renderProfile(p,o={}){
    </div></main>
    ${mu?`${pre?'':`<div id="gate"><button id="enter">${t('enter')}</button></div>`}<audio id="aud" src="${esc(mu)}" loop></audio>`:''}`;
   if(oldBg){const nb=$('.bgm');if(nb&&nb.getAttribute('src')===oldSrc)nb.replaceWith(oldBg)}
-  layoutUI(p).catch(console.error);
   if(mu)player(F,pre);
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(F.type)later(typer($('.tw'),F.type.split(/\n|\|/).map(s=>s.trim()).filter(Boolean).slice(0,6)));
