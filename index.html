@@ -358,12 +358,12 @@ html{color-scheme:dark}
 .sc img,.sc i{width:64px;height:64px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#222;font:800 1.5rem Manrope,sans-serif}
 .sc b,.sc small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc small{opacity:.6}
 @media(prefers-reduced-motion:reduce){.stk,.scr>div{animation:none}}
-#mp input[type=range]{-webkit-appearance:none;appearance:none;height:18px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
-#mp input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:#ffffff38}
-#mp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 8px #fffa}
-#mp input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:#ffffff38}
-#mp input[type=range]::-moz-range-progress{height:4px;border-radius:9px;background:#fff}
-#mp input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;height:18px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:#ffffff38}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 8px #fffa}
+input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:#ffffff38}
+input[type=range]::-moz-range-progress{height:4px;border-radius:9px;background:#fff}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
 #mp input.vol{max-width:80px}
 .say{justify-self:center;width:max-content;max-width:90%;margin:0 auto .8rem;padding:.55rem 1rem;border-radius:18px;background:#fff;color:#000;font:700 .9rem Manrope,sans-serif;overflow-wrap:anywhere}
 .share{display:block;margin:.8rem auto 0;padding:.5rem 1rem;border-radius:99px;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;font:700 .85rem Manrope,sans-serif;cursor:pointer}
@@ -418,11 +418,14 @@ html{color-scheme:dark}
 .faq details{text-align:left;background:#101012}
 .one{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:3rem;width:100%}
 .auth .one>button{width:46px;height:46px;flex:none;margin:0;padding:0;border-radius:50%;border:1px solid #ffffff22;background:#101012;color:#fff;font-size:1.6rem;cursor:pointer}
-.lv{position:relative;width:min(360px,calc(100vw - 150px));aspect-ratio:9/16;container-type:inline-size;overflow:hidden;border-radius:26px;border:1px solid #ffffff22;background:#000;box-shadow:0 30px 70px #000}
-.lv iframe{width:450px;height:800px;border:0;transform:scale(.8);transform:scale(tan(atan2(100cqw,450px)));transform-origin:0 0;pointer-events:none;transition:opacity .4s}
-.lv.out iframe{opacity:0}
-.lv a{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.8rem;text-decoration:none}
-.lv a span{padding:.35rem .9rem;border-radius:99px;background:#000c;color:#fff;font:700 .85rem Manrope,sans-serif}
+.mini{position:relative;width:min(360px,calc(100vw - 150px));aspect-ratio:9/16;container-type:inline-size;overflow:hidden;border-radius:26px;border:1px solid #ffffff22;background:#000;box-shadow:0 30px 70px #000}
+.mini iframe{width:450px;height:800px;border:0;transform:scale(.8);transform:scale(tan(atan2(100cqw,450px)));transform-origin:0 0;pointer-events:none;transition:opacity .4s}
+.mini.out iframe{opacity:0}
+.mini a{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.8rem;text-decoration:none}
+.mini a span{padding:.35rem .9rem;border-radius:99px;background:#000c;color:#fff;font:700 .85rem Manrope,sans-serif}
+.hero h1.shf{display:block;width:100%;min-width:0;height:7rem!important;line-height:7rem!important;margin:.5rem 0!important;padding:0!important;contain:layout size}
+.pv .nm.shf{display:block;width:100%;min-width:0;overflow:hidden;white-space:nowrap;contain:layout size}
+#mp .disc.cover::after{display:none}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -431,6 +434,6 @@ html{color-scheme:dark}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=29"></script>
+<script src="/app.js?v=30"></script>
 </body>
 </html>
