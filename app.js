@@ -17,7 +17,7 @@ const jget=(u,ttl=60000)=>{const m=memo.get(u);if(m&&Date.now()-m.t<ttl)return m
 const L={
 ru:{name:'Русский',tag:'Своя страница с музыкой, ссылками, Discord-статусом и виджетами. Бесплатно.',nick:'Ник для новой страницы',email:'Email',pass:'Пароль, минимум 8 символов',create:'Создать страницу',login:'Войти',
 err_nick:'Ник: 1–20 символов, только a–z, 0–9 и _ (и не служебное слово).',taken:'Этот ник уже занят.',bad:'Неверный email или пароль.',mail:'Мы отправили письмо. Подтверди почту и нажми «Войти».',
-your:'Твоя страница',open:'Открыть',out:'Выйти',views:'просмотров',name:'Имя',bio:'Описание',avatar:'Аватар',bg:'Фон',bg_h:'Картинка, gif или видео mp4/webm',music:'Музыка',music_h:'Файл mp3/ogg/wav. Играет после нажатия «Войти» на странице',track:'Название трека',
+your:'Твоя страница',open:'Открыть',out:'Выйти',views:'просмотров',name:'Имя',bio:'Описание',avatar:'Аватар',bg:'Фон',bg_h:'Картинка, gif или видео mp4/webm',music:'Музыка',music_h:'Файл mp3/m4a/ogg/wav. Играет после нажатия «Войти» на странице',track:'Название трека',
 upl:'Загрузить',uping:'Загрузка…',big:'Файл слишком большой',upok:'Загружено. Нажми «Сохранить»',link_h:'Картинка до 3 МБ, музыка до 8 МБ, видео до 10 МБ',del:'Удалить',has:'Файл загружен',site:'Свой сайт',
 t_prof:'Профиль',t_look:'Внешний вид',t_fx:'Эффекты',t_wid:'Виджеты',t_links:'Ссылки',
 accent:'Цвет акцента',font:'Шрифт',shape:'Форма аватара',circle:'Круг',round:'Скругление',square:'Квадрат',lstyle:'Стиль ссылок',glass:'Стекло',solid:'Залитые',outline:'Контур',blur:'Размытие панелей',dim:'Затемнение фона',width:'Ширина страницы',narrow:'Узкая',normal:'Средняя',wide:'Широкая',
@@ -29,7 +29,7 @@ find:'Мои ссылки',now:'Сейчас играет',dcs:'Статус Dis
 t_nicks:'Ники',nicks_used:'Использовано ников',nicks_full:'Лимит ников исчерпан. Напиши владельцу, чтобы увеличить.',nick_ph:'новый ник',aka:'А также',cap:'Пройди проверку, что ты не бот.',rate:'С вашего адреса уже создавали страницу. Попробуйте через 24 часа.',e_warp:'Cloudflare WARP / VPN этого типа запрещён. Отключи его и попробуй снова.',e_rate_hwid:'С этого устройства уже создавали страницу. Попробуйте через 24 часа.',e_rate_ip:'С вашей сети создано слишком много страниц. Попробуйте через 24 часа.',e_email_used:'Эта почта уже использовалась.',e_banned:'Регистрация с этого устройства недоступна.',e_rate_domain:'С этого почтового домена создано слишком много страниц. Используй другую почту.',e_too_many:'Слишком много попыток. Подожди час.',e_cap:'Проверка на бота не пройдена, попробуй ещё раз.',e_server:'Ошибка сервера, попробуй позже.',e_bad:'Проверь email.',e_closed:'Регистрация недоступна. Обнови страницу.'},
 en:{name:'English',tag:'Your own page with music, links, Discord status and widgets. Free.',nick:'Username for your new page',email:'Email',pass:'Password, 8+ characters',create:'Create page',login:'Log in',
 err_nick:'Username: 1–20 characters, only a–z, 0–9 and _ (and not a reserved word).',taken:'This username is taken.',bad:'Wrong email or password.',mail:'We sent you an email. Confirm it, then press “Log in”.',
-your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
+your:'Your page',open:'Open',out:'Log out',views:'views',name:'Name',bio:'Bio',avatar:'Avatar',bg:'Background',bg_h:'Image, gif or mp4/webm video',music:'Music',music_h:'An mp3/m4a/ogg/wav file. Plays after the visitor presses “Enter”',track:'Track title',
 upl:'Upload',uping:'Uploading…',big:'File is too large',upok:'Uploaded. Press “Save”',link_h:'Images up to 3 MB, music up to 8 MB, video up to 10 MB',del:'Remove',has:'File uploaded',site:'Website',
 t_prof:'Profile',t_look:'Look',t_fx:'Effects',t_wid:'Widgets',t_links:'Links',
 accent:'Accent color',font:'Font',shape:'Avatar shape',circle:'Circle',round:'Rounded',square:'Square',lstyle:'Link style',glass:'Glass',solid:'Filled',outline:'Outline',blur:'Panel blur',dim:'Background dimming',width:'Page width',narrow:'Narrow',normal:'Medium',wide:'Wide',
@@ -354,7 +354,7 @@ async function dash(){
     <section class="pane" data-pane="media">
      ${up('av',t('avatar'),p.avatar_url,t('av_h'),'image/png,image/jpeg,image/gif,image/webp')}
      ${up('bg',t('bg'),p.bg_url,t('bg_h'),'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm')}
-     ${up('mu',t('music'),p.music_url,t('music_h'),'audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac')}
+     ${up('mu',t('music'),p.music_url,t('music_h'),'audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/x-m4a,.m4a')}
      ${up('cur',t('cur_img'),F.curl,t('cur_h'),'image/png,image/webp,image/gif')}
     </section>
 
@@ -479,6 +479,8 @@ async function dash(){
     e.preventDefault();const id=b.dataset.up,f=document.createElement('input');f.type='file';f.accept=b.dataset.acc;
     f.onchange=async()=>{
       let file=f.files[0];if(!file)return;
+      // браузеры называют m4a по-разному (audio/x-m4a и т. п.), приводим к audio/mp4
+      if(/\.m4a$/i.test(file.name))file=new File([file],file.name,{type:'audio/mp4'});
       if(id==='av'&&file.type.startsWith('image/')){
         if(file.size>20e6)return msg(t('big')+' (20 MB)');
         file=await cropper(file);if(!file)return;
