@@ -6,7 +6,7 @@
 <title>niceui</title>
 <meta name="description" content="Bio page with music, links, Discord status and widgets. Free.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Inter:wght@600&family=Montserrat:wght@700&family=Raleway:wght@700&family=Nunito:wght@700&family=Rubik:wght@600&family=Open+Sans:wght@700&family=Ubuntu:wght@700&family=Oswald:wght@600&family=Exo+2:wght@700&family=Jura:wght@700&family=Comfortaa:wght@700&family=Unbounded:wght@600&family=Russo+One&family=Dela+Gothic+One&family=Playfair+Display:wght@700&family=Lora:wght@600&family=Merriweather:wght@700&family=Roboto+Mono:wght@600&family=IBM+Plex+Mono:wght@600&family=VT323&family=Press+Start+2P&family=Pacifico&family=Lobster&family=Caveat:wght@700&family=Marck+Script&family=Bad+Script&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--line:rgba(255,255,255,.16);--bone:#f5f5f5;--mute:#9b9b9b;--ac:#fff;--ff:Syne,sans-serif;--bl:14px;--br:.45;--mw:1040px;--mx:0;--my:0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -271,11 +271,49 @@ input.sw:checked{background:var(--bone)}input.sw:checked::after{transform:transl
 .cd .grid{gap:.7rem}
 .ds-main .pane>p.sm{margin:0 .2rem}
 @media(max-width:1180px){#pvx{display:inline-block}}
+
+/* ===== v11: свои скроллбары, выпадающие списки и выбор цвета ===== */
+html{color-scheme:dark}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border:3px solid transparent;background-clip:content-box;border-radius:99px;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.34);background-clip:content-box}
+.cs{position:relative;width:100%;min-width:0}
+.cs.lg{width:auto;padding:0}
+.cs-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.6rem;text-align:left;background:rgba(255,255,255,.05);color:var(--bone);border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:500;padding:.7rem .9rem;cursor:pointer;transition:border-color .15s,background .15s}
+.cs-btn:hover,.cs.open .cs-btn{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.08)}
+.cs-lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-chev{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .15s}
+.cs.open .cs-chev{transform:rotate(180deg)}
+.cs-sm .cs-btn,.cs.lg .cs-btn{padding:.45rem .8rem;font-size:.85rem;border-radius:9px}
+.cs-pop{position:fixed;z-index:400;max-height:280px;overflow:auto;background:#101013;border:1px solid var(--line);border-radius:12px;padding:.3rem;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.cs-it{padding:.55rem .75rem;border-radius:8px;cursor:pointer;font:500 .92rem Manrope,sans-serif;color:var(--bone);white-space:nowrap}
+.cs-it.hi{background:rgba(255,255,255,.08)}
+.cs-it.on{font-weight:700}
+.cs-it.on::after{content:"✓";float:right;margin-left:1rem;opacity:.8}
+.cp{width:100%;min-width:0}
+.cp-btn{width:100%;display:flex;align-items:center;gap:.7rem;background:rgba(255,255,255,.05);color:var(--bone);border:1px solid var(--line);border-radius:12px;padding:.55rem .8rem;font:600 .9rem 'JetBrains Mono',monospace;cursor:pointer;text-align:left}
+.cp-btn:hover{border-color:rgba(255,255,255,.34)}
+.cp-sw{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none}
+.cp-pop{position:fixed;z-index:400;width:232px;background:#101013;border:1px solid var(--line);border-radius:14px;padding:.7rem;display:grid;gap:.7rem;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.cp-sv{position:relative;height:150px;border-radius:10px;cursor:crosshair;touch-action:none}
+.cp-sv i,.cp-h i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
+.cp-h{position:relative;height:12px;border-radius:99px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);cursor:pointer;touch-action:none}
+.cp-h i{top:50%}
+.cp-row{display:flex;gap:.5rem}
+.cp-in{flex:1;min-width:0;text-transform:uppercase;font:600 .85rem 'JetBrains Mono',monospace;padding:.5rem .6rem}
+.cp-eye{padding:.4rem .6rem;background:rgba(255,255,255,.08);color:var(--bone);border:1px solid var(--line);display:grid;place-items:center}
+.cp-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cp-pre{display:grid;grid-template-columns:repeat(10,1fr);gap:.25rem}
+.cp-pre button{padding:0;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="/supabase.js"></script>
-<script src="/app.js?v=10"></script>
+<script src="/ui.js?v=1"></script>
+<script src="/app.js?v=11"></script>
 </body>
 </html>
