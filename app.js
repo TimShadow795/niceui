@@ -128,6 +128,8 @@ const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
 const PRE={discord:['Discord','https://discord.com/users/{}','ID'],telegram:['Telegram','https://t.me/{}','username'],github:['GitHub','https://github.com/{}','username'],roblox:['Roblox','https://www.roblox.com/users/{}/profile','ID'],youtube:['YouTube','https://youtube.com/@{}','channel'],tiktok:['TikTok','https://tiktok.com/@{}','username'],instagram:['Instagram','https://instagram.com/{}','username'],x:['X','https://x.com/{}','username'],twitch:['Twitch','https://twitch.tv/{}','username'],steam:['Steam','https://steamcommunity.com/id/{}','id'],spotify:['Spotify','https://open.spotify.com/user/{}','user id'],vk:['VK','https://vk.com/{}','id']};
 Object.assign(L.ru,{b_new:'Новый пользователь',b_staff:'Команда',b_partner:'Партнёр',b_donor:'Донатер',b_helper:'Помощник',b_creator:'Создатель',b_vip:'VIP',b_winner:'Победитель',b_gifter:'Даритель'});
 Object.assign(L.en,{b_new:'New User',b_staff:'Staff',b_partner:'Partner',b_donor:'Donor',b_helper:'Helper',b_creator:'Creator',b_vip:'VIP',b_winner:'Winner',b_gifter:'Gifter'});
+Object.assign(L.ru,{uid:'UID',uid_h:'Номер аккаунта по порядку регистрации',dc_user:'Username',dc_disp:'Отображаемое имя',dc_created:'Аккаунт создан',dc_plat:'Сидит с',dc_desk:'Компьютер',dc_mob:'Телефон',dc_web:'Браузер',dc_cs:'Свой статус',dc_act:'Занят',dc_spo:'Слушает'});
+Object.assign(L.en,{uid:'UID',uid_h:'Account number in order of sign-up',dc_user:'Username',dc_disp:'Display name',dc_created:'Account created',dc_plat:'Active on',dc_desk:'Desktop',dc_mob:'Mobile',dc_web:'Web',dc_cs:'Custom status',dc_act:'Activity',dc_spo:'Listening to'});
 const BADGE_META={
   owner:{c:'#f5b942',i:'<path d="M3.5 8.5l4.2 3.6L12 5.5l4.3 6.6 4.2-3.6-1.7 9.5H5.2z"/>'},
   verified:{c:'#5aa9ff',i:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>'},
@@ -546,7 +548,7 @@ async function dash(){
     dev.style.width=W*k+pad+'px';dev.style.height=H*k+pad+'px';
     fr.style.width=W+'px';fr.style.height=H+'px';fr.style.transform=`scale(${k})`;
   };
-  const draft=()=>({...collect(),username:p.username,discord_id:p.discord_id||null,badges:owned,names:aliases.slice(),views});
+  const draft=()=>({...collect(),username:p.username,account_no:p.account_no||null,discord_id:p.discord_id||null,badges:owned,names:aliases.slice(),views});
   const post=()=>{const w=fr.contentWindow;if(ready&&w)w.postMessage({t:'pv-draft',d:draft()},location.origin)};
   let pt;const schedule=()=>{clearTimeout(pt);pt=setTimeout(post,250)};
   addEventListener('message',e=>{if(e.origin===location.origin&&e.source===fr.contentWindow&&e.data&&e.data.t==='pv-ready'){ready=true;post()}});
@@ -687,7 +689,7 @@ function previewPage(){
     let s;try{s=JSON.stringify(m.d)}catch(_){return}
     if(s.length>200000||s===last)return;last=s;
     const d=m.d;
-    renderProfile({username:String(d.username||'').slice(0,20),discord_id:String(d.discord_id||'').slice(0,21),display_name:String(d.display_name||'').slice(0,50),bio:String(d.bio||'').slice(0,300),
+    renderProfile({username:String(d.username||'').slice(0,20),account_no:Number(d.account_no)||0,discord_id:String(d.discord_id||'').slice(0,21),display_name:String(d.display_name||'').slice(0,50),bio:String(d.bio||'').slice(0,300),
       avatar_url:d.avatar_url,bg_url:d.bg_url,music_url:d.music_url,accent:d.accent,font:d.font,fx:d.fx,links:d.links,badges:d.badges},
       {preview:true,names:Array.isArray(d.names)?d.names:[],views:Number(d.views)||0});
   });
@@ -723,6 +725,7 @@ function renderProfile(p,o={}){
     <header class="hero">
      <div class="avatar" style="border-radius:${SHAPE[F.shape]||'50%'}">${av?`<img src="${esc(av)}" alt="">`:esc(name.slice(0,1).toUpperCase())}${dcOn?'<i class="sd" id="hdot"></i>':''}</div>
      <h1 class="${F.namefx!=='none'?'nx-'+F.namefx:''} ${F.glowN?'glow-n':''}">${esc(name)}</h1>
+     ${Number(p.account_no)>0?`<span class="uid" title="${esc(t('uid_h'))}">${t('uid')} <b>#${Number(p.account_no).toLocaleString(lang)}</b></span>`:''}
      ${ob.length?`<div class="badges ${F.glowB?'glow-b':''}"><div class="bpanel">${ob.map(k=>badgeHtml(k)).join('')}</div></div>`:''}
      ${names.length?`<p class="aka">${t('aka')}: ${names.map(n=>`<a href="/${esc(n)}">${esc(n)}</a>`).join(' · ')}</p>`:''}
      ${F.type?'<p class="tw"></p>':''}
@@ -827,7 +830,7 @@ function widgets(F,views,live){
   const stat=(n,l)=>`<div class="stat"><b>${esc(n)}</b><small>${esc(l)}</small></div>`;
   const nf=n=>{n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n)};
   if(/^\d{15,21}$/.test(F.discord)){
-    const w=P('#g2',t('dcs'),'<div class="who"><div class="dav"><img alt=""><i class="dot"></i></div><div><b>Discord</b><small></small></div></div>');
+    const w=P('#g2',t('dcs'),'<div class="who"><div class="dav"><img alt=""><i class="dot"></i></div><div><b>Discord</b><small></small></div></div><div class="dcr"></div>');
     if(w){
       const im=$('img',w),dt=$('.dot',w),nm=$('b',w),st=$('small',w);
       const go=()=>jget('https://api.lanyard.rest/v1/users/'+F.discord,25000).then(j=>{
@@ -844,6 +847,14 @@ function widgets(F,views,live){
         dt.className='dot '+status;const hd=$('#hdot');if(hd)hd.className='sd '+status;
         const ex=d.listening_to_spotify&&d.spotify?'♪ '+d.spotify.song+' — '+d.spotify.artist:game?t('playing')+' '+game.name:cs&&cs.state?cs.state:'';
         st.textContent=t(status)+(ex?' · '+ex:'');
+        const rows=$('.dcr',w),add=(k,v)=>{v=String(v||'').slice(0,120);if(!v)return;const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=k;b.textContent=v;r.append(a,b);rows.append(r)};
+        rows.textContent='';
+        add(t('dc_user'),'@'+u.username);add(t('dc_disp'),u.global_name||u.display_name);add('ID',/^\d{15,21}$/.test(String(u.id))?u.id:'');
+        try{if(/^\d{15,21}$/.test(String(u.id)))add(t('dc_created'),new Date(Number((BigInt(u.id)>>22n)+1420070400000n)).toLocaleDateString(lang,{year:'numeric',month:'long',day:'numeric'}))}catch(_){}
+        add(t('dc_plat'),[d.active_on_discord_desktop&&t('dc_desk'),d.active_on_discord_mobile&&t('dc_mob'),d.active_on_discord_web&&t('dc_web')].filter(Boolean).join(' · '));
+        add(t('dc_cs'),cs&&cs.state?((cs.emoji&&cs.emoji.name&&!cs.emoji.id?cs.emoji.name+' ':'')+cs.state):'');
+        add(t('dc_act'),game?[game.name,game.details,game.state].filter(Boolean).join(' · '):'');
+        add(t('dc_spo'),d.listening_to_spotify&&d.spotify?d.spotify.song+' — '+d.spotify.artist:'');
       }).catch(()=>{});
       go();const iv=setInterval(go,30000);later(()=>clearInterval(iv));
     }
