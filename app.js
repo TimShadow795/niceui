@@ -149,14 +149,14 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,stickers:''};
-const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','stickers'];
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,stickers:'',say:''};
+const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','stickers','say'];
 const sane=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.blur=Math.min(30,Math.max(0,+f.blur||0));f.dim=Math.min(90,Math.max(0,+f.dim||0));
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
-  for(const k of ['type','track','discord','tz','gh','rb','shape','lstyle','width','loc','pron','occ','curl','stickers'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
+  for(const k of ['type','track','discord','tz','gh','rb','shape','lstyle','width','loc','pron','occ','curl','stickers','say'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
   for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','vis','clock'])f[k]=!!f[k];
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
@@ -206,13 +206,13 @@ async function home(){
     <div id="cf"></div>
     <div class="row"><button type="submit">${t('create')}</button><button type="button" id="log" class="ghost">${t('login')}</button></div>
     <p id="msg" role="status"></p></form></div>`;
-  $('.center',app).classList.add('auth');showcase().catch(console.error);
+  $('.center',app).classList.add('auth');landing();showcase().catch(console.error);
   const msg=x=>$('#msg').textContent=x;
   let tok='',wid=null;
   const resetCap=()=>{tok='';if(window.turnstile&&wid!==null)turnstile.reset(wid)};
   if(TURNSTILE_SITEKEY){
     const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;
-    sc.onload=()=>{wid=turnstile.render('#cf',{sitekey:TURNSTILE_SITEKEY,theme:'dark',callback:x=>{tok=x},'expired-callback':()=>{tok=''}})};
+    sc.onload=()=>{wid=turnstile.render('#cf',{sitekey:TURNSTILE_SITEKEY,theme:'dark',size:'flexible',callback:x=>{tok=x},'expired-callback':()=>{tok=''}})};
     document.head.append(sc);
   }
   $('#f').onsubmit=async e=>{
@@ -377,7 +377,7 @@ async function dash(){
      <div class="cd"><h3>${t('bgfx')}</h3>${og('s_bgfx',BGFX.map(k=>[k,t(k==='none'?'fx_none':'bf_'+k)]),F.bgfx,k=>k==='none'?noneCard:`<div class="pv"><canvas data-fx="${k}"></canvas></div>`)}${col('s_fxc',t('c_fx'),F.fxc)}</div>
      <div class="cd"><h3>${t('glow')}</h3>${sw('s_glowN',t('glow_n'),F.glowN)}${sw('s_glowS',t('glow_s'),F.glowS)}${sw('s_glowB',t('glow_b'),F.glowB)}</div>
      <div class="cd"><h3>${t('other')}</h3>${sw('s_grain',t('grain'),F.grain)}${sw('s_cursor',t('curt'),F.cursor)}${sw('s_tilt',t('tilt'),F.tilt)}</div>
-<div class="cd"><h3>✨ Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'Включить всё ✨':'Enable all ✨'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}<label class="row2"><span>${lang==='ru'?'Стикеры: эмодзи или ссылки на гифки через пробел':'Stickers: emoji or GIF links, space separated'}</span></label><input id="s_stickers" maxlength="600" value="${esc(F.stickers)}" placeholder="💖 🔫 ✨ https://…gif">${sw('s_aura',lang==='ru'?'Мягкий свет на фоне':'Soft light',F.aura)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
+<div class="cd"><h3>✨ Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'Включить всё ✨':'Enable all ✨'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}<label class="row2"><span>${lang==='ru'?'Стикеры: эмодзи или ссылки на гифки через пробел':'Stickers: emoji or GIF links, space separated'}</span></label><input id="s_stickers" maxlength="600" value="${esc(F.stickers)}" placeholder="💖 🔫 ✨ https://…gif"><label class="row2"><span>${lang==='ru'?'Мысль в облачке над аватаркой':'Thought bubble'}</span></label><input id="s_say" maxlength="60" value="${esc(F.say)}">${sw('s_aura',lang==='ru'?'Мягкий свет на фоне':'Soft light',F.aura)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
     </section>
 
     <section class="pane" data-pane="badges">
@@ -754,6 +754,11 @@ function extras(F,av,pre,mu){
     if(isUrl){el.src=v;el.alt='';el.referrerPolicy='no-referrer'}else el.textContent=[...v].slice(0,4).join('');
     el.className='stk stk'+i;hero.append(el);
   });
+  if(F.say){const c=document.createElement('div');c.className='say';c.textContent=String(F.say).slice(0,60);hero.prepend(c)}
+  const share=document.createElement('button');share.type='button';share.className='share';
+  const label=lang==='ru'?'🔗 Поделиться':'🔗 Share';share.textContent=label;
+  share.onclick=()=>navigator.clipboard.writeText(location.href).then(()=>{share.textContent=lang==='ru'?'✓ Ссылка скопирована':'✓ Copied';setTimeout(()=>share.textContent=label,1500)}).catch(()=>{});
+  if(!pre)hero.append(share);
   const disc=$('.disc',app);
   if(disc&&av){disc.style.backgroundImage=`url("${encodeURI(decodeURI(av))}")`;disc.classList.add('cover')}
   if(pre)return;
@@ -769,8 +774,31 @@ async function showcase(){
   const {data}=await sb.from('profiles').select('username,display_name,avatar_url,views').eq('banned',false).order('views',{ascending:false}).limit(16);
   const box=$('.center',app);if(!data||!data.length||!box||!$('#f'))return;
   const card=p=>{const a=mediaUrl(p.avatar_url),n=String(p.display_name||p.username);return `<a class="sc" href="/${encodeURIComponent(p.username)}">${a?`<img src="${esc(a)}" alt="">`:`<i>${esc([...n][0].toUpperCase())}</i>`}<b>${esc(n)}</b><small>@${esc(p.username)} · 👁 ${Number(p.views)||0}</small></a>`};
-  const row=(l,c)=>{let x=l;while(x.length<8)x=x.concat(l);const h=x.map(card).join('');return `<div class="scr ${c}"><div>${h}${h}</div></div>`};
-  box.insertAdjacentHTML('beforeend',`<div class="show">${row(data.slice(0,8),'')}${data.length>8?row(data.slice(8),'back'):''}</div>`);
+  const row=(l,c)=>{const h=l.map(card).join('');return `<div class="scr ${c}"><div>${h}${h}</div></div>`};
+  $('#showslot').insertAdjacentHTML('beforeend',`<div class="show">${data.length<12?`<div class="stat">${data.map(card).join('')}</div>`:row(data.slice(0,8),'')+row(data.slice(8),'back')}</div>`);
+}
+/* главная страница вокруг формы регистрации */
+function landing(){
+  const ru=lang==='ru',T=(a,b)=>ru?a:b,form=$('#f');
+  form.insertAdjacentHTML('beforebegin',`<nav class="nav"><b>niceui</b><button type="button" data-go="log">${T('Войти','Log in')}</button><button type="button" class="main" data-go="reg">${T('Создать бесплатно','Sign up free')}</button></nav>
+  <section class="lhero"><h1>${T('Вся твоя жизнь в одной ссылке.','Everything you are, in one link.')}</h1><p>${T('Музыка, ссылки, статус Discord и эффекты на своей странице.','Music, links, Discord status and effects on your own page.')}</p>
+  <div class="claim"><span>${esc(location.host)}/</span><input id="claim" maxlength="20" placeholder="username" aria-label="username"><button type="button" class="main" data-go="reg">${T('Забрать','Claim')}</button></div></section>
+  <div id="showslot"></div><div class="nums" id="nums"></div><h2 class="lh">${T('Создай свою страницу','Create your page')}</h2>`);
+  const faq=[
+    [T('Что такое niceui?','What is niceui?'),T('Твоя личная страница со всеми ссылками, музыкой и оформлением.','Your personal page with links, music and your own style.')],
+    [T('Это бесплатно?','Is it free?'),T('Да, страницу можно создать бесплатно.','Yes, creating a page is free.')],
+    [T('Что можно настроить?','What can I customize?'),T('Фон, шрифты, эффекты, курсор, музыку, стикеры и ссылки.','Background, fonts, effects, cursor, music, stickers and links.')],
+    [T('Сколько это займёт?','How long does it take?'),T('Пару минут: ник, почта, пароль и можно оформлять.','A couple of minutes: username, email, password, then style it.')]];
+  form.insertAdjacentHTML('afterend',`<section class="faq"><h2 class="lh">${T('Частые вопросы','FAQ')}</h2>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`);
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    const u=$('#claim').value.trim();if(u)$('#u').value=u;
+    form.scrollIntoView({behavior:'smooth',block:'center'});$(b.dataset.go==='log'?'#e':'#u').focus({preventScroll:true});
+  });
+  sb.from('profiles').select('views',{count:'exact'}).eq('banned',false).then(({data,count})=>{
+    const n=$('#nums');if(!n||!data)return;
+    const views=data.reduce((a,p)=>a+(Number(p.views)||0),0);
+    n.innerHTML=[[count,T('Профилей','Profiles')],[views,T('Просмотров','Views')]].map(([v,l])=>`<div><b>${Number(v).toLocaleString(lang)}</b><span>${l}</span></div>`).join('');
+  });
 }
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
