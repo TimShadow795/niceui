@@ -149,14 +149,14 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0};
-const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux'];
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,stickers:''};
+const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','stickers'];
 const sane=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.blur=Math.min(30,Math.max(0,+f.blur||0));f.dim=Math.min(90,Math.max(0,+f.dim||0));
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
-  for(const k of ['type','track','discord','tz','gh','rb','shape','lstyle','width','loc','pron','occ','curl'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
+  for(const k of ['type','track','discord','tz','gh','rb','shape','lstyle','width','loc','pron','occ','curl','stickers'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
   for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','vis','clock'])f[k]=!!f[k];
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
@@ -206,6 +206,7 @@ async function home(){
     <div id="cf"></div>
     <div class="row"><button type="submit">${t('create')}</button><button type="button" id="log" class="ghost">${t('login')}</button></div>
     <p id="msg" role="status"></p></form></div>`;
+  $('.center',app).classList.add('auth');showcase().catch(console.error);
   const msg=x=>$('#msg').textContent=x;
   let tok='',wid=null;
   const resetCap=()=>{tok='';if(window.turnstile&&wid!==null)turnstile.reset(wid)};
@@ -376,7 +377,7 @@ async function dash(){
      <div class="cd"><h3>${t('bgfx')}</h3>${og('s_bgfx',BGFX.map(k=>[k,t(k==='none'?'fx_none':'bf_'+k)]),F.bgfx,k=>k==='none'?noneCard:`<div class="pv"><canvas data-fx="${k}"></canvas></div>`)}${col('s_fxc',t('c_fx'),F.fxc)}</div>
      <div class="cd"><h3>${t('glow')}</h3>${sw('s_glowN',t('glow_n'),F.glowN)}${sw('s_glowS',t('glow_s'),F.glowS)}${sw('s_glowB',t('glow_b'),F.glowB)}</div>
      <div class="cd"><h3>${t('other')}</h3>${sw('s_grain',t('grain'),F.grain)}${sw('s_cursor',t('curt'),F.cursor)}${sw('s_tilt',t('tilt'),F.tilt)}</div>
-<div class="cd"><h3>✨ Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'Включить всё ✨':'Enable all ✨'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}${sw('s_aura',lang==='ru'?'Мягкий свет на фоне':'Soft light',F.aura)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
+<div class="cd"><h3>✨ Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'Включить всё ✨':'Enable all ✨'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}<label class="row2"><span>${lang==='ru'?'Стикеры: эмодзи или ссылки на гифки через пробел':'Stickers: emoji or GIF links, space separated'}</span></label><input id="s_stickers" maxlength="600" value="${esc(F.stickers)}" placeholder="💖 🔫 ✨ https://…gif">${sw('s_aura',lang==='ru'?'Мягкий свет на фоне':'Soft light',F.aura)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
     </section>
 
     <section class="pane" data-pane="badges">
@@ -745,6 +746,32 @@ function previewPage(){
   if(parent!==window)parent.postMessage({t:'pv-ready'},location.origin);
 }
 
+/* стикеры, обложка плеера, иконка вкладки, экран входа */
+function extras(F,av,pre,mu){
+  const hero=$('.hero',app);
+  String(F.stickers||'').split(/\s+/).filter(Boolean).slice(0,6).forEach((v,i)=>{
+    const isUrl=/^https:\/\/[^"'<>]+$/.test(v),el=document.createElement(isUrl?'img':'span');
+    if(isUrl){el.src=v;el.alt='';el.referrerPolicy='no-referrer'}else el.textContent=[...v].slice(0,4).join('');
+    el.className='stk stk'+i;hero.append(el);
+  });
+  const disc=$('.disc',app);
+  if(disc&&av){disc.style.backgroundImage=`url("${encodeURI(decodeURI(av))}")`;disc.classList.add('cover')}
+  if(pre)return;
+  const ic=document.querySelector('link[rel~="icon"]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'icon'}));
+  const old=ic.getAttribute('href');
+  if(av){ic.removeAttribute('type');ic.href=av;later(()=>old?ic.setAttribute('href',old):ic.remove())}
+  if(F.lux&&!mu)app.insertAdjacentHTML('beforeend',`<div id="gate"><button id="enter">${t('enter')}</button></div>`);
+  const b=$('#enter');
+  if(b)b.addEventListener('click',()=>{$('#gate').classList.add('gone');const m=$('.prof',app);if(F.lux){m.classList.remove('lux');void m.offsetWidth;m.classList.add('lux')}});
+}
+/* витрина профилей на экране входа */
+async function showcase(){
+  const {data}=await sb.from('profiles').select('username,display_name,avatar_url,views').eq('banned',false).order('views',{ascending:false}).limit(16);
+  const box=$('.center',app);if(!data||!data.length||!box||!$('#f'))return;
+  const card=p=>{const a=mediaUrl(p.avatar_url),n=String(p.display_name||p.username);return `<a class="sc" href="/${encodeURIComponent(p.username)}">${a?`<img src="${esc(a)}" alt="">`:`<i>${esc([...n][0].toUpperCase())}</i>`}<b>${esc(n)}</b><small>@${esc(p.username)} · 👁 ${Number(p.views)||0}</small></a>`};
+  const row=(l,c)=>{let x=l;while(x.length<8)x=x.concat(l);const h=x.map(card).join('');return `<div class="scr ${c}"><div>${h}${h}</div></div>`};
+  box.insertAdjacentHTML('beforeend',`<div class="show">${row(data.slice(0,8),'')}${data.length>8?row(data.slice(8),'back'):''}</div>`);
+}
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
   const names=(Array.isArray(o.names)?o.names:[]).map(String).filter(n=>/^[a-z0-9_]{1,20}$/.test(n)).slice(0,10);
@@ -790,6 +817,7 @@ function renderProfile(p,o={}){
    </div></main>
    ${mu?`${pre?'':`<div id="gate"><button id="enter">${t('enter')}</button></div>`}<audio id="aud" src="${esc(mu)}" loop></audio>`:''}`;
   if(oldBg){const nb=$('.bgm');if(nb&&nb.getAttribute('src')===oldSrc)nb.replaceWith(oldBg)}
+  extras(F,av,pre,mu);
   if(mu)player(F,pre);
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(F.type)later(typer($('.tw'),F.type.split(/\n|\|/).map(s=>s.trim()).filter(Boolean).slice(0,6)));
