@@ -660,7 +660,10 @@ async function dash(){
   boot=false;
   // возврат из Discord: показываем результат и открываем вкладку «Виджеты»
   const dq=new URLSearchParams(location.search).get('dc');
-  if(typeof shopEditor==='function')shopEditor($('#shopmount'),p,uid).catch(console.error);
+  // вкладка «Магазин»: вместо пустого экрана всегда показываем, что происходит
+  const sm=$('#shopmount'),smsg=x=>{sm.innerHTML=`<div class="cd"><p class="mute">${esc(x)}</p></div>`};
+  if(typeof shopEditor!=='function')smsg('shop.js не загрузился. Проверь, что файл лежит рядом с index.html и задеплоен.');
+  else{smsg('Загрузка магазина…');shopEditor(sm,p,uid).catch(e=>{console.error(e);smsg('Ошибка магазина: '+e.message)})}
   if(dq){history.replaceState(null,'','/dashboard');go('wid');const k='dc_'+dq;msg(t(k)===k?t('dc_fail'):t(k))}
 }
 
