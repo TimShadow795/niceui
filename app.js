@@ -777,8 +777,8 @@ function extras(F,av,pre,mu){
 async function showcase(){
   const {data}=await sb.from('profiles').select('username').eq('banned',false).order('views',{ascending:false}).limit(10);
   const slot=$('#showslot');if(!data||!data.length||!slot)return;
-  slot.innerHTML=`<div class="one"><button type="button" data-s="-1" aria-label="Previous">‹</button><div class="lv"><iframe scrolling="no" tabindex="-1" title="profile"></iframe><a><span></span></a></div><button type="button" data-s="1" aria-label="Next">›</button></div>`;
-  const box=$('.lv',slot),fr=$('iframe',box),a=$('a',box);let n=0,timer;
+  slot.innerHTML=`<div class="one"><button type="button" data-s="-1" aria-label="Previous">‹</button><div class="mini"><iframe scrolling="no" tabindex="-1" title="profile"></iframe><a><span></span></a></div><button type="button" data-s="1" aria-label="Next">›</button></div>`;
+  const box=$('.mini',slot),fr=$('iframe',box),a=$('a',box);let n=0,timer;
   const show=k=>{
     n=(k+data.length)%data.length;const name=data[n].username,u=encodeURIComponent(name);
     box.classList.add('out');
