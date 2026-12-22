@@ -150,7 +150,7 @@ h1.nx-rainbow,.nm.nx-rainbow{background-image:linear-gradient(90deg,#ff5f6d,#ffc
 
 /* ===== редактор v2 ===== */
 body:has(.ds){overflow:hidden}
-body:has(.ds) .lg{display:none}
+body:has(.ds) .lg,.cs-lg{display:none}
 .ds{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(380px,34vw);height:100vh;background:radial-gradient(900px 500px at 12% -10%,rgba(255,255,255,.07),transparent 60%),#050507}
 .ds-side{border-right:1px solid var(--line);padding:1.3rem .9rem;display:flex;flex-direction:column;gap:1.2rem;overflow:auto}
 .ds-logo{font:800 1.5rem Syne;letter-spacing:-.02em;padding:0 .6rem}
@@ -224,7 +224,7 @@ input.sw:checked{background:var(--bone)}input.sw:checked::after{transform:transl
   .ds-side{flex-direction:row;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:.6rem;gap:.6rem}
   .ds-logo{display:none}.ds-side nav{display:flex}.ds-side nav button span{display:none}
   .ds-foot{display:flex;margin:0 0 0 auto}.ds-foot a{display:none}
-  .lrow{grid-template-columns:1fr auto auto}.lrow .lt{grid-column:1/-1}
+  .lrow{grid-template-columns:1fr auto auto}.lrow .lt,.lrow .cs-lt{grid-column:1/-1}
 }
 
 /* ===== v9: кастомизация как в guns.lol ===== */
@@ -260,7 +260,7 @@ input.sw:checked{background:var(--bone)}input.sw:checked::after{transform:transl
 .bdg.big.off{opacity:.4;filter:grayscale(.9)}
 .badges .bpanel{margin-top:0}
 .glow-b .bdg{box-shadow:0 0 14px color-mix(in srgb,var(--bc) 50%,transparent)}
-.pvm .lg{display:none}
+.pvm .lg,.pvm .cs-lg{display:none}
 .ds-side nav button i{font-style:normal;width:1.3rem;text-align:center}
 .chip{cursor:pointer}
 .pv .nx-glitch{animation-duration:2.2s}
@@ -281,13 +281,13 @@ html{color-scheme:dark}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border:3px solid transparent;background-clip:content-box;border-radius:99px;min-height:40px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.34);background-clip:content-box}
 .cs{position:relative;width:100%;min-width:0}
-.cs.lg{width:auto;padding:0}
+.cs-lg{position:fixed;top:.8rem;right:.8rem;z-index:60;width:auto}
 .cs-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.6rem;text-align:left;background:rgba(255,255,255,.05);color:var(--bone);border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:500;padding:.7rem .9rem;cursor:pointer;transition:border-color .15s,background .15s}
 .cs-btn:hover,.cs.open .cs-btn{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.08)}
 .cs-lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cs-chev{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .15s}
 .cs.open .cs-chev{transform:rotate(180deg)}
-.cs-sm .cs-btn,.cs.lg .cs-btn{padding:.45rem .8rem;font-size:.85rem;border-radius:9px}
+.cs-sm .cs-btn,.cs-lg .cs-btn{padding:.45rem .8rem;font-size:.85rem;border-radius:9px}
 .cs-pop{position:fixed;z-index:400;max-height:280px;overflow:auto;background:#101013;border:1px solid var(--line);border-radius:12px;padding:.3rem;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .cs-it{padding:.55rem .75rem;border-radius:8px;cursor:pointer;font:500 .92rem Manrope,sans-serif;color:var(--bone);white-space:nowrap}
 .cs-it.hi{background:rgba(255,255,255,.08)}
@@ -313,7 +313,7 @@ html{color-scheme:dark}
 <body>
 <div id="app"></div>
 <script src="/supabase.js"></script>
-<script src="/ui.js?v=1"></script>
+<script src="/ui.js?v=2"></script>
 <script src="/app.js?v=11"></script>
 </body>
 </html>
