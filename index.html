@@ -339,6 +339,25 @@ html{color-scheme:dark}
 .prof.lux .grid>*{animation-delay:.38s}
 @keyframes rise{from{opacity:0;scale:.96;filter:blur(10px)}}
 @media(prefers-reduced-motion:reduce){.aura,.prof.lux *{animation:none!important}}
+.hero{position:relative}
+.stk{position:absolute;font-size:2.6rem;width:auto;max-width:72px;max-height:72px;pointer-events:none;animation:bob 3s ease-in-out infinite alternate}
+.stk0{left:6%;top:0}.stk1{right:6%;top:10px}.stk2{left:14%;top:96px}.stk3{right:14%;top:104px}.stk4{left:0;top:190px}.stk5{right:0;top:190px}
+@keyframes bob{to{translate:0 -10px;rotate:8deg}}
+#mp .disc.cover{width:92px;height:92px;flex:none;border-radius:16px;background-size:cover;background-position:center;box-shadow:0 10px 30px #0009;animation:none}
+#mp #trk{font-size:1.25rem}
+#mp #pp{width:52px;height:52px;border-radius:50%;background:#fff;color:#000;border:0}
+.center.auth{overflow-x:hidden}
+.auth .logo{font-size:clamp(3rem,12vw,6rem);text-shadow:0 0 40px #fff6}
+.auth .card{backdrop-filter:blur(16px);box-shadow:0 30px 80px #000a,0 0 60px #ffffff14}
+.show{width:100vw;margin-top:2.5rem;display:grid;gap:1rem;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.scr{overflow:hidden}.scr>div{display:flex;width:max-content;animation:slide 40s linear infinite}
+.scr.back>div{animation-direction:reverse}.scr:hover>div{animation-play-state:paused}
+@keyframes slide{to{translate:-50% 0}}
+.sc{width:170px;margin-right:1rem;padding:1.1rem;display:grid;justify-items:center;gap:.3rem;border-radius:18px;border:1px solid #ffffff1c;background:#ffffff0a;color:#fff;text-decoration:none;font-family:Manrope,sans-serif;transition:scale .2s,background .2s}
+.sc:hover{scale:1.05;background:#ffffff18}
+.sc img,.sc i{width:64px;height:64px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#222;font:800 1.5rem Manrope,sans-serif}
+.sc b,.sc small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc small{opacity:.6}
+@media(prefers-reduced-motion:reduce){.stk,.scr>div{animation:none}}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -347,6 +366,6 @@ html{color-scheme:dark}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=21"></script>
+<script src="/app.js?v=22"></script>
 </body>
 </html>
