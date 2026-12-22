@@ -763,6 +763,8 @@ function extras(F,av,pre,mu){
   const label=lang==='ru'?'🔗 Поделиться':'🔗 Share';share.textContent=label;
   share.onclick=()=>navigator.clipboard.writeText(location.href).then(()=>{share.textContent=lang==='ru'?'✓ Ссылка скопирована':'✓ Copied';setTimeout(()=>share.textContent=label,1500)}).catch(()=>{});
   if(!pre)hero.append(share);
+  const sh=$('h1.shf',hero);
+  if(sh){const box=document.createElement('div');box.className='shfbox';sh.before(box);box.append(sh)}
   const disc=$('.disc',app);
   if(disc&&av){disc.style.backgroundImage=`url("${encodeURI(decodeURI(av))}")`;disc.classList.add('cover')}
   if(pre)return;
