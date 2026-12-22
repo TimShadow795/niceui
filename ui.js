@@ -27,7 +27,7 @@ const dSel=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
 function selectUI(s){
   if(s.dataset.cs||s.multiple)return;s.dataset.cs='1';
   const w=document.createElement('div');
-  w.className=('cs '+[...s.classList].filter(c=>c!=='sm').join(' ')+(s.classList.contains('sm')?' cs-sm':'')).trim();
+  w.className=('cs '+[...s.classList].map(c=>'cs-'+c).join(' ')).trim(); // классы с префиксом, чтобы $('.lt') и $('.lg') находили сам select
   const b=document.createElement('button');b.type='button';b.className='cs-btn';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
   if(s.getAttribute('aria-label'))b.setAttribute('aria-label',s.getAttribute('aria-label'));
   const lab=document.createElement('span');lab.className='cs-lab';b.append(lab);
