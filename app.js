@@ -718,7 +718,9 @@ async function profile(u){
   if(!p||p.banned){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute">${t('nf')} <a href="/">${t('mk')}</a></p></div>`;return}
   const {data:als}=await sb.from('aliases').select('username').eq('user_id',p.id).order('created_at');
   const names=[p.username,...(als||[]).map(a=>a.username)].filter(n=>n!==u);
-  renderProfile(p,{names,views:Number(p.views)||0});
+  const embed=new URLSearchParams(location.search).has('embed');   // мини-страница для витрины: без гейта и без накрутки просмотров
+  renderProfile(p,{preview:embed,names,views:Number(p.views)||0});
+  if(embed)return;
   if(typeof shopLink==='function')shopLink(p);
   // просмотр засчитывается на сервере (1 с одного IP в час), функция возвращает настоящее число — показываем его
   const key='v_'+p.username;
@@ -769,13 +771,11 @@ function extras(F,av,pre,mu){
   const b=$('#enter');
   if(b)b.addEventListener('click',()=>{$('#gate').classList.add('gone');const m=$('.prof',app);if(F.lux){m.classList.remove('lux');void m.offsetWidth;m.classList.add('lux')}});
 }
-/* витрина профилей на экране входа */
+/* витрина профилей на главной: настоящие страницы в уменьшенном виде */
 async function showcase(){
-  const {data}=await sb.from('profiles').select('username,display_name,avatar_url,views').eq('banned',false).order('views',{ascending:false}).limit(16);
-  const box=$('.center',app);if(!data||!data.length||!box||!$('#f'))return;
-  const card=p=>{const a=mediaUrl(p.avatar_url),n=String(p.display_name||p.username);return `<a class="sc" href="/${encodeURIComponent(p.username)}">${a?`<img src="${esc(a)}" alt="">`:`<i>${esc([...n][0].toUpperCase())}</i>`}<b>${esc(n)}</b><small>@${esc(p.username)} · 👁 ${Number(p.views)||0}</small></a>`};
-  const row=(l,c)=>{const h=l.map(card).join('');return `<div class="scr ${c}"><div>${h}${h}</div></div>`};
-  $('#showslot').insertAdjacentHTML('beforeend',`<div class="show">${data.length<12?`<div class="stat">${data.map(card).join('')}</div>`:row(data.slice(0,8),'')+row(data.slice(8),'back')}</div>`);
+  const {data}=await sb.from('profiles').select('username').eq('banned',false).order('views',{ascending:false}).limit(innerWidth<700?3:6);
+  const slot=$('#showslot');if(!data||!data.length||!slot)return;
+  slot.innerHTML=`<div class="live">${data.map(p=>{const u=encodeURIComponent(p.username);return `<div class="lv"><iframe src="/${u}?embed=1" loading="lazy" tabindex="-1" scrolling="no" title="${esc(p.username)}"></iframe><a href="/${u}" aria-label="${esc(p.username)}"><span>@${esc(p.username)}</span></a></div>`}).join('')}</div>`;
 }
 /* главная страница вокруг формы регистрации */
 function landing(){
@@ -790,6 +790,7 @@ function landing(){
     [T('Что можно настроить?','What can I customize?'),T('Фон, шрифты, эффекты, курсор, музыку, стикеры и ссылки.','Background, fonts, effects, cursor, music, stickers and links.')],
     [T('Сколько это займёт?','How long does it take?'),T('Пару минут: ник, почта, пароль и можно оформлять.','A couple of minutes: username, email, password, then style it.')]];
   form.insertAdjacentHTML('afterend',`<section class="faq"><h2 class="lh">${T('Частые вопросы','FAQ')}</h2>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`);
+  $('.center',app).insertAdjacentHTML('afterbegin','<div class="snow" aria-hidden="true">'+Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${9+i%7}s;animation-delay:-${(i*13)%11}s">❅</i>`).join('')+'</div>');
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
     const u=$('#claim').value.trim();if(u)$('#u').value=u;
     form.scrollIntoView({behavior:'smooth',block:'center'});$(b.dataset.go==='log'?'#e':'#u').focus({preventScroll:true});
