@@ -847,7 +847,7 @@ function widgets(F,views,live){
         dt.className='dot '+status;const hd=$('#hdot');if(hd)hd.className='sd '+status;
         const ex=d.listening_to_spotify&&d.spotify?'♪ '+d.spotify.song+' — '+d.spotify.artist:game?t('playing')+' '+game.name:cs&&cs.state?cs.state:'';
         st.textContent=t(status)+(ex?' · '+ex:'');
-        const rows=$('.dcr',w),add=(k,v,wide)=>{v=String(v||'').slice(0,120);if(!v)return;const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.className='k';b.className='v';a.textContent=k;b.textContent=v;r.append(a,b);if(wide)r.className='wd';rows.append(r)};
+        const rows=$('.dcr',w),add=(k,v,wide)=>{v=String(v||'').slice(0,120);if(!v)return;const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.className='k';b.className='v';a.textContent=k;b.textContent=v;r.append(a,b);if(wide)r.className='dcw';rows.append(r)};
         rows.textContent='';$('.hdl',w).textContent='@'+u.username;
         const okId=/^\d{15,21}$/.test(String(u.id));
         try{if(okId)add(t('dc_created'),new Date(Number((BigInt(u.id)>>22n)+1420070400000n)).toLocaleDateString(lang,{year:'numeric',month:'short',day:'numeric'}))}catch(_){}
