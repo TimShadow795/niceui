@@ -830,7 +830,7 @@ function widgets(F,views,live){
   const stat=(n,l)=>`<div class="stat"><b>${esc(n)}</b><small>${esc(l)}</small></div>`;
   const nf=n=>{n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n)};
   if(/^\d{15,21}$/.test(F.discord)){
-    const w=P('#g2',t('dcs'),'<div class="who"><div class="dav"><img alt=""><i class="dot"></i></div><div><b>Discord</b><small></small></div></div><div class="dcr"></div>');
+    const w=P('#g2',t('dcs'),'<div class="who"><div class="dav"><img alt=""><i class="dot"></i></div><div><b>Discord</b><em class="hdl"></em><small></small></div></div><div class="dcr"></div>');
     if(w){
       const im=$('img',w),dt=$('.dot',w),nm=$('b',w),st=$('small',w);
       const go=()=>jget('https://api.lanyard.rest/v1/users/'+F.discord,25000).then(j=>{
@@ -847,14 +847,15 @@ function widgets(F,views,live){
         dt.className='dot '+status;const hd=$('#hdot');if(hd)hd.className='sd '+status;
         const ex=d.listening_to_spotify&&d.spotify?'♪ '+d.spotify.song+' — '+d.spotify.artist:game?t('playing')+' '+game.name:cs&&cs.state?cs.state:'';
         st.textContent=t(status)+(ex?' · '+ex:'');
-        const rows=$('.dcr',w),add=(k,v)=>{v=String(v||'').slice(0,120);if(!v)return;const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=k;b.textContent=v;r.append(a,b);rows.append(r)};
-        rows.textContent='';
-        add(t('dc_user'),'@'+u.username);add(t('dc_disp'),u.global_name||u.display_name);add('ID',/^\d{15,21}$/.test(String(u.id))?u.id:'');
-        try{if(/^\d{15,21}$/.test(String(u.id)))add(t('dc_created'),new Date(Number((BigInt(u.id)>>22n)+1420070400000n)).toLocaleDateString(lang,{year:'numeric',month:'long',day:'numeric'}))}catch(_){}
+        const rows=$('.dcr',w),add=(k,v,wide)=>{v=String(v||'').slice(0,120);if(!v)return;const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.className='k';b.className='v';a.textContent=k;b.textContent=v;r.append(a,b);if(wide)r.className='wd';rows.append(r)};
+        rows.textContent='';$('.hdl',w).textContent='@'+u.username;
+        const okId=/^\d{15,21}$/.test(String(u.id));
+        try{if(okId)add(t('dc_created'),new Date(Number((BigInt(u.id)>>22n)+1420070400000n)).toLocaleDateString(lang,{year:'numeric',month:'short',day:'numeric'}))}catch(_){}
         add(t('dc_plat'),[d.active_on_discord_desktop&&t('dc_desk'),d.active_on_discord_mobile&&t('dc_mob'),d.active_on_discord_web&&t('dc_web')].filter(Boolean).join(' · '));
-        add(t('dc_cs'),cs&&cs.state?((cs.emoji&&cs.emoji.name&&!cs.emoji.id?cs.emoji.name+' ':'')+cs.state):'');
-        add(t('dc_act'),game?[game.name,game.details,game.state].filter(Boolean).join(' · '):'');
-        add(t('dc_spo'),d.listening_to_spotify&&d.spotify?d.spotify.song+' — '+d.spotify.artist:'');
+        add(t('dc_cs'),cs&&cs.state?((cs.emoji&&cs.emoji.name&&!cs.emoji.id?cs.emoji.name+' ':'')+cs.state):'',1);
+        add(t('dc_act'),game?[game.name,game.details,game.state].filter(Boolean).join(' · '):'',1);
+        add(t('dc_spo'),d.listening_to_spotify&&d.spotify?d.spotify.song+' — '+d.spotify.artist:'',1);
+        add('ID',okId?u.id:'',1);
       }).catch(()=>{});
       go();const iv=setInterval(go,30000);later(()=>clearInterval(iv));
     }
