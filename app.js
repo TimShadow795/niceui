@@ -97,6 +97,28 @@ document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Lan
 $('.lg').onchange=e=>{store.set('lang',e.target.value);location.reload()};
 
 const FONTS={Syne:"'Syne',sans-serif",Manrope:"'Manrope',sans-serif",Mono:"'JetBrains Mono',monospace",Inter:"'Inter',sans-serif",Montserrat:"'Montserrat',sans-serif",Raleway:"'Raleway',sans-serif",Nunito:"'Nunito',sans-serif",Rubik:"'Rubik',sans-serif",'Open Sans':"'Open Sans',sans-serif",Ubuntu:"'Ubuntu',sans-serif",Oswald:"'Oswald',sans-serif",'Exo 2':"'Exo 2',sans-serif",Jura:"'Jura',sans-serif",Comfortaa:"'Comfortaa',sans-serif",Unbounded:"'Unbounded',sans-serif",'Russo One':"'Russo One',sans-serif",'Dela Gothic One':"'Dela Gothic One',sans-serif",'Playfair Display':"'Playfair Display',serif",Lora:"'Lora',serif",Merriweather:"'Merriweather',serif",'Roboto Mono':"'Roboto Mono',monospace",'IBM Plex Mono':"'IBM Plex Mono',monospace",VT323:"'VT323',monospace",'Press Start 2P':"'Press Start 2P',monospace",Pacifico:"'Pacifico',cursive",Lobster:"'Lobster',cursive",Caveat:"'Caveat',cursive",'Marck Script':"'Marck Script',cursive",'Bad Script':"'Bad Script',cursive",'Permanent Marker':"'Permanent Marker',cursive"};
+/* шрифт Shuffle: имя (.shf) меняет все шрифты каждый кадр. Быстрее экран показать не может. */
+const SHUFFLE=Object.values(FONTS);FONTS.Shuffle=FONTS.Syne;
+(()=>{
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const x=document.createElement('canvas').getContext('2d'),loaded=new Set();let i=0;
+  const tick=()=>{
+    requestAnimationFrame(tick);
+    const els=document.querySelectorAll('.shf');if(!els.length)return;
+    i=(i+1)%SHUFFLE.length;const f=SHUFFLE[i];
+    els.forEach(el=>{
+      const text=el.textContent;
+      if(!loaded.has(text)){loaded.add(text);SHUFFLE.forEach(n=>document.fonts.load('700 40px '+n,text).catch(()=>{}))}
+      el.style.fontFamily=f;
+      if(el.tagName!=='H1')return;
+      // подгоняем размер, чтобы широкие шрифты не вылезали и страница не прыгала
+      const base=Math.min(96,Math.max(35,innerWidth*.1));x.font='800 '+base+'px '+f;
+      const w=x.measureText(text).width,max=el.parentElement.clientWidth*.92;
+      el.style.fontSize=(w>max?base*max/w:base)+'px';
+    });
+  };
+  requestAnimationFrame(tick);
+})();
 // вставь сюда Site Key из Cloudflare Turnstile (после этого включи капчу в Supabase)
 const TURNSTILE_SITEKEY='0x4AAAAAAG5OajNrcTepC-d1';
 const RESERVED=['dashboard','login','admin','api','index','assets','preview'];
@@ -325,7 +347,7 @@ async function dash(){
       ${sw('s_grad',t('c_grad'),F.grad)}
       <div class="row">${col('s_g1',t('c_g1'),F.g1)}${col('s_g2',t('c_g2'),F.g2)}</div></div>
      <div class="cd"><h3>${t('general')}</h3>${rg('s_opac',t('opac'),F.opac,100)}${rg('s_blur',t('blur'),F.blur,30)}${rg('s_dim',t('dim'),F.dim,90)}</div>
-     <div class="cd"><h3>${t('font')}</h3>${og('ft',Object.keys(FONTS).map(k=>[k,k]),FONTS[p.font]?p.font:'Syne',k=>`<div class="pv"><span class="nm" style="font-family:${FONTS[k]}">Aa ${esc(nm0)}</span></div>`)}</div>
+     <div class="cd"><h3>${t('font')}</h3>${og('ft',Object.keys(FONTS).map(k=>[k,k]),FONTS[p.font]?p.font:'Syne',k=>`<div class="pv"><span class="nm ${k==='Shuffle'?'shf':''}" style="font-family:${FONTS[k]}">Aa ${esc(nm0)}</span></div>`)}</div>
      <div class="cd"><h3>${t('shape')}</h3>${og('s_shape',[['circle',t('circle')],['round',t('round')],['square',t('square')]],F.shape,k=>`<div class="pv"><i class="shp" style="border-radius:${SHAPE[k]}"></i></div>`)}</div>
      <div class="cd"><h3>${t('lstyle')}</h3>${og('s_lstyle',[['glass',t('glass')],['solid',t('solid')],['outline',t('outline')]],F.lstyle,k=>`<div class="pv"><div class="pl ${k==='glass'?'':'pl-'+k}"><u></u><s></s></div></div>`)}</div>
      <div class="cd"><h3>${t('width')}</h3>${og('s_width',[['narrow',t('narrow')],['normal',t('normal')],['wide',t('wide')]],F.width,k=>`<div class="pv"><i class="wd" style="width:${k==='narrow'?'38%':k==='normal'?'64%':'90%'}"></i></div>`)}</div>
@@ -732,7 +754,7 @@ function renderProfile(p,o={}){
    <div class="wrap">
     <header class="hero">
      <div class="avatar" style="border-radius:${SHAPE[F.shape]||'50%'}">${av?`<img src="${esc(av)}" alt="">`:esc(name.slice(0,1).toUpperCase())}${dcOn?'<i class="sd" id="hdot"></i>':''}</div>
-     <h1 class="${F.namefx!=='none'?'nx-'+F.namefx:''} ${F.glowN?'glow-n':''}">${esc(name)}</h1>
+     <h1 class="${F.namefx!=='none'?'nx-'+F.namefx:''} ${F.glowN?'glow-n':''} ${p.font==='Shuffle'?'shf':''}">${esc(name)}</h1>
      ${Number(p.account_no)>0?`<span class="uid" title="${esc(t('uid_h'))}">${t('uid')} <b>#${Number(p.account_no).toLocaleString(lang)}</b></span>`:''}
      ${ob.length?`<div class="badges ${F.glowB?'glow-b':''}"><div class="bpanel">${ob.map(k=>badgeHtml(k)).join('')}</div></div>`:''}
      ${names.length?`<p class="aka">${t('aka')}: ${names.map(n=>`<a href="/${esc(n)}">${esc(n)}</a>`).join(' · ')}</p>`:''}
