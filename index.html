@@ -312,17 +312,20 @@ html{color-scheme:dark}
 /* ===== v12: UID и больше данных в виджете Discord ===== */
 .uid{display:inline-flex;align-items:center;gap:.4rem;margin-top:.6rem;padding:.28rem .75rem;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line);font:700 .78rem Manrope,sans-serif;color:var(--mute);cursor:default}
 .uid b{color:var(--bone);font-family:'JetBrains Mono',monospace}
-.dcr{display:grid;gap:.45rem;margin-top:1rem}
+.dcr{display:grid;grid-template-columns:1fr 1fr;gap:.55rem 1rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line)}
 .dcr:empty{display:none}
-.dcr>div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem .8rem;border-radius:10px;background:rgba(0,0,0,.28);font-size:.85rem}
-.dcr span{color:var(--mute);flex:none}
-.dcr b{text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.dcr>div{display:grid;gap:.1rem;min-width:0}
+.dcr>.wd{grid-column:1/-1}
+.dcr .k{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.dcr .v{font-size:.84rem;font-weight:600;letter-spacing:normal;overflow-wrap:anywhere}
+.dcr>.wd:last-child .v{font:500 .78rem 'JetBrains Mono',monospace;color:var(--mute)}
+.who .hdl{font-style:normal;font-size:.8rem;font-weight:500;color:var(--mute);margin-left:.45rem}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
-<script src="/app.js?v=12"></script>
+<script src="/app.js?v=13"></script>
 </body>
 </html>
