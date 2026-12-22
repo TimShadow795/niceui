@@ -773,9 +773,18 @@ function extras(F,av,pre,mu){
 }
 /* витрина профилей на главной: настоящие страницы в уменьшенном виде */
 async function showcase(){
-  const {data}=await sb.from('profiles').select('username').eq('banned',false).order('views',{ascending:false}).limit(innerWidth<700?3:6);
+  const {data}=await sb.from('profiles').select('username').eq('banned',false).order('views',{ascending:false}).limit(10);
   const slot=$('#showslot');if(!data||!data.length||!slot)return;
-  slot.innerHTML=`<div class="live">${data.map(p=>{const u=encodeURIComponent(p.username);return `<div class="lv"><iframe src="/${u}?embed=1" loading="lazy" tabindex="-1" scrolling="no" title="${esc(p.username)}"></iframe><a href="/${u}" aria-label="${esc(p.username)}"><span>@${esc(p.username)}</span></a></div>`}).join('')}</div>`;
+  slot.innerHTML=`<div class="one"><button type="button" data-s="-1" aria-label="Previous">‹</button><div class="lv"><iframe scrolling="no" tabindex="-1" title="profile"></iframe><a><span></span></a></div><button type="button" data-s="1" aria-label="Next">›</button></div>`;
+  const box=$('.lv',slot),fr=$('iframe',box),a=$('a',box);let n=0,timer;
+  const show=k=>{
+    n=(k+data.length)%data.length;const name=data[n].username,u=encodeURIComponent(name);
+    box.classList.add('out');
+    fr.onload=()=>box.classList.remove('out');fr.src=`/${u}?embed=1`;a.href='/'+u;$('span',a).textContent='@'+name;
+    clearTimeout(timer);timer=setTimeout(()=>{if(box.isConnected)show(n+1)},7000);
+  };
+  slot.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>show(n+Number(b.dataset.s)));
+  show(0);
 }
 /* главная страница вокруг формы регистрации */
 function landing(){
