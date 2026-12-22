@@ -96,7 +96,7 @@ async function getFp(){
 document.body.insertAdjacentHTML('beforeend',`<select class="lg" aria-label="Language">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${({ru:'Русский',en:'English'})[k]||k}</option>`).join('')}</select>`);
 $('.lg').onchange=e=>{store.set('lang',e.target.value);location.reload()};
 
-const FONTS={Syne:'Syne,sans-serif',Manrope:'Manrope,sans-serif',Mono:"'JetBrains Mono',monospace",Inter:'Inter,sans-serif',Montserrat:'Montserrat,sans-serif',Rubik:'Rubik,sans-serif',Oswald:'Oswald,sans-serif',Unbounded:'Unbounded,sans-serif','Exo 2':"'Exo 2',sans-serif",'Russo One':"'Russo One',sans-serif",'Bebas Neue':"'Bebas Neue',sans-serif",Comfortaa:'Comfortaa,sans-serif',Jura:'Jura,sans-serif','Space Grotesk':"'Space Grotesk',sans-serif",Orbitron:'Orbitron,sans-serif','Playfair Display':"'Playfair Display',serif",Pacifico:'Pacifico,cursive',Lobster:'Lobster,cursive',Caveat:'Caveat,cursive','Marck Script':"'Marck Script',cursive",'Press Start 2P':"'Press Start 2P',monospace"};
+const FONTS={Syne:"'Syne',sans-serif",Manrope:"'Manrope',sans-serif",Mono:"'JetBrains Mono',monospace",Inter:"'Inter',sans-serif",Montserrat:"'Montserrat',sans-serif",Raleway:"'Raleway',sans-serif",Nunito:"'Nunito',sans-serif",Rubik:"'Rubik',sans-serif",'Open Sans':"'Open Sans',sans-serif",Ubuntu:"'Ubuntu',sans-serif",Oswald:"'Oswald',sans-serif",'Exo 2':"'Exo 2',sans-serif",Jura:"'Jura',sans-serif",Comfortaa:"'Comfortaa',sans-serif",Unbounded:"'Unbounded',sans-serif",'Russo One':"'Russo One',sans-serif",'Dela Gothic One':"'Dela Gothic One',sans-serif",'Playfair Display':"'Playfair Display',serif",Lora:"'Lora',serif",Merriweather:"'Merriweather',serif",'Roboto Mono':"'Roboto Mono',monospace",'IBM Plex Mono':"'IBM Plex Mono',monospace",VT323:"'VT323',monospace",'Press Start 2P':"'Press Start 2P',monospace",Pacifico:"'Pacifico',cursive",Lobster:"'Lobster',cursive",Caveat:"'Caveat',cursive",'Marck Script':"'Marck Script',cursive",'Bad Script':"'Bad Script',cursive",'Permanent Marker':"'Permanent Marker',cursive"};
 // вставь сюда Site Key из Cloudflare Turnstile (после этого включи капчу в Supabase)
 const TURNSTILE_SITEKEY='0x4AAAAAAG5OajNrcTepC-d1';
 const RESERVED=['dashboard','login','admin','api','index','assets','preview'];
@@ -126,6 +126,8 @@ const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.type=f.type.slice(0,200);f.track=f.track.slice(0,60);f.loc=f.loc.slice(0,40);f.pron=f.pron.slice(0,30);f.occ=f.occ.slice(0,40);return f};
 
 const PRE={discord:['Discord','https://discord.com/users/{}','ID'],telegram:['Telegram','https://t.me/{}','username'],github:['GitHub','https://github.com/{}','username'],roblox:['Roblox','https://www.roblox.com/users/{}/profile','ID'],youtube:['YouTube','https://youtube.com/@{}','channel'],tiktok:['TikTok','https://tiktok.com/@{}','username'],instagram:['Instagram','https://instagram.com/{}','username'],x:['X','https://x.com/{}','username'],twitch:['Twitch','https://twitch.tv/{}','username'],steam:['Steam','https://steamcommunity.com/id/{}','id'],spotify:['Spotify','https://open.spotify.com/user/{}','user id'],vk:['VK','https://vk.com/{}','id']};
+Object.assign(L.ru,{b_new:'Новый пользователь',b_staff:'Команда',b_partner:'Партнёр',b_donor:'Донатер',b_helper:'Помощник',b_creator:'Создатель',b_vip:'VIP',b_winner:'Победитель',b_gifter:'Даритель'});
+Object.assign(L.en,{b_new:'New User',b_staff:'Staff',b_partner:'Partner',b_donor:'Donor',b_helper:'Helper',b_creator:'Creator',b_vip:'VIP',b_winner:'Winner',b_gifter:'Gifter'});
 const BADGE_META={
   owner:{c:'#f5b942',i:'<path d="M3.5 8.5l4.2 3.6L12 5.5l4.3 6.6 4.2-3.6-1.7 9.5H5.2z"/>'},
   verified:{c:'#5aa9ff',i:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>'},
@@ -134,19 +136,17 @@ const BADGE_META={
   premium:{c:'#4dd7f5',i:'<path d="M6.5 4h11l3.3 5L12 20.2 3.2 9z"/><path d="M3.2 9h17.6M9.2 4L7.6 9 12 20.2M14.8 4L16.4 9 12 20.2"/>'},
   bug:{c:'#ff6b8a',i:'<ellipse cx="12" cy="14" rx="4.5" ry="6"/><path d="M9.6 8.6C9.6 5.8 14.4 5.8 14.4 8.6M12 8.3V20M3.5 11.5h4.2M16.3 11.5h4.2M4.5 19l3.4-2.2M19.5 19l-3.4-2.2M5 5.5L8.4 8M19 5.5L15.6 8"/>'},
   og:{c:'#ff8a3d',i:'<path d="M12 3.2c.9 3.8 5.2 5.3 5.2 9.9a5.2 5.2 0 01-10.4 0c0-2 .9-3.3 2.1-4.3.2 1.5 1 2.3 2 2.5-.4-3-.4-5.6 1.1-8.1z"/>'},
-  mod:{c:'#3ddc97',i:'<path d="M12 3l7.8 2.9v5.9c0 4.8-3.3 8-7.8 9.2-4.5-1.2-7.8-4.4-7.8-9.2V5.9z"/><path d="M8.6 12l2.5 2.5 4.4-4.6"/>'}
+  mod:{c:'#3ddc97',i:'<path d="M12 3l7.8 2.9v5.9c0 4.8-3.3 8-7.8 9.2-4.5-1.2-7.8-4.4-7.8-9.2V5.9z"/><path d="M8.6 12l2.5 2.5 4.4-4.6"/>'},
+  new:{c:'#7ee787',i:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16v4.5M16.25 18.25h4.5"/>'},
+  staff:{c:'#ff9f43',i:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'},
+  partner:{c:'#38bdf8',i:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'},
+  donor:{c:'#f472b6',i:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.2 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/>'},
+  helper:{c:'#2dd4bf',i:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M6.3 6.3l3.4 3.4M14.3 14.3l3.4 3.4M17.7 6.3l-3.4 3.4M9.7 14.3l-3.4 3.4"/>'},
+  creator:{c:'#e879f9',i:'<path d="M4 20l4-1L19.5 7.5a2.1 2.1 0 00-3-3L5 16z"/><path d="M14.5 6.5l3 3"/>'},
+  vip:{c:'#fde047',i:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>'},
+  winner:{c:'#fbbf24',i:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8.5 20h7"/>'},
+  gifter:{c:'#fb923c',i:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M3.5 9h17M12 9c-2.5 0-4.5-1-4.5-2.8S10 3.8 12 9zM12 9c2.5 0 4.5-1 4.5-2.8S14 3.8 12 9z"/>'}
 };
-Object.assign(BADGE_META,{
-  new:{c:'#8be9fd',i:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'},
-  supporter:{c:'#ff5d8f',i:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.2 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/>'},
-  star:{c:'#ffd54a',i:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>'},
-  partner:{c:'#7cf0c8',i:'<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/>'},
-  creator:{c:'#ff5a5a',i:'<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>'},
-  winner:{c:'#ffb020',i:'<path d="M8 4.5h8v5a4 4 0 01-8 0z"/><path d="M8 6H4.5c0 3 1.5 4.5 3.7 4.8M16 6h3.5c0 3-1.5 4.5-3.7 4.8M12 13.5V17M8.5 19.5h7M9.5 17h5"/>'},
-  tester:{c:'#9be564',i:'<path d="M9.5 4h5M10.5 4v5.5L5.5 18a1.8 1.8 0 001.6 2.5h9.8a1.8 1.8 0 001.6-2.5l-5-8.5V4"/><path d="M8 15h8"/>'}
-});
-Object.assign(L.ru,{b_new:'Новый пользователь',b_supporter:'Поддержал проект',b_star:'Звезда',b_partner:'Партнёр',b_creator:'Контент-мейкер',b_winner:'Победитель',b_tester:'Тестер'});
-Object.assign(L.en,{b_new:'New User',b_supporter:'Supporter',b_star:'Star',b_partner:'Partner',b_creator:'Creator',b_winner:'Winner',b_tester:'Tester'});
 const badgeSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${BADGE_META[k].i}</svg>`;
 // значок: серый кружок с цветной иконкой; название показывается сверху при наведении (data-tip)
 const badgeHtml=k=>{const nm=t('b_'+k);return `<span class="bdg" tabindex="0" role="img" aria-label="${esc(nm)}" data-tip="${esc(nm)}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</span>`};
@@ -294,7 +294,7 @@ async function dash(){
    <aside class="ds-side"><div class="ds-logo">niceui</div>
     <nav>${NAV.map(([k,ic,n],i)=>`<button type="button" data-nav="${k}" class="${i?'':'on'}"><i>${ic}</i><span>${t(n)}</span></button>`).join('')}</nav>
     <div class="ds-foot"><a class="btn ghost sm" href="/${esc(p.username)}" target="_blank" rel="noopener">${t('open')} ↗</a>
-     <select id="dl" class="sm" aria-label="Language">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${esc(({ru:'Русский',en:'English'})[k]||k)}</option>`).join('')}</select>
+     <select id="dl" class="sm" aria-label="Language">${Object.keys(L).map(k=>`<option value="${k}" ${k===lang?'selected':''}>${({ru:'Русский',en:'English'})[k]||k}</option>`).join('')}</select>
      <button type="button" class="ghost sm" id="out">${t('out')}</button></div></aside>
 
    <main class="ds-main">
