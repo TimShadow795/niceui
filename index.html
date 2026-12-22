@@ -434,6 +434,11 @@ html{overflow-anchor:none}
 .bpanel{flex-wrap:wrap;justify-content:center;border-radius:22px}
 #gate{padding:1rem;box-sizing:border-box;justify-items:center;align-content:center;text-align:center}
 #gate button{display:block;width:auto;max-width:100%;margin:0 auto;text-align:center;justify-self:center}
+.prof{width:100%;max-width:100%;min-width:0;overflow-x:clip;box-sizing:border-box}
+.prof .wrap,.prof .hero,.prof .grid,.prof .hero>*,.prof .grid>*{min-width:0;max-width:100%;box-sizing:border-box}
+.prof .hero>.badges{width:100%;display:flex;justify-content:center}
+.prof .badges .bpanel{display:flex;flex-wrap:wrap;justify-content:center;width:fit-content;max-width:100%;min-width:0}
+#gate{left:0;top:0;right:auto;bottom:auto;width:100vw;height:100dvh}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -442,6 +447,6 @@ html{overflow-anchor:none}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=31"></script>
+<script src="/app.js?v=32"></script>
 </body>
 </html>
