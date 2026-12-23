@@ -38,6 +38,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/discord/start') return discordStart(request, env, url);
     if (url.pathname === '/api/discord/callback') return discordCallback(request, env, url);
+    if (url.pathname === '/api/octane' || url.pathname === '/api/octane/avatar') return octane(request, url);
     if (url.pathname !== '/api/ticket') return env.ASSETS.fetch(request);
 
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -110,6 +111,34 @@ export default {
   }
 };
 
+
+// виджет Octane: браузер не ходит на octane.wtf сам, запрос идёт через Worker
+async function octane(request, url) {
+  const id = url.searchParams.get('id') || '';
+  if (request.method !== 'GET' || !/^\d{1,12}$/.test(id)) return json({ error: 'bad' }, 400);
+  const cache = { 'cache-control': 'public, max-age=300' };
+  const get = u => fetch(u, { headers: { 'user-agent': 'niceui.bond widget' }, cf: { cacheTtl: 300 } });
+  try {
+    if (url.pathname === '/api/octane') {
+      const r = await get('https://octane.wtf/apisite/users/v1/users/' + id);
+      const u = r.ok ? await r.json() : null;
+      if (!u || !u.name || u.isBanned) return json({ error: 'none' }, 404);
+      return json({ name: u.name, displayName: u.displayName, created: u.created, hasVerifiedBadge: !!u.hasVerifiedBadge }, 200, cache);
+    }
+    let src = '';
+    for (const size of ['420x420', '48x48']) {
+      const r = await get(`https://octane.wtf/apisite/thumbnails/v1/users/avatar-headshot?userIds=${id}&size=${size}&format=png`);
+      src = (r.ok && (await r.json())?.data?.[0]?.imageUrl) || '';
+      if (src) break;
+    }
+    const full = src && new URL(src, 'https://octane.wtf');
+    if (!full || full.protocol !== 'https:') return json({ error: 'none' }, 404);
+    const img = await get(full.href);
+    const type = img.headers.get('content-type') || '';
+    if (!img.ok || !/^image\/(png|jpeg|webp)/.test(type)) return json({ error: 'none' }, 404);
+    return new Response(img.body, { headers: { 'content-type': type, 'x-content-type-options': 'nosniff', ...cache } });
+  } catch (e) { console.error('octane', e); return json({ error: 'server' }, 502); }
+}
 
 /* =====================================================================
    Подключение Discord: OAuth2 (identify, email, guilds.join) + бот добавляет человека на сервер.
