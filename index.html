@@ -446,6 +446,16 @@ html{overflow-anchor:none}
 .mylink{display:flex;gap:.6rem;align-items:center}.mylink code{flex:1;min-width:0;overflow-wrap:anywhere;padding:.7rem .9rem;border-radius:10px;background:#0006;border:1px solid var(--line)}
 .qrcd{justify-items:center}#qrc{width:min(240px,100%);height:auto;border-radius:14px}
 .stnums{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.stnums div{padding:1rem;border-radius:14px;border:1px solid var(--line);text-align:center}.stnums b{display:block;font-size:1.8rem}.stnums span{color:var(--mute)}
+.spot{display:flex;gap:1rem;align-items:center;text-decoration:none;color:inherit}
+.spot img{width:72px;height:72px;border-radius:12px;flex:none;object-fit:cover}
+.spot>div{flex:1;min-width:0}.spot b,.spot small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.spot small{opacity:.65}
+.spbar{height:4px;margin:.6rem 0 .3rem;border-radius:9px;background:#ffffff30;overflow:hidden}.spbar i{display:block;height:100%;background:#1db954}
+.sptm{display:flex;justify-content:space-between;font-size:.75rem;opacity:.6}
+.prof.dcc .panel:has(.dcr) :is(h2,.dcr,.hdl){display:none}
+.prof.dcc .panel:has(.dcr){justify-self:center;width:fit-content;max-width:100%;padding:.9rem 1.4rem}
+.prof.ico .links{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
+.prof.ico .links .link{width:56px;height:56px;min-width:0;padding:0;display:grid;place-items:center;flex:none}
+.prof.ico .links .link>:not(:first-child){display:none}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -454,6 +464,6 @@ html{overflow-anchor:none}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=33"></script>
+<script src="/app.js?v=36"></script>
 </body>
 </html>
