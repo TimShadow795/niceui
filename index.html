@@ -472,6 +472,16 @@ html{overflow-anchor:none}
 .faq details.open summary::after{rotate:45deg;background:#fff;color:#000}
 .faq details>div{overflow:hidden}.faq details p{margin:0;padding:0 1.3rem 1.2rem}
 .auth .todash{padding:.8rem 1.6rem;margin-top:1rem;border-radius:99px;border:0;font:700 1rem Manrope,sans-serif;cursor:pointer}.auth .nav [hidden]{display:none}
+
+/* ===== v14: безопасность (подтверждение почты, 2FA) ===== */
+.pgbox{display:grid;gap:1rem}
+.sc-row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.2rem 0}
+.sc-chip{display:inline-block;padding:.2rem .65rem;border-radius:99px;font:700 .76rem Manrope,sans-serif;border:1px solid var(--line)}
+.sc-chip.ok{color:#5fe08d;border-color:rgba(95,224,141,.45);background:rgba(95,224,141,.1)}
+.sc-chip.bad{color:#ff9f43;border-color:rgba(255,159,67,.45);background:rgba(255,159,67,.1)}
+.sc-qr{width:176px;height:176px;border-radius:12px;background:#fff;padding:.5rem;display:block}
+.sc-key{font:600 .82rem 'JetBrains Mono',monospace;overflow-wrap:anywhere;background:rgba(255,255,255,.07);padding:.15rem .4rem;border-radius:6px}
+#scen{display:grid;gap:.7rem;margin:.6rem 0}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -480,6 +490,6 @@ html{overflow-anchor:none}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=42"></script>
+<script src="/app.js?v=43"></script>
 </body>
 </html>
