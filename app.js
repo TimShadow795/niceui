@@ -149,8 +149,8 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,stickers:'',say:''};
-const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','stickers','say'];
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',say:''};
+const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','say'];
 const sane=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
@@ -158,7 +158,7 @@ const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
   for(const k of ['type','track','discord','tz','gh','rb','shape','lstyle','width','loc','pron','occ','curl','stickers','say'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
-  for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','vis','clock'])f[k]=!!f[k];
+  for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','vis','clock'])f[k]=!!f[k];
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
   f.bgfx=BGFX.includes(r.bgfx)?r.bgfx:(r.particles?'particles':'none');
   f.bhide=Array.isArray(r.bhide)?[...new Set(r.bhide.filter(k=>typeof k==='string'&&BADGE_META[k]))].slice(0,20):[];
@@ -370,7 +370,7 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
      <div class="cd"><h3>${t('shape')}</h3>${og('s_shape',[['circle',t('circle')],['round',t('round')],['square',t('square')]],F.shape,k=>`<div class="pv"><i class="shp" style="border-radius:${SHAPE[k]}"></i></div>`)}</div>
      <div class="cd"><h3>${t('lstyle')}</h3>${og('s_lstyle',[['glass',t('glass')],['solid',t('solid')],['outline',t('outline')]],F.lstyle,k=>`<div class="pv"><div class="pl ${k==='glass'?'':'pl-'+k}"><u></u><s></s></div></div>`)}</div>
      <div class="cd"><h3>${t('width')}</h3>${og('s_width',[['narrow',t('narrow')],['normal',t('normal')],['wide',t('wide')]],F.width,k=>`<div class="pv"><i class="wd" style="width:${k==='narrow'?'38%':k==='normal'?'64%':'90%'}"></i></div>`)}</div>
-     <div class="cd"><h3>${t('other')}</h3>${sw('s_mono',t('mono'),F.mono)}${sw('s_swap',t('swap'),F.swap)}${sw('s_anim',t('anim'),F.anim)}${sw('s_volc',t('volc'),F.volc)}${sw('s_dca',t('dca'),F.dca)}${sw('s_dcd',t('dcd'),F.dcd)}</div>
+     <div class="cd"><h3>${t('other')}</h3>${sw('s_mono',t('mono'),F.mono)}${sw('s_swap',t('swap'),F.swap)}${sw('s_anim',t('anim'),F.anim)}${sw('s_volc',t('volc'),F.volc)}${sw('s_dcc',lang==='ru'?'Компактная карточка Discord':'Compact Discord card',F.dcc)}${sw('s_ico',lang==='ru'?'Ссылки только значками':'Icon-only links',F.ico)}${sw('s_dca',t('dca'),F.dca)}${sw('s_dcd',t('dcd'),F.dcd)}</div>
     </section>
 
     <section class="pane" data-pane="fx">
@@ -862,6 +862,24 @@ function statsPane(box,p,url){
   m.forEach((r,y)=>r.forEach((v,i)=>{if(v)x.fillRect(40+i*10,40+y*10,10,10)}));
   $('#qrdl',box).href=c.toDataURL('image/png');
 }
+/* что человек слушает в Spotify прямо сейчас (из статуса Discord) */
+function spotifyCard(after,sp){
+  let c=after.parentElement&&$('.spot',after.parentElement);
+  if(!sp||!sp.timestamps){if(c)c.remove();return}
+  if(!c){
+    c=document.createElement('a');c.className='panel spot';c.target='_blank';c.rel='noopener noreferrer';
+    c.innerHTML='<img alt=""><div><b></b><small></small><div class="spbar"><i></i></div><div class="sptm"><span></span><span></span></div></div>';
+    after.after(c);
+    const id=setInterval(()=>{if(!c.isConnected)return clearInterval(id);tick()},1000);
+  }
+  const fmt=ms=>{const x=Math.floor(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+  const tick=()=>{const {start,end}=c.ts,len=end-start,pos=Math.max(0,Math.min(len,Date.now()-start)),[a,b]=c.querySelectorAll('.sptm span');a.textContent=fmt(pos);b.textContent=fmt(len);$('.spbar i',c).style.width=pos/len*100+'%'};
+  c.ts=sp.timestamps;
+  if(/^https:\/\/i\.scdn\.co\//.test(sp.album_art_url||''))$('img',c).src=sp.album_art_url;
+  $('b',c).textContent=sp.song||'';$('small',c).textContent=sp.artist||'';
+  if(/^\w+$/.test(sp.track_id||''))c.href='https://open.spotify.com/track/'+sp.track_id;
+  tick();
+}
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
   const names=(Array.isArray(o.names)?o.names:[]).map(String).filter(n=>/^[a-z0-9_]{1,20}$/.test(n)).slice(0,10);
@@ -883,7 +901,7 @@ function renderProfile(p,o={}){
     <canvas id="viz" width="600" height="64"></canvas><div class="ctrl"><button id="pp" aria-label="Play">▶</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span class="time" id="tm">0:00</span>${F.volc?'<input type="range" id="vol" class="vol" min="0" max="100" value="70" aria-label="Volume">':''}</div></section>`;
   // в превью не перезагружаем фон, если он не поменялся (иначе видео мигает при каждой правке)
   const oldBg=pre?$('.bgm'):null,oldSrc=oldBg&&oldBg.getAttribute('src');if(oldBg)oldBg.remove();
-  app.innerHTML=`<main class="prof ${F.swap?'sw':''} ${F.trail?'trail':''} ${F.lux?'lux':''}">
+  app.innerHTML=`<main class="prof ${F.swap?'sw':''} ${F.trail?'trail':''} ${F.lux?'lux':''} ${F.dcc?'dcc':''} ${F.ico?'ico':''}">
    ${bg?(isVid?`<video class="bgm" src="${esc(bg)}" autoplay muted loop playsinline></video>`:`<img class="bgm" src="${esc(bg)}" alt="">`):''}
    ${F.bgfx!=='none'?'<canvas id="fx"></canvas>':''}${F.grain?'<div class="grain"></div>':''}${F.aura?'<div class="aura"></div>':''}
    <div class="wrap">
@@ -1011,6 +1029,7 @@ function widgets(F,views,live){
         if(u.avatar&&/^\w+$/.test(u.avatar))im.src='https://cdn.discordapp.com/avatars/'+u.id+'/'+u.avatar+'.png?size=128';else im.style.display='none';
         const status=['online','idle','dnd','offline'].includes(d.discord_status)?d.discord_status:'offline';
         dt.className='dot '+status;const hd=$('#hdot');if(hd)hd.className='sd '+status;
+        spotifyCard(w,d.listening_to_spotify?d.spotify:null);
         const ex=d.listening_to_spotify&&d.spotify?'♪ '+d.spotify.song+' — '+d.spotify.artist:game?t('playing')+' '+game.name:cs&&cs.state?cs.state:'';
         st.textContent=t(status)+(ex?' · '+ex:'');
         const rows=$('.dcr',w),add=(k,v,wide)=>{v=String(v||'').slice(0,120);if(!v)return;const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.className='k';b.className='v';a.textContent=k;b.textContent=v;r.append(a,b);if(wide)r.className='dcw';rows.append(r)};
