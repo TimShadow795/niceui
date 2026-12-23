@@ -169,6 +169,8 @@ Object.assign(L.ru,{b_new:'Новый пользователь',b_staff:'Ком�
 Object.assign(L.en,{b_new:'New User',b_staff:'Staff',b_partner:'Partner',b_donor:'Donor',b_helper:'Helper',b_creator:'Creator',b_vip:'VIP',b_winner:'Winner',b_gifter:'Gifter'});
 Object.assign(L.ru,{uid:'UID',uid_h:'Номер аккаунта по порядку регистрации',dc_user:'Username',dc_disp:'Отображаемое имя',dc_created:'Аккаунт создан',dc_plat:'Сидит с',dc_desk:'Компьютер',dc_mob:'Телефон',dc_web:'Браузер',dc_cs:'Свой статус',dc_act:'Занят',dc_spo:'Слушает'});
 Object.assign(L.en,{uid:'UID',uid_h:'Account number in order of sign-up',dc_user:'Username',dc_disp:'Display name',dc_created:'Account created',dc_plat:'Active on',dc_desk:'Desktop',dc_mob:'Mobile',dc_web:'Web',dc_cs:'Custom status',dc_act:'Activity',dc_spo:'Listening to'});
+Object.assign(L.ru,{n_sec:'Безопасность',sec_email:'Почта',sec_verified:'подтверждена',sec_unverified:'не подтверждена',sec_resend:'Отправить письмо ещё раз',sec_sent:'Письмо отправлено',sec_2fa:'Двухфакторная защита (2FA)',sec_2fa_h:'Кроме пароля, при входе нужен код из приложения-аутентификатора (Google Authenticator, Authy, 1Password и т.д.). Если кто-то узнает твой пароль, без кода он не сможет ни войти, ни что-либо изменить в профиле.',sec_on:'2FA включена',sec_off:'2FA выключена',sec_enable:'Включить 2FA',sec_disable:'Выключить 2FA',sec_scan:'Отсканируй QR-код в приложении-аутентификаторе или введи ключ вручную.',sec_key:'Ключ',sec_code:'Код из приложения (6 цифр)',sec_confirm:'Подтвердить',sec_cancel:'Отмена',sec_warn:'Сохрани ключ в надёжном месте. Если потеряешь телефон и ключ, зайти в аккаунт будет нельзя: обратись к владельцу сайта.',sec_done:'2FA включена',sec_bad:'Неверный код',sec_off_q:'Выключить 2FA?',sec_offd:'2FA выключена',mfa_title:'Код подтверждения',mfa_h:'Введи 6-значный код из приложения-аутентификатора',mfa_ok:'Войти'});
+Object.assign(L.en,{n_sec:'Security',sec_email:'Email',sec_verified:'verified',sec_unverified:'not verified',sec_resend:'Resend the email',sec_sent:'Email sent',sec_2fa:'Two-factor authentication (2FA)',sec_2fa_h:'Besides your password, sign-in needs a code from an authenticator app (Google Authenticator, Authy, 1Password, etc.). If someone learns your password, they still cannot sign in or change anything in your profile without the code.',sec_on:'2FA is on',sec_off:'2FA is off',sec_enable:'Turn on 2FA',sec_disable:'Turn off 2FA',sec_scan:'Scan the QR code in your authenticator app or enter the key manually.',sec_key:'Key',sec_code:'Code from the app (6 digits)',sec_confirm:'Confirm',sec_cancel:'Cancel',sec_warn:'Keep the key somewhere safe. If you lose your phone and the key, you cannot sign in: contact the site owner.',sec_done:'2FA is on',sec_bad:'Wrong code',sec_off_q:'Turn off 2FA?',sec_offd:'2FA is off',mfa_title:'Verification code',mfa_h:'Enter the 6-digit code from your authenticator app',mfa_ok:'Sign in'});
 const BADGE_META={
   owner:{c:'#f5b942',i:'<path d="M3.5 8.5l4.2 3.6L12 5.5l4.3 6.6 4.2-3.6-1.7 9.5H5.2z"/>'},
   verified:{c:'#5aa9ff',i:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>'},
@@ -297,9 +299,78 @@ const cleanTpl=raw=>{const r=sane(raw),f=cleanFx(sane(r.fx)),fx={};STYLE_KEYS.fo
   return{v:1,accent:colr(r.accent,'#ffffff'),font:FONTS[r.font]?r.font:'Syne',fx,bg_url:mediaUrl(r.bg_url)||'',curl:/^[^"'()\\\s]+$/.test(cu)?cu:''}};
 
 /* ---------- редактор v10: меню слева, живое превью справа, карточки эффектов ---------- */
+/* ---------- безопасность: подтверждение почты и 2FA (TOTP) ---------- */
+// Если у аккаунта включена 2FA, а сессия получена только по паролю, просим код. Возвращает true, когда можно продолжать.
+async function mfaGate(){
+  const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(!a||a.nextLevel!=='aal2'||a.currentLevel==='aal2')return true;
+  const {data:fs}=await sb.auth.mfa.listFactors();
+  const f=((fs&&fs.totp)||[])[0];if(!f)return true;
+  return new Promise(res=>{
+    app.innerHTML=`<div class="center auth"><h1 class="logo">niceui</h1><form id="mf" class="card"><h3>${t('mfa_title')}</h3><p class="mute">${t('mfa_h')}</p>
+      <input id="mc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+      <div class="row"><button type="submit">${t('mfa_ok')}</button><button type="button" class="ghost" id="mx">${t('out')}</button></div><p id="msg" role="status"></p></form></div>`;
+    $('#mc').focus();
+    $('#mx').onclick=async()=>{await sb.auth.signOut();location.replace('/')};
+    $('#mf').onsubmit=async e=>{
+      e.preventDefault();const say=x=>$('#msg').textContent=x;
+      const ch=await sb.auth.mfa.challenge({factorId:f.id});if(ch.error)return say(ch.error.message);
+      const v=await sb.auth.mfa.verify({factorId:f.id,challengeId:ch.data.id,code:$('#mc').value.replace(/\D/g,'')});
+      if(v.error)return say(t('sec_bad'));
+      res(true);
+    };
+  });
+}
+
+async function securityPane(host,user,msg){
+  const draw=async()=>{
+    const {data:fs}=await sb.auth.mfa.listFactors();
+    const on=((fs&&fs.totp)||[])[0],ok=!!user.email_confirmed_at;
+    host.innerHTML=`<div class="cd"><h3>${t('sec_email')}</h3>
+      <p class="sc-row"><b>${esc(user.email||'')}</b><span class="sc-chip ${ok?'ok':'bad'}">${ok?t('sec_verified'):t('sec_unverified')}</span></p>
+      ${ok?'':`<button type="button" class="ghost sm" id="scrs">${t('sec_resend')}</button>`}</div>
+     <div class="cd"><h3>${t('sec_2fa')}</h3><p class="mute sm">${t('sec_2fa_h')}</p>
+      <p class="sc-row"><span class="sc-chip ${on?'ok':'bad'}">${on?t('sec_on'):t('sec_off')}</span></p>
+      <div id="scen"></div>
+      ${on?`<button type="button" class="ghost" id="scdis">${t('sec_disable')}</button>`:`<button type="button" id="scena">${t('sec_enable')}</button>`}</div>`;
+    const rs=$('#scrs',host);
+    if(rs)rs.onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email:user.email});msg(error?t('err')+error.message:t('sec_sent'))};
+    const dis=$('#scdis',host);
+    if(dis)dis.onclick=async()=>{
+      if(!confirm(t('sec_off_q')))return;
+      const {error}=await sb.auth.mfa.unenroll({factorId:on.id});
+      if(error)return msg(t('err')+error.message);
+      msg(t('sec_offd'));draw();
+    };
+    const ena=$('#scena',host);
+    if(ena)ena.onclick=async()=>{
+      ena.disabled=true;
+      // убираем брошенные попытки включения
+      const {data:all}=await sb.auth.mfa.listFactors();
+      for(const f of ((all&&all.all)||[]).filter(f=>f.status==='unverified'))await sb.auth.mfa.unenroll({factorId:f.id});
+      const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'niceui '+new Date().toISOString().slice(0,10)});
+      if(error){ena.disabled=false;return msg(t('err')+error.message)}
+      ena.style.display='none';
+      $('#scen',host).innerHTML=`<p class="mute sm">${t('sec_scan')}</p><img class="sc-qr" alt="QR" src="${esc(data.totp.qr_code)}">
+        <p class="sm">${t('sec_key')}: <code class="sc-key">${esc(data.totp.secret)}</code></p><p class="mute sm">${t('sec_warn')}</p>
+        <input id="scc" inputmode="numeric" maxlength="6" placeholder="${t('sec_code')}" autocomplete="one-time-code">
+        <div class="row"><button type="button" id="scok">${t('sec_confirm')}</button><button type="button" class="ghost" id="scno">${t('sec_cancel')}</button></div>`;
+      $('#scno',host).onclick=async()=>{await sb.auth.mfa.unenroll({factorId:data.id});draw()};
+      $('#scok',host).onclick=async()=>{
+        const ch=await sb.auth.mfa.challenge({factorId:data.id});if(ch.error)return msg(t('err')+ch.error.message);
+        const v=await sb.auth.mfa.verify({factorId:data.id,challengeId:ch.data.id,code:$('#scc',host).value.replace(/\D/g,'')});
+        if(v.error)return msg(t('sec_bad'));
+        msg(t('sec_done'));draw();
+      };
+    };
+  };
+  await draw();
+}
+
 async function dash(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session)return location.replace('/');
+  if(!await mfaGate())return;
   const uid=session.user.id;
   let {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if(pe){app.innerHTML=`<div class="center"><h1 class="logo">:(</h1><p class="mute">${esc(pe.message)}</p><div class="row"><a class="btn ghost" href="/dashboard">↻</a><button class="ghost" id="lo">${t('out')}</button></div></div>`;
@@ -333,7 +404,7 @@ async function dash(){
   const up=(id,lb,v,h,acc)=>`<div class="cd"><div class="up2"><div class="thumb" id="${id}t">${ICONS[id]}</div><div class="upi"><b>${lb}</b><small>${h}</small><div class="up"><button type="button" class="sm" data-up="${id}" data-acc="${acc}">${t('upl')}</button><button type="button" class="ghost sm" data-rm="${id}" style="display:none">${t('del')}</button></div></div></div><input type="hidden" id="${id}" value="${esc(v)}"></div>`;
   const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
   const noneCard='<div class="pv"><i class="none">—</i></div>';
-  const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['shop','🛍️','n_shop'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks']];
+  const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['shop','🛍️','n_shop'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks'],['sec','🔒','n_sec']];
 NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_stats='Link';
 
   app.innerHTML=`<div class="ds">
@@ -412,6 +483,8 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
      <div class="cd"><h3>${t('tpl_gal')}</h3><div id="tgal" class="tg"></div></div>
     </section>
 
+    <section class="pane" data-pane="sec" data-nd><div id="secbox" class="pgbox"></div></section>
+
     <section class="pane" data-pane="nicks" data-nd>
      <div class="cd"><h3>${t('t_nicks')}</h3><p class="mute sm">${t('nicks_used')}: <b id="ncnt"></b> / ${max}</p>
       <div id="nl" class="grid"></div>
@@ -430,6 +503,7 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
 
   const root=$('.ds'),main=$('.ds-main');
   let mt;const msg=x=>{const m=$('#msg');m.textContent=x;m.classList.add('show');clearTimeout(mt);mt=setTimeout(()=>m.classList.remove('show'),3500)};
+  securityPane($('#secbox'),session.user,msg).catch(e=>msg(t('err')+(e&&e.message||'')));
   $('#dn').maxLength=50;
   const setAc=()=>root.style.setProperty('--ac',colr($('#ac').value,'#ffffff'));setAc();
 
