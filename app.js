@@ -482,7 +482,12 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
     f.onchange=async()=>{
       let file=f.files[0];if(!file)return;
       // браузеры называют m4a по-разному (audio/x-m4a и т. п.), приводим к audio/mp4
-      if(/\.m4a$/i.test(file.name))file=new File([file],file.name,{type:'audio/mp4'});
+      if(/\.m4a$/i.test(file.name)){
+        const note=document.createElement('small');note.textContent=lang==='ru'?'Конвертирую в mp3…':'Converting to mp3…';f.after(note);
+        try{file=await toMp3(file,p=>note.textContent='mp3: '+p+'%')}
+        catch(e){console.error(e);file=new File([file],file.name,{type:'audio/mp4'})}   // не вышло: грузим как есть
+        note.remove();
+      }
       if(id==='av'&&file.type.startsWith('image/')){
         if(file.size>20e6)return msg(t('big')+' (20 MB)');
         file=await cropper(file);if(!file)return;
@@ -880,6 +885,20 @@ function spotifyCard(after,sp){
   if(/^\w+$/.test(sp.track_id||''))c.href='https://open.spotify.com/track/'+sp.track_id;
   tick();
 }
+/* m4a -> mp3 прямо в браузере; кодировщик подгружается только когда нужен */
+async function toMp3(file,progress){
+  if(!window.lamejs)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';x.onload=ok;x.onerror=no;document.head.append(x)});
+  const ctx=new OfflineAudioContext(2,1,44100),au=await ctx.decodeAudioData(await file.arrayBuffer());
+  const ch=Math.min(2,au.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,au.sampleRate,128),data=[],out=[];
+  for(let c=0;c<ch;c++)data.push(au.getChannelData(c));
+  const pcm=(c,i)=>{const src=data[c].subarray(i,i+1152),r=new Int16Array(src.length);for(let k=0;k<src.length;k++)r[k]=Math.max(-1,Math.min(1,src[k]))*32767;return r};
+  for(let i=0,n=0;i<au.length;i+=1152,n++){
+    out.push(ch===2?enc.encodeBuffer(pcm(0,i),pcm(1,i)):enc.encodeBuffer(pcm(0,i)));
+    if(n%200===0){progress(Math.round(i/au.length*100));await new Promise(r=>setTimeout(r))}
+  }
+  out.push(enc.flush());
+  return new File(out,file.name.replace(/\.m4a$/i,'.mp3'),{type:'audio/mpeg'});
+}
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
   const names=(Array.isArray(o.names)?o.names:[]).map(String).filter(n=>/^[a-z0-9_]{1,20}$/.test(n)).slice(0,10);
@@ -923,7 +942,7 @@ function renderProfile(p,o={}){
     </div>
     <p class="foot">© ${new Date().getFullYear()} ${esc(name)} · <a href="/">niceui</a></p>
    </div></main>
-   ${mu?`${pre?'':`<div id="gate"><button id="enter">${t('enter')}</button></div>`}<audio id="aud" src="${esc(mu)}" loop></audio>`:''}`;
+   ${mu?`${pre?'':`<div id="gate"><button id="enter">${t('enter')}</button></div>`}<audio id="aud" src="${esc(mu)}" loop preload="${pre?'none':'auto'}"></audio>`:''}`;
   if(oldBg){const nb=$('.bgm');if(nb&&nb.getAttribute('src')===oldSrc)nb.replaceWith(oldBg)}
   extras(F,av,pre,mu);
   if(mu)player(F,pre);
