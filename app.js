@@ -332,6 +332,7 @@ async function dash(){
   const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
   const noneCard='<div class="pv"><i class="none">—</i></div>';
   const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['shop','🛍️','n_shop'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks']];
+NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_stats='Link';
 
   app.innerHTML=`<div class="ds">
    <aside class="ds-side"><div class="ds-logo">niceui</div>
@@ -396,6 +397,7 @@ async function dash(){
 
     <section class="pane" data-pane="links"><div class="cd"><div id="ls2" class="grid"></div><button class="ghost" id="add" type="button">${t('add')}</button></div></section>
 
+    <section class="pane" data-pane="stats" data-nd><div id="statsmount"></div></section>
     <section class="pane" data-pane="shop" data-nd><div id="shopmount"></div></section>
 
     <section class="pane" data-pane="tpl" data-nd>
@@ -611,6 +613,7 @@ async function dash(){
   addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
   /* ----- меню слева ----- */
+  statsPane($('#statsmount'),p,url);
   let tplLoaded=false;
   const go=k=>{
     document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===k));
@@ -813,6 +816,51 @@ function landing(){
     const views=data.reduce((a,p)=>a+(Number(p.views)||0),0);
     n.innerHTML=[[count,T('Профилей','Profiles')],[views,T('Просмотров','Views')]].map(([v,l])=>`<div><b>${Number(v).toLocaleString(lang)}</b><span>${l}</span></div>`).join('');
   });
+}
+/* QR-код без библиотек: версия 3-L, до 53 байт */
+function qrMatrix(text){
+  const by=[...new TextEncoder().encode(text)];if(by.length>53)return null;
+  let bits='0100'+by.length.toString(2).padStart(8,'0')+by.map(b=>b.toString(2).padStart(8,'0')).join('')+'0000';
+  bits=bits.slice(0,440);bits+='0'.repeat((8-bits.length%8)%8);
+  const d=bits.match(/.{8}/g).map(x=>parseInt(x,2));for(let i=0;d.length<55;i++)d.push(i%2?17:236);
+  const mul=(a,b)=>{let r=0;while(b){if(b&1)r^=a;a<<=1;if(a&256)a^=285;b>>=1}return r};
+  let gen=[1],root=1;
+  for(let i=0;i<15;i++){const g=[...gen,0];gen.forEach((c,j)=>g[j+1]^=mul(c,root));gen=g;root=mul(root,2)}
+  const rem=Array(15).fill(0);
+  d.forEach(b=>{const f=b^rem.shift();rem.push(0);for(let i=0;i<15;i++)rem[i]^=mul(gen[i+1],f)});
+  const all=d.concat(rem).map(x=>x.toString(2).padStart(8,'0')).join('');
+  const N=29,m=Array.from({length:N},()=>Array(N).fill(null));
+  const box=(cx,cy,r,light)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const X=cx+x,Y=cy+y;if(X>=0&&Y>=0&&X<N&&Y<N){const k=Math.max(Math.abs(x),Math.abs(y));m[Y][X]=light.includes(k)?0:1}}};
+  box(3,3,4,[2,4]);box(N-4,3,4,[2,4]);box(3,N-4,4,[2,4]);box(22,22,2,[1]);
+  for(let i=8;i<N-8;i++)m[6][i]=m[i][6]=1-i%2;
+  const F=0x77C4,bit=i=>F>>i&1;
+  for(let i=0;i<6;i++)m[i][8]=bit(i);
+  m[7][8]=bit(6);m[8][8]=bit(7);m[8][7]=bit(8);
+  for(let i=9;i<15;i++)m[8][14-i]=bit(i);
+  for(let i=0;i<8;i++)m[8][N-1-i]=bit(i);
+  for(let i=8;i<15;i++)m[N-15+i][8]=bit(i);
+  m[N-8][8]=1;
+  let k=0,up=true;
+  for(let x=N-1;x>0;x-=2){
+    if(x===6)x--;
+    for(let j=0;j<N;j++){const y=up?N-1-j:j;for(const X of[x,x-1])if(m[y][X]===null)m[y][X]=(+all[k++]||0)^((X+y)%2?0:1)}
+    up=!up;
+  }
+  return m;
+}
+/* вкладка «Ссылка»: адрес, QR и цифры */
+function statsPane(box,p,url){
+  const T=(a,b)=>lang==='ru'?a:b;
+  const nums=[[Number(p.views)||0,T('Просмотров','Views')],[(p.links||[]).length,T('Ссылок','Links')]];
+  box.innerHTML=`<div class="cd"><h3>${T('Твоя ссылка','Your link')}</h3><div class="mylink"><code>${esc(url)}</code><button type="button" id="lcopy">${T('Копировать','Copy')}</button></div></div>
+  <div class="cd qrcd"><h3>QR-код</h3><canvas id="qrc" width="370" height="370"></canvas><a class="btn" id="qrdl" download="${esc(p.username)}-qr.png">${T('Скачать картинкой','Download PNG')}</a></div>
+  <div class="cd"><h3>${T('Статистика','Stats')}</h3><div class="stnums">${nums.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>`;
+  const copy=$('#lcopy',box);
+  copy.onclick=()=>navigator.clipboard.writeText(url).then(()=>{copy.textContent='✓';setTimeout(()=>copy.textContent=T('Копировать','Copy'),1200)}).catch(()=>{});
+  const m=qrMatrix(url),c=$('#qrc',box);if(!m){c.closest('.cd').remove();return}
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,370,370);x.fillStyle='#000';
+  m.forEach((r,y)=>r.forEach((v,i)=>{if(v)x.fillRect(40+i*10,40+y*10,10,10)}));
+  $('#qrdl',box).href=c.toDataURL('image/png');
 }
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
