@@ -171,6 +171,8 @@ Object.assign(L.ru,{uid:'UID',uid_h:'Номер аккаунта по поряд
 Object.assign(L.en,{uid:'UID',uid_h:'Account number in order of sign-up',dc_user:'Username',dc_disp:'Display name',dc_created:'Account created',dc_plat:'Active on',dc_desk:'Desktop',dc_mob:'Mobile',dc_web:'Web',dc_cs:'Custom status',dc_act:'Activity',dc_spo:'Listening to'});
 Object.assign(L.ru,{n_sec:'Безопасность',sec_email:'Почта',sec_verified:'подтверждена',sec_unverified:'не подтверждена',sec_resend:'Отправить письмо ещё раз',sec_sent:'Письмо отправлено',sec_2fa:'Двухфакторная защита (2FA)',sec_2fa_h:'Кроме пароля, при входе нужен код из приложения-аутентификатора (Google Authenticator, Authy, 1Password и т.д.). Если кто-то узнает твой пароль, без кода он не сможет ни войти, ни что-либо изменить в профиле.',sec_on:'2FA включена',sec_off:'2FA выключена',sec_enable:'Включить 2FA',sec_disable:'Выключить 2FA',sec_scan:'Отсканируй QR-код в приложении-аутентификаторе или введи ключ вручную.',sec_key:'Ключ',sec_code:'Код из приложения (6 цифр)',sec_confirm:'Подтвердить',sec_cancel:'Отмена',sec_warn:'Сохрани ключ в надёжном месте. Если потеряешь телефон и ключ, зайти в аккаунт будет нельзя: обратись к владельцу сайта.',sec_done:'2FA включена',sec_bad:'Неверный код',sec_off_q:'Выключить 2FA?',sec_offd:'2FA выключена',mfa_title:'Код подтверждения',mfa_h:'Введи 6-значный код из приложения-аутентификатора',mfa_ok:'Войти'});
 Object.assign(L.en,{n_sec:'Security',sec_email:'Email',sec_verified:'verified',sec_unverified:'not verified',sec_resend:'Resend the email',sec_sent:'Email sent',sec_2fa:'Two-factor authentication (2FA)',sec_2fa_h:'Besides your password, sign-in needs a code from an authenticator app (Google Authenticator, Authy, 1Password, etc.). If someone learns your password, they still cannot sign in or change anything in your profile without the code.',sec_on:'2FA is on',sec_off:'2FA is off',sec_enable:'Turn on 2FA',sec_disable:'Turn off 2FA',sec_scan:'Scan the QR code in your authenticator app or enter the key manually.',sec_key:'Key',sec_code:'Code from the app (6 digits)',sec_confirm:'Confirm',sec_cancel:'Cancel',sec_warn:'Keep the key somewhere safe. If you lose your phone and the key, you cannot sign in: contact the site owner.',sec_done:'2FA is on',sec_bad:'Wrong code',sec_off_q:'Turn off 2FA?',sec_offd:'2FA is off',mfa_title:'Verification code',mfa_h:'Enter the 6-digit code from your authenticator app',mfa_ok:'Sign in'});
+Object.assign(L.ru,{em_t:'Код на почту при входе',em_h:'После пароля сайт пришлёт код на почту, и без него нельзя изменить профиль. Учти: тот, у кого есть доступ к твоей почте, сможет войти по коду.',em_on:'Включено',em_off:'Выключено',em_enable:'Включить',em_disable:'Выключить',em_sent:'Код отправлен на',em_code:'Код из письма',em_resend:'Отправить ещё раз',em_bad:'Неверный или просроченный код',em_done:'Вход по коду из почты включён',em_offd:'Выключено',em_totp:'Аккаунт уже защищён приложением-аутентификатором, код на почту не нужен.'});
+Object.assign(L.en,{em_t:'Email code at sign-in',em_h:'After your password the site emails you a code, and nothing can be changed without it. Note: anyone with access to your mailbox can sign in with a code.',em_on:'On',em_off:'Off',em_enable:'Turn on',em_disable:'Turn off',em_sent:'Code sent to',em_code:'Code from the email',em_resend:'Send again',em_bad:'Wrong or expired code',em_done:'Email code is on',em_offd:'Turned off',em_totp:'Your account is already protected by an authenticator app, no email code needed.'});
 const BADGE_META={
   owner:{c:'#f5b942',i:'<path d="M3.5 8.5l4.2 3.6L12 5.5l4.3 6.6 4.2-3.6-1.7 9.5H5.2z"/>'},
   verified:{c:'#5aa9ff',i:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4"/>'},
@@ -301,9 +303,33 @@ const cleanTpl=raw=>{const r=sane(raw),f=cleanFx(sane(r.fx)),fx={};STYLE_KEYS.fo
 /* ---------- редактор v10: меню слева, живое превью справа, карточки эффектов ---------- */
 /* ---------- безопасность: подтверждение почты и 2FA (TOTP) ---------- */
 // Если у аккаунта включена 2FA, а сессия получена только по паролю, просим код. Возвращает true, когда можно продолжать.
+// код на почту. Способ входа записан в самой сессии, и база его проверяет (email_code.sql)
+const BY_MAIL=['otp','magiclink','email/signup','recovery'];
+const sendCode=email=>sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+const checkCode=(email,code)=>sb.auth.verifyOtp({email,token:code.replace(/\D/g,''),type:'email'});
+async function emailGate(a){
+  if((a.currentAuthenticationMethods||[]).some(m=>BY_MAIL.includes(m.method||m)))return true;
+  const {data:{session}}=await sb.auth.getSession();
+  const {data:row}=await sb.from('email_2fa').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(!row)return true;
+  const email=session.user.email;
+  return new Promise(res=>{
+    app.innerHTML=`<div class="center auth"><h1 class="logo">niceui</h1><form id="mf" class="card"><h3>${t('mfa_title')}</h3><p class="mute">${t('em_sent')} ${esc(email)}</p>
+      <input id="mc" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="${t('em_code')}" required>
+      <div class="row"><button type="submit">${t('mfa_ok')}</button><button type="button" class="ghost" id="mx">${t('out')}</button></div>
+      <button type="button" class="ghost sm" id="mr">${t('em_resend')}</button><p id="msg" role="status"></p></form></div>`;
+    const say=x=>$('#msg').textContent=x,send=async()=>{const {error}=await sendCode(email);say(error?error.message:'')};
+    send();
+    $('#mr').onclick=send;
+    $('#mx').onclick=async()=>{await sb.auth.signOut();location.replace('/')};
+    $('#mf').onsubmit=async e=>{e.preventDefault();const {error}=await checkCode(email,$('#mc').value);if(error)return say(t('em_bad'));res(true)};
+  });
+}
+
 async function mfaGate(){
   const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(!a||a.nextLevel!=='aal2'||a.currentLevel==='aal2')return true;
+  if(a&&a.nextLevel!=='aal2')return emailGate(a); // приложения-аутентификатора нет: проверяем, включён ли код на почту
+  if(!a||a.currentLevel==='aal2')return true;
   const {data:fs}=await sb.auth.mfa.listFactors();
   const f=((fs&&fs.totp)||[])[0];if(!f)return true;
   return new Promise(res=>{
@@ -333,6 +359,25 @@ async function securityPane(host,user,msg){
       <p class="sc-row"><span class="sc-chip ${on?'ok':'bad'}">${on?t('sec_on'):t('sec_off')}</span></p>
       <div id="scen"></div>
       ${on?`<button type="button" class="ghost" id="scdis">${t('sec_disable')}</button>`:`<button type="button" id="scena">${t('sec_enable')}</button>`}</div>`;
+    const {data:em,error:emErr}=await sb.from('email_2fa').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(!emErr){
+      host.insertAdjacentHTML('beforeend',`<div class="cd"><h3>${t('em_t')}</h3><p class="mute sm">${on&&!em?t('em_totp'):t('em_h')}</p>
+        ${on&&!em?'':`<p class="sc-row"><span class="sc-chip ${em?'ok':'bad'}">${em?t('em_on'):t('em_off')}</span></p><div id="scm"></div>
+        <button type="button" class="${em?'ghost':''}" id="scmb">${em?t('em_disable'):t('em_enable')}</button>`}</div>`);
+      const mb=$('#scmb',host);
+      if(mb)mb.onclick=async()=>{
+        if(em){const {error}=await sb.from('email_2fa').delete().eq('user_id',user.id);if(error)return msg(t('err')+error.message);msg(t('em_offd'));return draw()}
+        // сначала проверяем, что письмо доходит, и только потом включаем: так нельзя запереть самого себя
+        const {error}=await sendCode(user.email);if(error)return msg(t('err')+error.message);
+        mb.style.display='none';
+        $('#scm',host).innerHTML=`<p class="mute sm">${t('em_sent')} ${esc(user.email)}</p><input id="scmc" inputmode="numeric" maxlength="10" placeholder="${t('em_code')}" autocomplete="one-time-code"><button type="button" id="scmok">${t('sec_confirm')}</button>`;
+        $('#scmok',host).onclick=async()=>{
+          const v=await checkCode(user.email,$('#scmc',host).value);if(v.error)return msg(t('em_bad'));
+          const {error}=await sb.from('email_2fa').insert({user_id:user.id});if(error)return msg(t('err')+error.message);
+          msg(t('em_done'));draw();
+        };
+      };
+    }
     const rs=$('#scrs',host);
     if(rs)rs.onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email:user.email,options:{emailRedirectTo:location.origin+'/dashboard'}});msg(error?t('err')+error.message:t('sec_sent'))};
     const dis=$('#scdis',host);
