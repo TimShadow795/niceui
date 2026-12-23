@@ -457,6 +457,21 @@ html{overflow-anchor:none}
 .prof.ico .links{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
 .prof.ico .links .link{width:56px;height:56px;min-width:0;padding:0;display:grid;place-items:center;flex:none}
 .prof.ico .links .link>:not(:first-child){display:none}
+.center.auth{background:#000}
+.auth>.sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.sky svg{position:absolute;bottom:0;left:0;width:100%;height:42vh}
+.moon{position:absolute;right:9%;top:18%;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#bbb 55%,#777);box-shadow:0 0 40px #fff5,0 0 140px #fff3}
+.lhero h1{background:none;color:#f4f4f2;letter-spacing:-.04em;line-height:1.05}
+.lhero h1 span{display:block;background:linear-gradient(#ddd,#666);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.1em}
+.steps{width:100%;max-width:800px}.steps ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;padding:0;list-style:none;text-align:center}
+.steps i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto .8rem;border-radius:50%;border:1px solid #ffffff44;font-style:normal;font-weight:800;transition:background .3s,color .3s}
+.steps li:hover i{background:#fff;color:#000}.steps p{color:#a1a1aa}
+.faq details{padding:0;overflow:hidden;background:#0c0c0ee6}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem 1.3rem;list-style:none}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff33;transition:rotate .35s,background .35s,color .35s}
+.faq details.open summary::after{rotate:45deg;background:#fff;color:#000}
+.faq details>div{overflow:hidden}.faq details p{margin:0;padding:0 1.3rem 1.2rem}
+.auth .todash{padding:.8rem 1.6rem;margin-top:1rem;border-radius:99px;border:0;font:700 1rem Manrope,sans-serif;cursor:pointer}.auth .nav [hidden]{display:none}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -465,6 +480,6 @@ html{overflow-anchor:none}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=40"></script>
+<script src="/app.js?v=42"></script>
 </body>
 </html>
