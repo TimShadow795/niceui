@@ -197,7 +197,9 @@ const path=decodeURIComponent(location.pathname).replace(/^\/|\/$/g,'').toLowerC
 /* ---------- главная ---------- */
 async function home(){
   const {data:{session}}=await sb.auth.getSession();
-  if(session)return location.replace('/dashboard');
+  // /?home: посмотреть главную, не выходя из аккаунта
+  const look=new URLSearchParams(location.search).has('home');
+  if(session&&!look)return location.replace('/dashboard');
   app.innerHTML=`<div class="center"><h1 class="logo">niceui</h1><p class="mute">${t('tag')}</p>
   <form id="f" class="card">
     <input id="u" placeholder="${t('nick')}" autocomplete="username" maxlength="20">
@@ -803,15 +805,46 @@ async function showcase(){
 function landing(){
   const ru=lang==='ru',T=(a,b)=>ru?a:b,form=$('#f');
   form.insertAdjacentHTML('beforebegin',`<nav class="nav"><b>niceui</b><button type="button" data-go="log">${T('Войти','Log in')}</button><button type="button" class="main" data-go="reg">${T('Создать бесплатно','Sign up free')}</button></nav>
-  <section class="lhero"><h1>${T('Вся твоя жизнь в одной ссылке.','Everything you are, in one link.')}</h1><p>${T('Музыка, ссылки, статус Discord и эффекты на своей странице.','Music, links, Discord status and effects on your own page.')}</p>
+  <section class="lhero"><h1>${T('Весь твой мир','Your whole world')}<span>${T('по одной ссылке.','in one link.')}</span></h1><p>${T('Музыка, ссылки, статус Discord и эффекты на своей странице.','Music, links, Discord status and effects on your own page.')}</p>
   <div class="claim"><span>${esc(location.host)}/</span><input id="claim" maxlength="20" placeholder="username" aria-label="username"><button type="button" class="main" data-go="reg">${T('Забрать','Claim')}</button></div></section>
   <div id="showslot"></div><div class="nums" id="nums"></div><h2 class="lh">${T('Создай свою страницу','Create your page')}</h2>`);
   const faq=[
-    [T('Что такое niceui?','What is niceui?'),T('Твоя личная страница со всеми ссылками, музыкой и оформлением.','Your personal page with links, music and your own style.')],
+    [T('Что такое niceui?','What is niceui?'),T('Твоя личная страница со ссылками, музыкой и своим оформлением.','Your personal page with links, music and your own style.')],
     [T('Это бесплатно?','Is it free?'),T('Да, страницу можно создать бесплатно.','Yes, creating a page is free.')],
-    [T('Что можно настроить?','What can I customize?'),T('Фон, шрифты, эффекты, курсор, музыку, стикеры и ссылки.','Background, fonts, effects, cursor, music, stickers and links.')],
-    [T('Сколько это займёт?','How long does it take?'),T('Пару минут: ник, почта, пароль и можно оформлять.','A couple of minutes: username, email, password, then style it.')]];
-  form.insertAdjacentHTML('afterend',`<section class="faq"><h2 class="lh">${T('Частые вопросы','FAQ')}</h2>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`);
+    [T('Что можно разместить на странице?','What can I put on my page?'),T('Ссылки, музыку, аватарку, фон, стикеры и виджеты Discord, GitHub, Roblox и Octane.','Links, music, avatar, background, stickers and Discord, GitHub, Roblox and Octane widgets.')],
+    [T('Какую музыку можно загрузить?','Which music can I upload?'),T('MP3, OGG, WAV и M4A. M4A при загрузке переводится в MP3, если браузер может его прочитать.','MP3, OGG, WAV and M4A. M4A is converted to MP3 on upload when your browser can read it.')],
+    [T('Как показать статус Discord?','How do I show my Discord status?'),T('Укажи Discord ID в настройках и зайди на сервер discord.gg/lanyard.','Add your Discord ID in settings and join discord.gg/lanyard.')],
+    [T('Можно показать, что я слушаю в Spotify?','Can I show what I play on Spotify?'),T('Да. Подключи Spotify к Discord, и трек появится вместе со статусом.','Yes. Connect Spotify to Discord and the track appears with your status.')],
+    [T('Можно потом всё изменить?','Can I change things later?'),T('Да, в любой момент в настройках.','Yes, any time in settings.')],
+    [T('Работает ли на телефоне?','Does it work on phones?'),T('Да, страница открывается и на телефоне, и на компьютере.','Yes, on both phones and computers.')],
+    [T('Где взять QR-код своей страницы?','Where is my QR code?'),T('В настройках, на вкладке «Ссылка».','In settings, under the Link tab.')],
+    [T('С чего начать?','Where do I start?'),T('Выбери ник, зарегистрируйся и загрузи аватарку.','Pick a username, sign up and upload an avatar.')]];
+  const steps=[[T('Выбери имя','Pick a name'),T('Займи адрес, который запомнят.','Claim an address people remember.')],[T('Сделай своей','Make it yours'),T('Добавь ссылки, фон и музыку.','Add links, background and music.')],[T('Поделись','Share it'),T('Одна ссылка в био, остальное за ней.','One link in your bio does the rest.')]];
+  form.insertAdjacentHTML('afterend',`<section class="steps"><h2 class="lh">${T('Готово за три шага.','Ready in three steps.')}</h2><ol>${steps.map(([a,b],n)=>`<li><i>0${n+1}</i><b>${a}</b><p>${b}</p></li>`).join('')}</ol></section>
+  <section class="faq"><h2 class="lh">${T('Ответы на вопросы.','Questions, answered.')}</h2>${faq.map(([q,a])=>`<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join('')}</section>`);
+  // вошедшему вместо регистрации показываем кнопку в панель
+  sb.auth.getSession().then(({data})=>{
+    if(!data.session||!form.isConnected)return;
+    const go=()=>location.href='/dashboard';
+    form.style.display='none';form.previousElementSibling.textContent=T('Ты уже в аккаунте','You are signed in');
+    form.insertAdjacentHTML('afterend',`<button type="button" class="main todash">${T('Открыть панель','Open dashboard')}</button>`);
+    app.querySelectorAll('[data-go],.todash').forEach(b=>b.onclick=go);
+    app.querySelector('.nav [data-go=log]').hidden=true;app.querySelector('.nav [data-go=reg]').textContent=T('Панель','Dashboard');
+  });
+  // плавное открытие и закрытие вопросов
+  app.querySelectorAll('.faq details').forEach(d=>{
+    const sum=$('summary',d),body=$('div',d);let an;
+    sum.onclick=e=>{
+      e.preventDefault();const open=!d.classList.contains('open'),from=d.open?body.offsetHeight:0;
+      if(an)an.cancel();d.open=true;d.classList.toggle('open',open);
+      an=body.animate({height:[from+'px',(open?body.scrollHeight:0)+'px'],opacity:open?[0,1]:[1,0]},{duration:350,easing:'cubic-bezier(.2,.8,.2,1)'});
+      an.onfinish=()=>{d.open=open};
+    };
+  });
+  // горы и лес: рисуются кодом
+  const ridge=(n,base,amp,seed)=>{let d='M0 300';for(let x=0;x<=n;x++){const r=Math.abs(Math.sin(x*seed)*43758)%1;d+=` L${x*1600/n} ${base-r*amp-(x%2)*amp/2}`}return d+' L1600 300Z'};
+  const trees=Array.from({length:90},(_,x)=>{const X=x*18+(x*7)%11,H=30+(x*37)%45;return `M${X} ${300-H}l${H/5} ${H}h-${H*.4}z`}).join('');
+  $('.center',app).insertAdjacentHTML('afterbegin',`<div class="sky" aria-hidden="true"><i class="moon"></i><svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path fill="#17171b" d="${ridge(36,190,90,12.9)}"/><path fill="#101013" d="${ridge(48,250,70,78.2)}"/><path fill="#050506" d="${trees}M0 285h1600v15H0z"/></svg></div>`);
   $('.center',app).insertAdjacentHTML('afterbegin','<div class="snow" aria-hidden="true">'+Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${9+i%7}s;animation-delay:-${(i*13)%11}s">❅</i>`).join('')+'</div>');
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
     const u=$('#claim').value.trim();if(u)$('#u').value=u;
@@ -858,7 +891,7 @@ function qrMatrix(text){
 function statsPane(box,p,url){
   const T=(a,b)=>lang==='ru'?a:b;
   const nums=[[Number(p.views)||0,T('Просмотров','Views')],[(p.links||[]).length,T('Ссылок','Links')]];
-  box.innerHTML=`<div class="cd"><h3>${T('Твоя ссылка','Your link')}</h3><div class="mylink"><code>${esc(url)}</code><button type="button" id="lcopy">${T('Копировать','Copy')}</button></div></div>
+  box.innerHTML=`<div class="cd"><h3>${T('Твоя ссылка','Your link')}</h3><div class="mylink"><code>${esc(url)}</code><button type="button" id="lcopy">${T('Копировать','Copy')}</button></div><p><a href="/?home">${T('Посмотреть главную страницу →','View the landing page →')}</a></p></div>
   <div class="cd qrcd"><h3>QR-код</h3><canvas id="qrc" width="370" height="370"></canvas><a class="btn" id="qrdl" download="${esc(p.username)}-qr.png">${T('Скачать картинкой','Download PNG')}</a></div>
   <div class="cd"><h3>${T('Статистика','Stats')}</h3><div class="stnums">${nums.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>`;
   const copy=$('#lcopy',box);
