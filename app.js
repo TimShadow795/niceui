@@ -148,7 +148,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
-const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',
+const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',oct:'',
   tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',say:''};
 const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','say'];
 const sane=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
@@ -156,7 +156,7 @@ const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.blur=Math.min(30,Math.max(0,+f.blur||0));f.dim=Math.min(90,Math.max(0,+f.dim||0));
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
-  for(const k of ['type','track','discord','tz','gh','rb','shape','lstyle','width','loc','pron','occ','curl','stickers','say'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
+  for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','say'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
   for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','vis','clock'])f[k]=!!f[k];
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
@@ -392,7 +392,7 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
      <div class="cd"><h3>${t('vis')}</h3>${sw('vs',t('vis'),F.vis)}<p class="mute sm">${t('v_real')}</p></div>
      <div class="cd" id="dccard" data-nd></div>
      <div class="cd"><h3>${t('clock')}</h3>${sw('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}</div>
-     <div class="cd"><h3>GitHub · Roblox</h3>${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}</div>
+     <div class="cd"><h3>GitHub · Roblox · Octane</h3>${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}${fld('oct','Octane ID',F.oct,'','1')}</div>
     </section>
 
     <section class="pane" data-pane="links"><div class="cd"><div id="ls2" class="grid"></div><button class="ghost" id="add" type="button">${t('add')}</button></div></section>
@@ -568,6 +568,7 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
       return{type:k,val:v,label:$('.ln',r).value.trim()||(k==='site'?'':PRE[k][0]),sub:$('.lb',r).value.trim(),url:u}}).filter(l=>l.label&&l.url).slice(0,30);
     const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
       clock:$('#ck').checked,tz:$('#tz').value,
+      oct:/^\d{1,12}$/.test($('#oct').value.trim())?$('#oct').value.trim():'',
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():'',
       loc:$('#loc').value.trim().slice(0,40),pron:$('#pron').value.trim().slice(0,30),occ:$('#occ').value.trim().slice(0,40),
       curl:mediaUrl($('#cur').value.trim()),bhide:[...hid]};
@@ -938,6 +939,7 @@ function renderProfile(p,o={}){
      ${lk.length?`<section class="panel"><h2>${t('find')}</h2><nav class="links ls-${['solid','outline'].includes(F.lstyle)?F.lstyle:'glass'} ${F.mono?'mono':''} ${F.glowS?'glow-s':''}">${lk.map(l=>`<a class="link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span class="ic"><img src="https://www.google.com/s2/favicons?sz=64&domain=${esc(host(l.url))}" alt=""></span><span><b>${esc(l.label)}</b>${l.sub?`<em>${esc(l.sub)}</em>`:''}</span></a>`).join('')}</nav></section>`:''}
      <div class="g2" id="g2">${mu?music:''}</div>
      <div id="rbbox"></div>
+     <div id="octbox"></div>
      <div class="g3" id="g3"></div>
     </div>
     <p class="foot">© ${new Date().getFullYear()} ${esc(name)} · <a href="/">niceui</a></p>
@@ -1075,6 +1077,14 @@ function widgets(F,views,live){
       $('h3',w).textContent=u.displayName||u.name;$('.sub',w).textContent='@'+u.name+' · '+t('joined')+' '+new Date(u.created).getFullYear();
     }).catch(()=>{});
   }
+  if(/^\d{1,12}$/.test(F.oct))jget('/api/octane?id='+F.oct).then(u=>{
+    if(!live()||!u||!u.name)return;
+    const w=P('#octbox','Octane',`<div class="rb"><img class="big" alt=""><div><h3></h3><p class="sub"></p><a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://octane.wtf/users/${F.oct}/profile">${lang==='ru'?'Профиль Octane':'View Octane profile'}</a></div></div>`);
+    if(!w)return;
+    const img=$('.big',w);img.onerror=()=>img.style.display='none';img.src='/api/octane/avatar?id='+F.oct;
+    $('h3',w).textContent=(u.displayName||u.name)+(u.hasVerifiedBadge?' ✔':'');
+    $('.sub',w).textContent='@'+u.name+' · '+t('joined')+' '+new Date(u.created).getFullYear();
+  }).catch(()=>{});
   if(F.clock){
     const w=P('#g3',t('time'),'<div class="clock"><span></span><small></small></div><p class="sub"></p>');
     if(w){
