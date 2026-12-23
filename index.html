@@ -439,6 +439,13 @@ html{overflow-anchor:none}
 .prof .hero>.badges{width:100%;display:flex;justify-content:center}
 .prof .badges .bpanel{display:flex;flex-wrap:wrap;justify-content:center;width:fit-content;max-width:100%;min-width:0}
 #gate{left:0;top:0;right:auto;bottom:auto;width:100vw;height:100dvh}
+.ds-main .pane.on:is([data-pane=prof],[data-pane=media],[data-pane=look],[data-pane=fx],[data-pane=wid]){grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;grid-auto-flow:dense}
+.ds-main .pane.on .cd:has(.pv){grid-column:1/-1}
+.ds-main .pane>*{min-width:0}
+#statsmount{display:grid;gap:1rem;width:100%;max-width:560px;margin:0 auto}
+.mylink{display:flex;gap:.6rem;align-items:center}.mylink code{flex:1;min-width:0;overflow-wrap:anywhere;padding:.7rem .9rem;border-radius:10px;background:#0006;border:1px solid var(--line)}
+.qrcd{justify-items:center}#qrc{width:min(240px,100%);height:auto;border-radius:14px}
+.stnums{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.stnums div{padding:1rem;border-radius:14px;border:1px solid var(--line);text-align:center}.stnums b{display:block;font-size:1.8rem}.stnums span{color:var(--mute)}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -447,6 +454,6 @@ html{overflow-anchor:none}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=32"></script>
+<script src="/app.js?v=33"></script>
 </body>
 </html>
