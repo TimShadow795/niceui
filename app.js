@@ -149,14 +149,14 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',oct:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',say:''};
-const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','say'];
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',layout:'classic',say:''};
+const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','layout','say'];
 const sane=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.blur=Math.min(30,Math.max(0,+f.blur||0));f.dim=Math.min(90,Math.max(0,+f.dim||0));
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
-  for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','say'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
+  for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','layout','say'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
   for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','vis','clock'])f[k]=!!f[k];
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
@@ -212,7 +212,7 @@ async function home(){
     <div id="cf"></div>
     <div class="row"><button type="submit">${t('create')}</button><button type="button" id="log" class="ghost">${t('login')}</button></div>
     <p id="msg" role="status"></p></form></div>`;
-  $('.center',app).classList.add('auth');landing();showcase().catch(console.error);
+  $('.center',app).classList.add('auth');landing();authUI();showcase().catch(console.error);
   const msg=x=>$('#msg').textContent=x;
   let tok='',wid=null;
   const resetCap=()=>{tok='';if(window.turnstile&&wid!==null)turnstile.reset(wid)};
@@ -243,7 +243,7 @@ async function home(){
     store.set('pend',u);
     const {data,error}=await sb.auth.signUp({email:$('#e').value.trim(),password:$('#p').value,options:{data:{ticket:tk.ticket},emailRedirectTo:location.origin+'/dashboard'}});
     if(error)return msg(/rate_limit/.test(error.message)?t('rate'):/signup_closed/.test(error.message)?t('e_closed'):error.message);
-    if(data.session)location.href='/dashboard';else msg(t('mail'));
+    if(data.session)location.href='/dashboard';else askCode($('#e').value.trim());
   };
   $('#log').onclick=async()=>{
     const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value});
@@ -478,6 +478,7 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
     </section>
 
     <section class="pane" data-pane="look">
+     <div class="cd"><h3>${lang==='ru'?'Макет':'Layout'}</h3><input type="hidden" id="s_layout" value="${esc(F.layout)}"><div class="lys">${LAYOUTS.map(([k,ru,en])=>`<button type="button" class="ly ly-${k} ${F.layout===k?'on':''}" data-ly="${k}"><i><b></b><b></b><b></b><b></b></i><span>${lang==='ru'?ru:en}</span></button>`).join('')}</div></div>
      <div class="cd"><h3>${t('colors')}</h3>
       <div class="row">${col('ac',t('accent'),p.accent)}${col('s_tx',t('c_tx'),F.tx)}</div>
       <div class="row">${col('s_bgc',t('c_bg'),F.bgc)}${col('s_ic',t('c_ic'),F.ic)}</div>
@@ -741,6 +742,7 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
 
   /* ----- меню слева ----- */
   statsPane($('#statsmount'),p,url);
+  subTabs($('.ds-main'));
   let tplLoaded=false;
   const go=k=>{
     document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===k));
@@ -1052,6 +1054,61 @@ async function toMp3(file,progress){
   out.push(enc.flush());
   return new File(out,file.name.replace(/\.m4a$/i,'.mp3'),{type:'audio/mpeg'});
 }
+const LAYOUTS=[['classic','Классика','Classic'],['card','Карточка','Card'],['modern','Модерн','Modern'],['portfolio','Портфолио','Portfolio']];
+addEventListener('click',e=>{
+  const b=e.target.closest('[data-ly]'),i=document.getElementById('s_layout');if(!b||!i)return;
+  i.value=b.dataset.ly;document.querySelectorAll('[data-ly]').forEach(x=>x.classList.toggle('on',x===b));
+  i.dispatchEvent(new Event('input',{bubbles:true}));
+});
+/* вкладки внутри вкладок: по одной на каждую карточку с заголовком */
+function subTabs(main){
+  main.querySelectorAll('.pane').forEach(p=>{
+    const cards=[...p.querySelectorAll(':scope>.cd')].filter(c=>c.querySelector('h3'));if(cards.length<2)return;
+    const bar=document.createElement('div');bar.className='subs';
+    const open=n=>{cards.forEach((c,i)=>c.classList.toggle('sub-hide',i!==n));[...bar.children].forEach((b,i)=>b.classList.toggle('on',i===n))};
+    cards.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c.querySelector('h3').textContent;b.onclick=()=>open(i);bar.append(b)});
+    p.prepend(bar);open(0);
+  });
+}
+/* вход и регистрация на весь экран */
+function authUI(){
+  const f=$('#f'),T=(a,b)=>lang==='ru'?a:b;
+  f.insertAdjacentHTML('afterbegin',`<button type="button" class="ax" aria-label="${T('Закрыть','Close')}">✕</button><h2 class="at"></h2><div class="atabs"><button type="button" data-m="reg">${T('Регистрация','Sign up')}</button><button type="button" data-m="log">${T('Вход','Log in')}</button></div>`);
+  f.dataset.art=T('Твоя страница.\nТвои правила.','Your page.\nYour rules.');
+  const open=m=>{
+    f.classList.add('pop');f.dataset.mode=m;
+    $('.at',f).textContent=m==='log'?T('С возвращением','Welcome back'):T('Создай свою страницу','Create your page');
+    f.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    setTimeout(()=>$(m==='log'?'#e':'#u').focus(),350);
+  };
+  f.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>open(b.dataset.m));
+  $('.ax',f).onclick=()=>f.classList.remove('pop');
+  f.addEventListener('keydown',e=>{
+    if(e.key==='Escape')f.classList.remove('pop');
+    if(e.key==='Enter'&&f.dataset.mode==='log'&&e.target.tagName==='INPUT'){e.preventDefault();$('#log').click()}
+  });
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const u=$('#claim').value.trim();if(u)$('#u').value=u;open(b.dataset.go)});
+}
+/* код из письма вместо ссылки */
+function askCode(email){
+  const f=$('#f'),T=(a,b)=>lang==='ru'?a:b;
+  f.dataset.mode='code';$('.at',f).textContent=T('Введи код из письма','Enter the code we sent');
+  const box=document.createElement('div');box.className='codebox';
+  box.innerHTML=`<p>${esc(email)}</p><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••"><button type="button" id="otpok">${T('Подтвердить','Confirm')}</button><button type="button" id="otpre" class="ghost">${T('Отправить ещё раз','Resend')}</button><p id="otpm" role="status"></p>`;
+  f.append(box);
+  const say=x=>$('#otpm').textContent=x,otp=$('#otp');let busy=false;
+  const check=async()=>{
+    if(busy||otp.value.length<6)return;busy=true;
+    const {error}=await sb.auth.verifyOtp({email,token:otp.value,type:'signup'});busy=false;
+    if(error)return say(T('Неверный или устаревший код','Wrong or expired code'));
+    location.href='/dashboard';
+  };
+  otp.oninput=()=>{otp.value=otp.value.replace(/\D/g,'')};
+  otp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
+  $('#otpok').onclick=check;
+  $('#otpre').onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email});say(error?error.message:T('Отправил','Sent'))};
+  otp.focus();
+}
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
   const names=(Array.isArray(o.names)?o.names:[]).map(String).filter(n=>/^[a-z0-9_]{1,20}$/.test(n)).slice(0,10);
@@ -1073,7 +1130,7 @@ function renderProfile(p,o={}){
     <canvas id="viz" width="600" height="64"></canvas><div class="ctrl"><button id="pp" aria-label="Play">▶</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span class="time" id="tm">0:00</span>${F.volc?'<input type="range" id="vol" class="vol" min="0" max="100" value="70" aria-label="Volume">':''}</div></section>`;
   // в превью не перезагружаем фон, если он не поменялся (иначе видео мигает при каждой правке)
   const oldBg=pre?$('.bgm'):null,oldSrc=oldBg&&oldBg.getAttribute('src');if(oldBg)oldBg.remove();
-  app.innerHTML=`<main class="prof ${F.swap?'sw':''} ${F.trail?'trail':''} ${F.lux?'lux':''} ${F.dcc?'dcc':''} ${F.ico?'ico':''}">
+  app.innerHTML=`<main class="prof ${F.swap?'sw':''} ${F.trail?'trail':''} ${F.lux?'lux':''} ly-${LAYOUTS.some(x=>x[0]===F.layout)?F.layout:'classic'} ${F.dcc?'dcc':''} ${F.ico?'ico':''}">
    ${bg?(isVid?`<video class="bgm" src="${esc(bg)}" autoplay muted loop playsinline></video>`:`<img class="bgm" src="${esc(bg)}" alt="">`):''}
    ${F.bgfx!=='none'?'<canvas id="fx"></canvas>':''}${F.grain?'<div class="grain"></div>':''}${F.aura?'<div class="aura"></div>':''}
    <div class="wrap">
