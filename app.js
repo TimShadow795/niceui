@@ -239,7 +239,7 @@ async function home(){
     if(!r.ok||!tk.ticket){const k='e_'+(tk.error||'server');return msg(t(k)===k?t('e_server'):t(k))}
     // 2) обычный signUp, но Supabase пропустит его только с валидным билетом (Auth Hook)
     store.set('pend',u);
-    const {data,error}=await sb.auth.signUp({email:$('#e').value.trim(),password:$('#p').value,options:{data:{ticket:tk.ticket}}});
+    const {data,error}=await sb.auth.signUp({email:$('#e').value.trim(),password:$('#p').value,options:{data:{ticket:tk.ticket},emailRedirectTo:location.origin+'/dashboard'}});
     if(error)return msg(/rate_limit/.test(error.message)?t('rate'):/signup_closed/.test(error.message)?t('e_closed'):error.message);
     if(data.session)location.href='/dashboard';else msg(t('mail'));
   };
@@ -334,7 +334,7 @@ async function securityPane(host,user,msg){
       <div id="scen"></div>
       ${on?`<button type="button" class="ghost" id="scdis">${t('sec_disable')}</button>`:`<button type="button" id="scena">${t('sec_enable')}</button>`}</div>`;
     const rs=$('#scrs',host);
-    if(rs)rs.onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email:user.email});msg(error?t('err')+error.message:t('sec_sent'))};
+    if(rs)rs.onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email:user.email,options:{emailRedirectTo:location.origin+'/dashboard'}});msg(error?t('err')+error.message:t('sec_sent'))};
     const dis=$('#scdis',host);
     if(dis)dis.onclick=async()=>{
       if(!confirm(t('sec_off_q')))return;
