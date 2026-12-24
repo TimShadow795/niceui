@@ -138,7 +138,7 @@ addEventListener('pointermove',e=>{
 },{passive:true});
 // вставь сюда Site Key из Cloudflare Turnstile (после этого включи капчу в Supabase)
 const TURNSTILE_SITEKEY='0x4AAAAAAG5OajNrcTepC-d1';
-const RESERVED=['dashboard','login','admin','api','index','assets','preview'];
+const RESERVED=['dashboard','login','admin','api','index','assets','preview','leaderboard'];
 const WIDTH={narrow:'520px',normal:'760px',wide:'1040px'};
 const SHAPE={circle:'50%',round:'24%',square:'8px'};
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
@@ -203,7 +203,7 @@ async function home(){
   const {data:{session}}=await sb.auth.getSession();
   // /?home: посмотреть главную, не выходя из аккаунта
   const look=new URLSearchParams(location.search).has('home');
-  if(session&&!look)return location.replace('/dashboard');
+  if(session&&!look&&(location.hash||location.search))return location.replace('/dashboard'+location.search+location.hash);
   app.innerHTML=`<div class="center"><h1 class="logo">niceui</h1><p class="mute">${t('tag')}</p>
   <form id="f" class="card">
     <input id="u" placeholder="${t('nick')}" autocomplete="username" maxlength="20">
@@ -452,7 +452,7 @@ async function dash(){
   const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
   const noneCard='<div class="pv"><i class="none">—</i></div>';
   const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['shop','🛍️','n_shop'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks'],['sec','🔒','n_sec']];
-NAV.splice(1,0,['stats','🔳','n_stats']);L.ru.n_stats='Ссылка';L.en.n_stats='Link';
+NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Аналитика';L.en.n_an='Analytics';L.ru.n_stats='Ссылка';L.en.n_stats='Link';
 
   app.innerHTML=`<div class="ds">
    <aside class="ds-side"><div class="ds-logo">niceui</div>
@@ -518,6 +518,7 @@ NAV.splice(1,0,['stats','🔳','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
 
     <section class="pane" data-pane="links"><div class="cd"><div id="ls2" class="grid"></div><button class="ghost" id="add" type="button">${t('add')}</button></div></section>
 
+    <section class="pane" data-pane="an" data-nd><div id="anmount" class="pgbox"></div></section>
     <section class="pane" data-pane="stats" data-nd><div id="statsmount"></div></section>
     <section class="pane" data-pane="shop" data-nd><div id="shopmount"></div></section>
 
@@ -750,6 +751,7 @@ NAV.splice(1,0,['stats','🔳','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
     document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===k));
     main.querySelectorAll('.pane').forEach(s=>s.classList.toggle('on',s.dataset.pane===k));
     $('#dtitle').textContent=t(NAV.find(n=>n[0]===k)[2]);
+    if(k==='an')analytics($('#anmount'),uid).catch(fail);
     if(k==='fx')startFx();else stopFx();
     if(k==='tpl'&&!tplLoaded){tplLoaded=true;loadTpl()}
     main.scrollTop=0;
@@ -927,7 +929,7 @@ async function showcase(){
 /* главная страница вокруг формы регистрации */
 function landing(){
   const ru=lang==='ru',T=(a,b)=>ru?a:b,form=$('#f');
-  form.insertAdjacentHTML('beforebegin',`<nav class="nav"><b>niceui</b><button type="button" data-go="log">${T('Войти','Log in')}</button><button type="button" class="main" data-go="reg">${T('Создать бесплатно','Sign up free')}</button></nav>
+  form.insertAdjacentHTML('beforebegin',`<nav class="nav"><b>niceui</b><a class="toplink" href="/leaderboard">${T('Рейтинг','Top')}</a><button type="button" data-go="log">${T('Войти','Log in')}</button><button type="button" class="main" data-go="reg">${T('Создать бесплатно','Sign up free')}</button></nav>
   <section class="lhero"><h1>${T('Весь твой мир','Your whole world')}<span>${T('по одной ссылке.','in one link.')}</span></h1><p>${T('Музыка, ссылки, статус Discord и эффекты на своей странице.','Music, links, Discord status and effects on your own page.')}</p>
   <div class="claim"><span>${esc(location.host)}/</span><input id="claim" maxlength="20" placeholder="username" aria-label="username"><button type="button" class="main" data-go="reg">${T('Забрать','Claim')}</button></div></section>
   <div id="showslot"></div><div class="nums" id="nums"></div><h2 class="lh">${T('Создай свою страницу','Create your page')}</h2>`);
@@ -968,8 +970,7 @@ function landing(){
   const ridge=(n,base,amp,seed)=>{let d='M0 300';for(let x=0;x<=n;x++){const r=Math.abs(Math.sin(x*seed)*43758)%1;d+=` L${x*1600/n} ${base-r*amp-(x%2)*amp/2}`}return d+' L1600 300Z'};
   const trees=Array.from({length:90},(_,x)=>{const X=x*18+(x*7)%11,H=30+(x*37)%45;return `M${X} ${300-H}l${H/5} ${H}h-${H*.4}z`}).join('');
   $('.center',app).insertAdjacentHTML('afterbegin',`<div class="sky" aria-hidden="true"><i class="moon"></i><svg viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice"><path fill="#17171b" d="${ridge(36,190,90,12.9)}"/><path fill="#101013" d="${ridge(48,250,70,78.2)}"/><path fill="#050506" d="${trees}M0 285h1600v15H0z"/></svg></div>`);
-  $('.center',app).insertAdjacentHTML('afterbegin','<div class="snow" aria-hidden="true">'+Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${9+i%7}s;animation-delay:-${(i*13)%11}s">❅</i>`).join('')+'</div>');
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
     const u=$('#claim').value.trim();if(u)$('#u').value=u;
     form.scrollIntoView({behavior:'smooth',block:'center'});$(b.dataset.go==='log'?'#e':'#u').focus({preventScroll:true});
   });
@@ -1315,9 +1316,38 @@ function widgets(F,views,live){
   if(F.vis)P('#g3',t('vtitle'),`<div class="clock"><span id="vwc">${esc(views.toLocaleString(lang))}</span></div><p class="sub">${t('vish')}</p>`);
 }
 
+/* ---------- лидерборд ---------- */
+async function leaderboard(){
+  const T=(a,b)=>lang==='ru'?a:b;
+  const {data,error}=await sb.from('profiles').select('username,display_name,avatar_url,views').eq('banned',false).order('views',{ascending:false}).limit(50);
+  if(error)throw error;
+  document.title=T('Рейтинг','Leaderboard')+' · niceui';
+  app.innerHTML=`<main class="top50"><a class="shop-back" href="/?home">← ${T('На главную','Home')}</a><h1>${T('Рейтинг профилей','Leaderboard')}</h1><p class="mute">${T('Топ-50 по просмотрам','Top 50 by views')}</p><ol>${(data||[]).map((p,i)=>{
+    const n=p.display_name||p.username,av=mediaUrl(p.avatar_url);
+    return `<li><a href="/${encodeURIComponent(p.username)}"><b class="pos">${i+1}</b>${av?`<img src="${esc(av)}" alt="" loading="lazy">`:`<i>${esc(n.slice(0,1).toUpperCase())}</i>`}<span><strong>${esc(n)}</strong><small>@${esc(p.username)}</small></span><em>${(Number(p.views)||0).toLocaleString(lang)}</em></a></li>`}).join('')}</ol></main>`;
+}
+/* ---------- аналитика ---------- */
+async function analytics(box,uid){
+  const T=(a,b)=>lang==='ru'?a:b,day=k=>new Date(Date.now()-k*864e5).toISOString().slice(0,10);
+  const [{data:p},{data:rows,error}]=await Promise.all([
+    sb.from('profiles').select('views').eq('id',uid).maybeSingle(),
+    sb.from('views_daily').select('day,n').eq('user_id',uid).gte('day',day(29))]);
+  const m=new Map((rows||[]).map(r=>[r.day,Number(r.n)])),days=Array.from({length:30},(_,i)=>day(29-i)),v=days.map(d=>m.get(d)||0);
+  const sum=a=>a.reduce((x,y)=>x+y,0),max=Math.max(1,...v);
+  const nums=[[v[29],T('Сегодня','Today')],[sum(v.slice(-7)),T('7 дней','7 days')],[sum(v),T('30 дней','30 days')],[Number(p&&p.views)||0,T('Всего','All time')]];
+  box.innerHTML=`<div class="cd"><h3>${T('Просмотры','Views')}</h3><div class="stnums">${nums.map(([n,l],i)=>`<div><b>${error&&i<3?'—':n.toLocaleString(lang)}</b><span>${l}</span></div>`).join('')}</div></div>
+  <div class="cd"><h3>${T('По дням (UTC)','By day (UTC)')}</h3>${error?`<p class="mute">${T('История не подключена: выполни analytics.sql в Supabase.','No history yet: run analytics.sql in Supabase.')}</p>`:`<div class="bars">${v.map((n,i)=>`<i style="height:${Math.max(2,n/max*100)}%" title="${days[i]}: ${n}"></i>`).join('')}</div>`}</div>
+  <p><a href="/leaderboard">${T('Рейтинг профилей','Leaderboard')}</a> | <a href="/?home">${T('Главная','Home')}</a></p>`;
+}
+/* ---------- снег на всём сайте ---------- */
+if(window===window.top&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const c=document.createElement('canvas');c.id='snowfx';c.setAttribute('aria-hidden','true');document.body.append(c);bgfx(c,'snow','#fff');
+}
+
 /* ---------- запуск ---------- */
 if(!path)home().catch(fail);
 else if(path==='dashboard')dash().catch(fail);
 else if(path==='preview')previewPage();
+else if(path==='leaderboard')leaderboard().catch(fail);
 else if(/^[a-z0-9_]{1,20}\/shop$/.test(path))shopPage(path.split('/')[0]).catch(fail);
 else profile(path).catch(fail);
