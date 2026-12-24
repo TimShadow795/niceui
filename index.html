@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>niceui</title>
 <meta name="description" content="Bio page with music, links, Discord status and widgets. Free.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Inter:wght@600&family=Montserrat:wght@700&family=Raleway:wght@700&family=Nunito:wght@700&family=Rubik:wght@600&family=Open+Sans:wght@700&family=Ubuntu:wght@700&family=Oswald:wght@600&family=Exo+2:wght@700&family=Jura:wght@700&family=Comfortaa:wght@700&family=Unbounded:wght@600&family=Russo+One&family=Dela+Gothic+One&family=Playfair+Display:wght@700&family=Lora:wght@600&family=Merriweather:wght@700&family=Roboto+Mono:wght@600&family=IBM+Plex+Mono:wght@600&family=VT323&family=Press+Start+2P&family=Pacifico&family=Lobster&family=Caveat:wght@700&family=Marck+Script&family=Bad+Script&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--line:rgba(255,255,255,.16);--bone:#f5f5f5;--mute:#9b9b9b;--ac:#fff;--ff:Syne,sans-serif;--bl:14px;--br:.45;--mw:1040px;--mx:0;--my:0}
@@ -531,6 +531,9 @@ html{overflow-anchor:none}
 .auth>#f.card{padding-left:calc(75% - 200px);padding-right:calc(25% - 200px)}
 #f::before{content:attr(data-art);position:fixed;left:8%;top:50%;translate:0 -50%;width:40%;white-space:pre-line;font:800 clamp(3rem,5vw,5.2rem)/1.05 Manrope,sans-serif;letter-spacing:-.05em;background:linear-gradient(#fff 40%,#555);-webkit-background-clip:text;background-clip:text;color:transparent}
 }
+.lu{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.lu svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button .lu:not(:only-child),a .lu:not(:only-child){margin-right:.15em}
+.opt.on::after,.cs-it.on::after{content:""!important;width:1em;height:1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <link rel="stylesheet" href="/shop.css?v=1">
 </head>
@@ -539,6 +542,7 @@ html{overflow-anchor:none}
 <script src="/supabase.js"></script>
 <script src="/ui.js?v=1"></script>
 <script src="/shop.js?v=2"></script>
-<script src="/app.js?v=44"></script>
+<script src="/icons.js?v=1"></script>
+<script src="/app.js?v=46"></script>
 </body>
 </html>
