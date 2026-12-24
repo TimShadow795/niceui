@@ -243,6 +243,8 @@ async function home(){
     store.set('pend',u);
     const {data,error}=await sb.auth.signUp({email:$('#e').value.trim(),password:$('#p').value,options:{data:{ticket:tk.ticket},emailRedirectTo:location.origin+'/dashboard'}});
     if(error)return msg(/rate_limit/.test(error.message)?t('rate'):/signup_closed/.test(error.message)?t('e_closed'):error.message);
+    // почта уже занята: Supabase не даёт ошибку и письмо не шлёт, а возвращает пользователя без identities
+    if(data.user&&data.user.identities&&!data.user.identities.length)return msg(lang==='ru'?'Эта почта уже зарегистрирована. Нажми «Вход».':'This email is already registered. Use Log in.');
     if(data.session)location.href='/dashboard';else askCode($('#e').value.trim());
   };
   $('#log').onclick=async()=>{
@@ -450,7 +452,7 @@ async function dash(){
   const TZ=['UTC',...(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Europe/Moscow'])];
   const noneCard='<div class="pv"><i class="none">—</i></div>';
   const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['shop','🛍️','n_shop'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks'],['sec','🔒','n_sec']];
-NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_stats='Link';
+NAV.splice(1,0,['stats','🔳','n_stats']);L.ru.n_stats='Ссылка';L.en.n_stats='Link';
 
   app.innerHTML=`<div class="ds">
    <aside class="ds-side"><div class="ds-logo">niceui</div>
@@ -497,7 +499,7 @@ NAV.splice(1,0,['stats','🔗','n_stats']);L.ru.n_stats='Ссылка';L.en.n_st
      <div class="cd"><h3>${t('bgfx')}</h3>${og('s_bgfx',BGFX.map(k=>[k,t(k==='none'?'fx_none':'bf_'+k)]),F.bgfx,k=>k==='none'?noneCard:`<div class="pv"><canvas data-fx="${k}"></canvas></div>`)}${col('s_fxc',t('c_fx'),F.fxc)}</div>
      <div class="cd"><h3>${t('glow')}</h3>${sw('s_glowN',t('glow_n'),F.glowN)}${sw('s_glowS',t('glow_s'),F.glowS)}${sw('s_glowB',t('glow_b'),F.glowB)}</div>
      <div class="cd"><h3>${t('other')}</h3>${sw('s_grain',t('grain'),F.grain)}${sw('s_cursor',t('curt'),F.cursor)}${sw('s_tilt',t('tilt'),F.tilt)}</div>
-<div class="cd"><h3>✨ Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'Включить всё ✨':'Enable all ✨'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}<label class="row2"><span>${lang==='ru'?'Стикеры: эмодзи или ссылки на гифки через пробел':'Stickers: emoji or GIF links, space separated'}</span></label><input id="s_stickers" maxlength="600" value="${esc(F.stickers)}" placeholder="💖 🔫 ✨ https://…gif"><label class="row2"><span>${lang==='ru'?'Мысль в облачке над аватаркой':'Thought bubble'}</span></label><input id="s_say" maxlength="60" value="${esc(F.say)}">${sw('s_aura',lang==='ru'?'Мягкий свет на фоне':'Soft light',F.aura)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
+<div class="cd"><h3>Wow</h3><button type="button" id="wowall" class="wowbtn">${lang==='ru'?'✨ Включить всё':'✨ Enable all'}</button>${sw('s_lux',lang==='ru'?'Премиум-вид (стекло и анимации)':'Premium look',F.lux)}<label class="row2"><span>${lang==='ru'?'Стикеры: эмодзи или ссылки на гифки через пробел':'Stickers: emoji or GIF links, space separated'}</span></label><input id="s_stickers" maxlength="600" value="${esc(F.stickers)}" placeholder="https://…gif"><label class="row2"><span>${lang==='ru'?'Мысль в облачке над аватаркой':'Thought bubble'}</span></label><input id="s_say" maxlength="60" value="${esc(F.say)}">${sw('s_aura',lang==='ru'?'Мягкий свет на фоне':'Soft light',F.aura)}${sw('s_trail',lang==='ru'?'Искры за курсором':'Sparkle trail',F.trail)}</div>
     </section>
 
     <section class="pane" data-pane="badges">
