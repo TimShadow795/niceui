@@ -149,16 +149,19 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',oct:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',layout:'classic',say:''};
-const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','layout','say'];
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',layout:'classic',say:'',avfx:'ring',games:'',itu:''};
+const AVFX=[['ring','Кольцо','Ring'],['rainbow','Радуга','Rainbow'],['pulse','Пульс','Pulse'],['orbit','Орбита','Orbit'],['none','Без эффекта','None']];
+const ituUrl=u=>typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.itunes\.apple\.com\/[^\s"'<>]+$/i.test(u)?u:'';
+const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','layout','say','avfx'];
 const sane=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.blur=Math.min(30,Math.max(0,+f.blur||0));f.dim=Math.min(90,Math.max(0,+f.dim||0));
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
-  for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','layout','say'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
+  for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','layout','say','games','itu'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
   for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','vis','clock'])f[k]=!!f[k];
+  f.avfx=AVFX.some(a=>a[0]===f.avfx)?f.avfx:'ring';f.games=f.games.slice(0,600);f.itu=ituUrl(f.itu);
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
   f.bgfx=BGFX.includes(r.bgfx)?r.bgfx:(r.particles?'particles':'none');
   f.bhide=Array.isArray(r.bhide)?[...new Set(r.bhide.filter(k=>typeof k==='string'&&BADGE_META[k]))].slice(0,20):[];
@@ -475,6 +478,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
     <section class="pane" data-pane="media">
      ${up('av',t('avatar'),p.avatar_url,t('av_h'),'image/png,image/jpeg,image/gif,image/webp')}
      ${up('bg',t('bg'),p.bg_url,t('bg_h'),'image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm')}
+     <input type="hidden" id="itu" value="${esc(F.itu)}"><div class="cd" data-nd><h3>${lang==='ru'?'Найти песню (отрывок 30 сек)':'Find a song (30s preview)'}</h3><div class="mylink"><input id="mq" maxlength="80" placeholder="${lang==='ru'?'Исполнитель или название':'Artist or title'}"><button type="button" class="sm" id="mgo">${lang==='ru'?'Искать':'Search'}</button></div><div id="mres" class="mres"></div><button type="button" class="ghost sm" id="moff">${lang==='ru'?'Убрать выбранную песню':'Remove selected song'}</button></div>
      ${up('mu',t('music'),p.music_url,t('music_h'),'audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/x-m4a,.m4a')}
      ${up('cur',t('cur_img'),F.curl,t('cur_h'),'image/png,image/webp,image/gif')}
     </section>
@@ -495,6 +499,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
     </section>
 
     <section class="pane" data-pane="fx">
+     <div class="cd"><h3>${lang==='ru'?'Эффект аватарки':'Avatar effect'}</h3>${og('s_avfx',AVFX.map(([k,ru,en])=>[k,lang==='ru'?ru:en]),F.avfx,k=>`<div class="pv"><i class="shp avatar-pv av-${k}"></i></div>`)}</div>
      <div class="cd"><h3>${t('namefx')}</h3>${og('s_namefx',NAMEFX.map(k=>[k,t('fx_'+k)]),F.namefx,k=>k==='none'?noneCard:`<div class="pv"><span class="nm nx-${k}">${esc(nm0)}</span></div>`)}</div>
      <div class="cd"><h3>${t('bgfx')}</h3>${og('s_bgfx',BGFX.map(k=>[k,t(k==='none'?'fx_none':'bf_'+k)]),F.bgfx,k=>k==='none'?noneCard:`<div class="pv"><canvas data-fx="${k}"></canvas></div>`)}${col('s_fxc',t('c_fx'),F.fxc)}</div>
      <div class="cd"><h3>${t('glow')}</h3>${sw('s_glowN',t('glow_n'),F.glowN)}${sw('s_glowS',t('glow_s'),F.glowS)}${sw('s_glowB',t('glow_b'),F.glowB)}</div>
@@ -510,6 +515,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
     </section>
 
     <section class="pane" data-pane="wid">
+     <div class="cd"><h3>${lang==='ru'?'Игры':'Games'}</h3><label class="fd"><small>${lang==='ru'?'По игре на строку: игра | ник | звание или описание | ссылка (не обязательно)':'One per line: game | nickname | rank | link (optional)'}</small><textarea id="gms" rows="4" maxlength="600" placeholder="War Thunder | MyNick | 100 уровень&#10;STALCRAFT | MyNick | клан, ранг&#10;CS2 | MyNick | Faceit 10">${esc(F.games)}</textarea></label></div>
      <div class="cd"><h3>${t('vis')}</h3>${sw('vs',t('vis'),F.vis)}<p class="mute sm">${t('v_real')}</p></div>
      <div class="cd" id="dccard" data-nd></div>
      <div class="cd"><h3>${t('clock')}</h3>${sw('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}</div>
@@ -692,7 +698,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
       const u=k==='site'?safeUrl(v):v?PRE[k][1].replace('{}',encodeURIComponent(v.replace(/^@/,''))):'';
       return{type:k,val:v,label:$('.ln',r).value.trim()||(k==='site'?'':PRE[k][0]),sub:$('.lb',r).value.trim(),url:u}}).filter(l=>l.label&&l.url).slice(0,30);
     const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
-      clock:$('#ck').checked,tz:$('#tz').value,
+      clock:$('#ck').checked,games:$('#gms').value.trim(),itu:ituUrl($('#itu').value),tz:$('#tz').value,
       oct:/^\d{1,12}$/.test($('#oct').value.trim())?$('#oct').value.trim():'',
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():'',
       loc:$('#loc').value.trim().slice(0,40),pron:$('#pron').value.trim().slice(0,30),occ:$('#occ').value.trim().slice(0,40),
@@ -745,6 +751,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
 
   /* ----- меню слева ----- */
   statsPane($('#statsmount'),p,url);
+  musicPick();
   subTabs($('.ds-main'));
   let tplLoaded=false;
   const go=k=>{
@@ -1126,7 +1133,7 @@ function renderProfile(p,o={}){
   R.setProperty('--bg',F.bgc);R.setProperty('--bone',F.tx);R.setProperty('--ic',F.ic);R.setProperty('--fxc',F.fxc);
   R.setProperty('--mute',`color-mix(in srgb,${F.tx} 60%,transparent)`);R.setProperty('--ptx',ptx);R.setProperty('--pmute',`color-mix(in srgb,${ptx} 62%,transparent)`);
   R.setProperty('--pbg',F.grad?`linear-gradient(135deg,rgba(${rgb(F.g1)},${po}),rgba(${rgb(F.g2)},${po}))`:`rgba(${rgb(pbase)},${po})`);
-  const bg=mediaUrl(p.bg_url),av=mediaUrl(p.avatar_url),mu=mediaUrl(p.music_url),lk=(Array.isArray(p.links)?p.links:[]).filter(l=>l&&typeof l==='object'&&safeUrl(l.url)).slice(0,30);
+  const bg=mediaUrl(p.bg_url),av=mediaUrl(p.avatar_url),mu=F.itu||mediaUrl(p.music_url),lk=(Array.isArray(p.links)?p.links:[]).filter(l=>l&&typeof l==='object'&&safeUrl(l.url)).slice(0,30);
   const isVid=/\.(mp4|webm)(\?|#|$)/i.test(bg),dcOn=/^\d{15,21}$/.test(F.discord);
   const ob=(Array.isArray(p.badges)?p.badges:[]).filter(k=>typeof k==='string'&&BADGE_META[k]&&!F.bhide.includes(k));
   const music=`<section class="panel" id="mp"><h2>${t('now')}</h2><div class="now"><div class="disc"></div><div><b id="trk"></b><small id="st">${t('pause')}</small></div></div>
@@ -1138,7 +1145,7 @@ function renderProfile(p,o={}){
    ${F.bgfx!=='none'?'<canvas id="fx"></canvas>':''}${F.grain?'<div class="grain"></div>':''}${F.aura?'<div class="aura"></div>':''}
    <div class="wrap">
     <header class="hero">
-     <div class="avatar" style="border-radius:${SHAPE[F.shape]||'50%'}">${av?`<img src="${esc(av)}" alt="">`:esc(name.slice(0,1).toUpperCase())}${dcOn?'<i class="sd" id="hdot"></i>':''}</div>
+     <div class="avatar av-${F.avfx}" style="border-radius:${SHAPE[F.shape]||'50%'}">${av?`<img src="${esc(av)}" alt="">`:esc(name.slice(0,1).toUpperCase())}${dcOn?'<i class="sd" id="hdot"></i>':''}</div>
      <h1 class="${F.namefx!=='none'?'nx-'+F.namefx:''} ${F.glowN?'glow-n':''} ${p.font==='Shuffle'?'shf':''}">${esc(name)}</h1>
      ${Number(p.account_no)>0?`<span class="uid" title="${esc(t('uid_h'))}">${t('uid')} <b>#${Number(p.account_no).toLocaleString(lang)}</b></span>`:''}
      ${ob.length?`<div class="badges ${F.glowB?'glow-b':''}"><div class="bpanel">${ob.map(k=>badgeHtml(k)).join('')}</div></div>`:''}
@@ -1313,6 +1320,10 @@ function widgets(F,views,live){
     $('img',w).src=safeUrl(u.avatar_url);$('b',w).textContent=u.login;$('small',w).textContent=u.bio||'';
   }).catch(()=>{});
   // реальные просмотры: число приходит с сервера (1 человек = 1 просмотр в час)
+  F.games.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]).slice(0,6).forEach(([g,n,info,link])=>{
+    const u=link?safeUrl(link):'';
+    P('#g3',esc(g.slice(0,30)),`<div class="game"><b>${esc(n.slice(0,30))}</b>${info?`<small>${esc(info.slice(0,80))}</small>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${lang==='ru'?'Открыть профиль':'Open profile'}</a>`:''}</div>`);
+  });
   if(F.vis)P('#g3',t('vtitle'),`<div class="clock"><span id="vwc">${esc(views.toLocaleString(lang))}</span></div><p class="sub">${t('vish')}</p>`);
 }
 
@@ -1342,6 +1353,24 @@ async function analytics(box,uid){
 /* ---------- снег на всём сайте ---------- */
 if(window===window.top&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   const c=document.createElement('canvas');c.id='snowfx';c.setAttribute('aria-hidden','true');document.body.append(c);bgfx(c,'snow','#fff');
+}
+
+/* ---------- поиск песен (iTunes) ---------- */
+function musicPick(){
+  const ru=lang==='ru',q=$('#mq'),box=$('#mres');
+  const set=(url,title)=>{$('#itu').value=url;const tr=$('#tr');tr.value=title.slice(0,60);tr.dispatchEvent(new Event('input',{bubbles:true}))};
+  const find=async()=>{
+    const term=q.value.trim();if(!term)return;box.textContent='…';
+    try{
+      const r=await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=8&country=ru&term='+encodeURIComponent(term));
+      const list=((await r.json()).results||[]).filter(s=>ituUrl(s.previewUrl));
+      box.textContent=list.length?'':(ru?'Ничего не найдено':'Nothing found');
+      list.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent=s.artistName+' — '+s.trackName;
+        b.onclick=()=>{set(s.previewUrl,b.textContent);box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};box.append(b)});
+    }catch(e){box.textContent=ru?'Поиск не ответил, попробуй ещё раз':'Search failed, try again'}
+  };
+  $('#mgo').onclick=find;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
+  $('#moff').onclick=()=>set('','');
 }
 
 /* ---------- запуск ---------- */
