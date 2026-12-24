@@ -936,7 +936,7 @@ async function showcase(){
 /* главная страница вокруг формы регистрации */
 function landing(){
   const ru=lang==='ru',T=(a,b)=>ru?a:b,form=$('#f');
-  form.insertAdjacentHTML('beforebegin',`<nav class="nav"><b>niceui</b><a class="toplink" href="/leaderboard">${T('Рейтинг','Top')}</a><button type="button" data-go="log">${T('Войти','Log in')}</button><button type="button" class="main" data-go="reg">${T('Создать бесплатно','Sign up free')}</button></nav>
+  form.insertAdjacentHTML('beforebegin',`<nav class="nav"><b>niceui</b><a class="toplink" href="/leaderboard">${T('Рейтинг','Top')}</a><a class="toplink" href="https://discord.gg/j5x7urVKRe" target="_blank" rel="noopener noreferrer">Discord</a><button type="button" data-go="log">${T('Войти','Log in')}</button><button type="button" class="main" data-go="reg">${T('Создать бесплатно','Sign up free')}</button></nav>
   <section class="lhero"><h1>${T('Весь твой мир','Your whole world')}<span>${T('по одной ссылке.','in one link.')}</span></h1><p>${T('Музыка, ссылки, статус Discord и эффекты на своей странице.','Music, links, Discord status and effects on your own page.')}</p>
   <div class="claim"><span>${esc(location.host)}/</span><input id="claim" maxlength="20" placeholder="username" aria-label="username"><button type="button" class="main" data-go="reg">${T('Забрать','Claim')}</button></div></section>
   <div id="showslot"></div><div class="nums" id="nums"></div><h2 class="lh">${T('Создай свою страницу','Create your page')}</h2>`);
@@ -1330,12 +1330,29 @@ function widgets(F,views,live){
 /* ---------- лидерборд ---------- */
 async function leaderboard(){
   const T=(a,b)=>lang==='ru'?a:b;
-  const {data,error}=await sb.from('profiles').select('username,display_name,avatar_url,views').eq('banned',false).order('views',{ascending:false}).limit(50);
-  if(error)throw error;
+  const TABS=[[0,T('За всё время','All time'),T('за всё время','of all time')],[30,T('За месяц','Month'),T('за последние 30 дней','in the last 30 days')],[7,T('За неделю','Week'),T('за последние 7 дней','in the last 7 days')]];
   document.title=T('Рейтинг','Leaderboard')+' · niceui';
-  app.innerHTML=`<main class="top50"><a class="shop-back" href="/?home">← ${T('На главную','Home')}</a><h1>${T('Рейтинг профилей','Leaderboard')}</h1><p class="mute">${T('Топ-50 по просмотрам','Top 50 by views')}</p><ol>${(data||[]).map((p,i)=>{
-    const n=p.display_name||p.username,av=mediaUrl(p.avatar_url);
-    return `<li><a href="/${encodeURIComponent(p.username)}"><b class="pos">${i+1}</b>${av?`<img src="${esc(av)}" alt="" loading="lazy">`:`<i>${esc(n.slice(0,1).toUpperCase())}</i>`}<span><strong>${esc(n)}</strong><small>@${esc(p.username)}</small></span><em>${(Number(p.views)||0).toLocaleString(lang)}</em></a></li>`}).join('')}</ol></main>`;
+  app.innerHTML=`<main class="top50"><a class="shop-back" href="/?home">← ${T('На главную','Home')}</a>
+    <header class="lb-head"><h1>${T('Рейтинг по просмотрам','Views leaderboard')}</h1><p id="lbsub"></p>
+    <div class="lb-tabs">${TABS.map(([d,n])=>`<button type="button" data-d="${d}">${n}</button>`).join('')}</div></header>
+    <div class="lb-cols"><b>#</b><span>${T('Профиль','Profile')}</span><em>${T('Просмотры','Views')}</em></div><ol id="lbl"></ol></main>`;
+  let gen=0;
+  const show=async days=>{
+    const g=++gen,list=$('#lbl');
+    app.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===days));
+    $('#lbsub').textContent=T('Топ-50 профилей по просмотрам ','Top 50 profiles by views ')+TABS.find(x=>x[0]===days)[2]+'.';
+    list.innerHTML='<li class="mute">…</li>';
+    const {data,error}=await(days?sb.rpc('leaderboard_top',{p_days:days})
+      :sb.from('profiles').select('username,display_name,avatar_url,views').eq('banned',false).order('views',{ascending:false}).limit(50));
+    if(g!==gen)return; // пока грузили, нажали другую вкладку
+    if(error){console.error(error);list.innerHTML=`<li class="mute">${T('Не удалось загрузить рейтинг.','Could not load the leaderboard.')}</li>`;return}
+    list.innerHTML=(data||[]).map((p,i)=>{
+      const n=p.display_name||p.username,av=mediaUrl(p.avatar_url);
+      return `<li><a href="/${encodeURIComponent(p.username)}"><b class="pos">${i+1}</b>${av?`<img src="${esc(av)}" alt="" loading="lazy">`:`<i>${esc(n.slice(0,1).toUpperCase())}</i>`}<span><strong>${esc(n)}</strong><small>@${esc(p.username)}</small></span><em>${(Number(p.views)||0).toLocaleString(lang)}</em></a></li>`}).join('')
+      ||`<li class="mute">${T('За этот период просмотров пока нет.','No views in this period yet.')}</li>`;
+  };
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>show(+b.dataset.d));
+  await show(0);
 }
 /* ---------- аналитика ---------- */
 async function analytics(box,uid){
