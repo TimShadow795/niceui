@@ -29,3 +29,22 @@
 .blk-h b{flex:1}
 .sh-img{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .sh-img img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#111}
+/* ---- снег, аватар, рейтинг, аналитика ---- */
+#snowfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;opacity:.7}
+@property --spin{syntax:'<angle>';inherits:false;initial-value:0deg}
+.prof .avatar{transition:scale .25s}.prof .avatar:hover{scale:1.1}
+.prof .avatar::before{content:'';position:absolute;inset:-10px;padding:3px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--spin),transparent,var(--ac),transparent 40%,transparent 50%,var(--ac),transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 6px var(--ac));animation:avspin 3s linear infinite}
+@keyframes avspin{to{--spin:360deg}}
+.auth .nav .toplink{font:700 .9rem Manrope,sans-serif;text-decoration:none;padding:.6rem .4rem}
+.top50{max-width:640px;margin:0 auto;padding:2rem 1rem 4rem}
+.top50 h1{font:800 clamp(1.8rem,8vw,3rem)/1.1 Manrope,sans-serif}
+.top50 ol{list-style:none;display:grid;gap:.6rem;margin-top:1.5rem}
+.top50 a{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:16px;text-decoration:none;background:#0e0e11}
+.top50 a:hover{border-color:#fff}
+.top50 li:nth-child(-n+3) a{padding:1.2rem 1rem;border-color:#ffd76a}
+.top50 li:nth-child(2) a{border-color:#cfd6e0}.top50 li:nth-child(3) a{border-color:#d69562}
+.top50 .pos{width:1.8rem;flex:none}
+.top50 img,.top50 a>i{width:46px;height:46px;flex:none;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#222;font-style:normal}
+.top50 span{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}.top50 small{color:var(--mute)}
+.top50 em{font-style:normal;font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px}.bars i{flex:1;background:var(--bone);border-radius:3px 3px 0 0}
