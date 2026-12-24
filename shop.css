@@ -55,3 +55,18 @@
 .bars{display:flex;align-items:flex-end;gap:3px;height:140px}.bars i{flex:1;background:var(--bone);border-radius:3px 3px 0 0}
 .mres{display:grid;gap:.4rem}.mres button{text-align:left}.mres button.on{background:var(--bone);color:#000}
 .game{display:grid;gap:.3rem}.game b{font-size:1.2rem;overflow-wrap:anywhere}.game small{color:var(--mute);overflow-wrap:anywhere}
+/* ---- рейтинг: градиенты и периоды ---- */
+.lb-head{padding:1.5rem;border-radius:22px;border:1px solid #a86be033;background:linear-gradient(135deg,#3b1d4f,#1c1024 55%,#0e0e11)}
+.lb-head p{color:#b9adc4;margin:.5rem 0 1rem}
+.lb-tabs{display:flex;flex-wrap:wrap;gap:.5rem}
+.lb-tabs button{background:#0008;color:#fff;border:1px solid transparent;border-radius:99px;padding:.5rem 1rem;font-size:.9rem}
+.lb-tabs button.on{border-color:#fff;background:linear-gradient(135deg,#7b3fa6,#3b1d4f)}
+.lb-cols{display:flex;gap:.8rem;padding:1.2rem 1rem 0;font-size:.75rem;text-transform:uppercase;color:var(--mute)}
+.lb-cols b{width:1.8rem}.lb-cols span{flex:1}.lb-cols em{font-style:normal}
+.top50 ol{margin-top:.6rem}
+.top50 a{background:linear-gradient(90deg,#1b1522,#0e0e11)}
+.top50 li:nth-child(1) a{background:linear-gradient(90deg,#4a3c12,#1a1710 60%,#0e0e11);border-color:#ffd76a88}
+.top50 li:nth-child(2) a{background:linear-gradient(90deg,#343a46,#17191e 60%,#0e0e11);border-color:#cfd6e088}
+.top50 li:nth-child(3) a{background:linear-gradient(90deg,#46281a,#1c1411 60%,#0e0e11);border-color:#d6956288}
+.top50 li:nth-child(-n+3) .pos{color:#ffd76a}
+@media(max-width:560px){.auth .nav{flex-wrap:wrap;justify-content:center;border-radius:22px;padding:.7rem;gap:.4rem}.auth .nav b{width:100%;margin:0;text-align:center}}
