@@ -73,3 +73,8 @@
 /* ---- забытый пароль ---- */
 #f #forgot{display:none}
 #f[data-mode=log] #forgot{display:block;background:none;color:#a1a1aa;border:0;padding:.4rem;font:600 .9rem Manrope,sans-serif;text-decoration:underline;cursor:pointer}
+/* ---- жалоба ---- */
+.report{display:block;margin:.6rem auto 0;background:none;border:0;padding:.4rem;color:var(--mute);font:600 .8rem Manrope,sans-serif;text-decoration:underline;cursor:pointer}
+.why{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;border:1px solid var(--line);border-radius:12px;cursor:pointer;font:600 .92rem Manrope,sans-serif;color:#fff}
+.why input{width:auto;accent-color:#fff}
+.why:has(:checked){border-color:#fff}
