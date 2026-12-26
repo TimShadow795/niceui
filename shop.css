@@ -78,3 +78,17 @@
 .why{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;border:1px solid var(--line);border-radius:12px;cursor:pointer;font:600 .92rem Manrope,sans-serif;color:#fff}
 .why input{width:auto;accent-color:#fff}
 .why:has(:checked){border-color:#fff}
+/* ---- лайки, гостевая, клики, админка ---- */
+.like{display:block;margin:.8rem auto 0;padding:.5rem 1.2rem;border-radius:99px;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;font:700 .9rem Manrope,sans-serif;cursor:pointer}
+.like[hidden]{display:none}.like.on{background:#fff;color:#000}
+.gb form{display:grid;gap:.5rem}
+.gbmsg{font-size:.85rem;margin:.4rem 0}
+.gbl{display:grid;gap:.5rem;max-height:320px;overflow:auto}
+.gbi{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .9rem;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.gbi>div{flex:1;min-width:0}.gbi small{color:var(--mute)}
+.gbi>button{padding:.3rem .6rem;font-size:.8rem;flex:none}
+.clk{display:flex;gap:.8rem;justify-content:space-between}.clk span{min-width:0;overflow-wrap:anywhere}
+.adm .cd{margin-top:1rem}
+.adm .gbi a,.adm a{display:inline;padding:0;border:0;background:none}
+.adm a.shop-back{display:inline-block}
+.lb-me{font-weight:800;color:#fff!important}.lb-me:empty{display:none}
