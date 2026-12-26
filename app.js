@@ -149,7 +149,7 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',oct:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',layout:'classic',say:'',avfx:'ring',games:'',itu:''};
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',layout:'classic',say:'',avfx:'ring',games:'',itu:'',gb:1};
 const AVFX=[['ring','Кольцо','Ring'],['rainbow','Радуга','Rainbow'],['pulse','Пульс','Pulse'],['orbit','Орбита','Orbit'],['none','Без эффекта','None']];
 const ituUrl=u=>typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.itunes\.apple\.com\/[^\s"'<>]+$/i.test(u)?u:'';
 const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','layout','say','avfx'];
@@ -160,7 +160,7 @@ const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
   for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','layout','say','games','itu'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
-  for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','vis','clock'])f[k]=!!f[k];
+  for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','vis','clock','gb'])f[k]=!!f[k];
   f.avfx=AVFX.some(a=>a[0]===f.avfx)?f.avfx:'ring';f.games=f.games.slice(0,600);f.itu=ituUrl(f.itu);
   f.namefx=NAMEFX.includes(r.namefx)?r.namefx:((r.glitch===undefined||r.glitch)?'glitch':'none');
   f.bgfx=BGFX.includes(r.bgfx)?r.bgfx:(r.particles?'particles':'none');
@@ -527,6 +527,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
     <section class="pane" data-pane="wid">
      <div class="cd"><h3>${lang==='ru'?'Игры':'Games'}</h3><label class="fd"><small>${lang==='ru'?'По игре на строку: игра | ник | звание или описание | ссылка (не обязательно)':'One per line: game | nickname | rank | link (optional)'}</small><textarea id="gms" rows="4" maxlength="600" placeholder="War Thunder | MyNick | 100 уровень&#10;STALCRAFT | MyNick | клан, ранг&#10;CS2 | MyNick | Faceit 10">${esc(F.games)}</textarea></label></div>
      <div class="cd"><h3>${t('vis')}</h3>${sw('vs',t('vis'),F.vis)}<p class="mute sm">${t('v_real')}</p></div>
+     <div class="cd"><h3>${lang==='ru'?'Гостевая книга':'Guestbook'}</h3>${sw('gbs',lang==='ru'?'Показывать на странице':'Show on my page',F.gb)}</div>
      <div class="cd" id="dccard" data-nd></div>
      <div class="cd"><h3>${t('clock')}</h3>${sw('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}</div>
      <div class="cd"><h3>GitHub · Roblox · Octane</h3>${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}${fld('oct','Octane ID',F.oct,'','1')}</div>
@@ -567,6 +568,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
   </div>`;
 
   const root=$('.ds'),main=$('.ds-main');
+  sb.rpc('is_admin').then(({data})=>{const f=$('.ds-foot');if(data&&f)f.insertAdjacentHTML('afterbegin','<a class="btn ghost sm" href="/admin">Admin</a>')});
   let mt;const msg=x=>{const m=$('#msg');m.textContent=x;m.classList.add('show');clearTimeout(mt);mt=setTimeout(()=>m.classList.remove('show'),3500)};
   securityPane($('#secbox'),session.user,msg).catch(e=>msg(t('err')+(e&&e.message||'')));
   $('#dn').maxLength=50;
@@ -707,7 +709,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
     const ls=[...document.querySelectorAll('.lrow')].map(r=>{const k=$('.lt',r).value,v=$('.lv',r).value.trim();
       const u=k==='site'?safeUrl(v):v?PRE[k][1].replace('{}',encodeURIComponent(v.replace(/^@/,''))):'';
       return{type:k,val:v,label:$('.ln',r).value.trim()||(k==='site'?'':PRE[k][0]),sub:$('.lb',r).value.trim(),url:u}}).filter(l=>l.label&&l.url).slice(0,30);
-    const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,
+    const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,gb:$('#gbs').checked,
       clock:$('#ck').checked,games:$('#gms').value.trim(),itu:ituUrl($('#itu').value),tz:$('#tz').value,
       oct:/^\d{1,12}$/.test($('#oct').value.trim())?$('#oct').value.trim():'',
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():'',
@@ -877,6 +879,7 @@ async function profile(u){
   renderProfile(p,{preview:embed,names,views:Number(p.views)||0});
   if(embed)return;
   reportButton(p.username);
+  social(p).catch(console.error);
   if(typeof shopLink==='function')shopLink(p);
   // просмотр засчитывается на сервере (1 с одного IP в час), функция возвращает настоящее число — показываем его
   const key='v_'+p.username;
@@ -918,6 +921,76 @@ function reportButton(uname){
     };
   };
   foot.after(b);
+}
+
+/* лайки, клики по ссылкам и гостевая книга на странице профиля */
+async function social(p){
+  const T=(a,b)=>lang==='ru'?a:b,uname=p.username,hero=$('.hero',app),grid=$('.prof .grid',app);if(!hero||!grid)return;
+  const click=e=>{const a=e.target.closest('.links a.link');if(a&&e.button<2)sb.rpc('click_link',{p_uname:uname,p_url:a.getAttribute('href')}).then(()=>{})};
+  $('.prof',app).addEventListener('click',click);$('.prof',app).addEventListener('auxclick',click);
+
+  const like=document.createElement('button');like.type='button';like.className='like';like.hidden=true;hero.append(like);
+  const setLike=async toggle=>{
+    const {data,error}=await sb.rpc('like_profile',{p_uname:uname,p_toggle:toggle});
+    if(error||!data)return;
+    like.hidden=false;like.textContent='♥ '+Number(data.n).toLocaleString(lang);like.classList.toggle('on',data.liked);
+  };
+  like.onclick=async()=>{like.disabled=true;await setLike(true);like.disabled=false};
+  setLike(false);
+
+  if(!cleanFx(p.fx).gb)return;
+  const {data:{session}}=await sb.auth.getSession(),own=session&&session.user.id===p.id;
+  const box=document.createElement('section');box.className='panel gb';
+  box.innerHTML=`<h2>${T('Гостевая книга','Guestbook')}</h2><form><input name="n" maxlength="24" placeholder="${T('Твоё имя','Your name')}" required><input name="b" maxlength="200" placeholder="${T('Сообщение','Message')}" required><button type="submit">${T('Отправить','Send')}</button></form><p class="gbmsg" role="status"></p><div class="gbl"></div>`;
+  const list=$('.gbl',box),form=$('form',box),say=x=>$('.gbmsg',box).textContent=x;
+  const load=async()=>{
+    const {data,error}=await sb.rpc('gb_list',{p_uname:uname});
+    if(error)return false;
+    list.innerHTML=(data||[]).map(m=>`<div class="gbi"><div><b>${esc(m.name)}</b> <small>${new Date(m.created_at).toLocaleDateString(lang)}</small><p>${esc(m.body)}</p></div>${own?`<button type="button" data-del="${Number(m.id)}" aria-label="x">✕</button>`:''}</div>`).join('');
+    return true;
+  };
+  list.onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;await sb.rpc('gb_delete',{p_id:+b.dataset.del});load()};
+  form.onsubmit=async e=>{
+    e.preventDefault();const btn=$('button',form);btn.disabled=true;
+    const {data,error}=await sb.rpc('gb_add',{p_uname:uname,p_name:form.n.value,p_body:form.b.value});
+    btn.disabled=false;
+    if(error||data!=='ok')return say(data==='rate'?T('Слишком часто, попробуй позже.','Too often, try later.'):T('Не получилось отправить.','Could not send.'));
+    form.b.value='';say('');load();
+  };
+  if(await load())grid.append(box);
+}
+
+/* админка /admin: права проверяет сама база (is_admin) */
+async function adminPage(){
+  const T=(a,b)=>lang==='ru'?a:b;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return location.replace('/');
+  if(!await mfaGate())return;
+  const {data:ok}=await sb.rpc('is_admin');
+  if(!ok){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute"><a href="/">${T('На главную','Home')}</a></p></div>`;return}
+  app.innerHTML=`<main class="top50 adm"><a class="shop-back" href="/dashboard">← ${T('В кабинет','Dashboard')}</a><h1>${T('Админка','Admin')}</h1>
+    <div class="cd"><h3>${T('Пользователь','User')}</h3><form id="af" class="mylink"><input id="au" maxlength="20" placeholder="${T('ник','username')}" required><button type="submit" class="sm">${T('Найти','Find')}</button></form><div id="ares"></div></div>
+    <div class="cd"><h3>${T('Жалобы','Reports')}</h3><div id="arep"></div></div></main>`;
+  const find=async name=>{
+    const box=$('#ares'),{data:u,error}=await sb.rpc('admin_user',{p_uname:name});
+    if(error||!u){box.textContent=error?error.message:T('Не найден.','Not found.');return}
+    const has=new Set(u.badges||[]);
+    const set=async(banned,badges)=>{const {error}=await sb.rpc('admin_set',{p_uname:u.username,p_banned:banned,p_badges:badges});if(error)return alert(error.message);find(u.username)};
+    box.innerHTML=`<p><a href="/${esc(u.username)}" target="_blank" rel="noopener">@${esc(u.username)}</a> · ${u.banned?T('забанен','banned'):T('активен','active')}</p>
+      <button type="button" class="sm" id="aban">${u.banned?T('Разбанить','Unban'):T('Забанить','Ban')}</button>
+      <div class="bgrid">${Object.keys(BADGE_META).map(k=>`<button type="button" class="bdg big ${has.has(k)?'':'off'}" data-b="${k}" data-tip="${esc(t('b_'+k))}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</button>`).join('')}</div>`;
+    $('#aban').onclick=()=>{if(confirm(u.banned?T('Разбанить?','Unban?'):T('Забанить?','Ban?')))set(!u.banned,[...has])};
+    box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;has.has(k)?has.delete(k):has.add(k);set(u.banned,[...has])});
+  };
+  $('#af').onsubmit=e=>{e.preventDefault();find($('#au').value.trim().toLowerCase())};
+  const reports=async()=>{
+    const {data,error}=await sb.rpc('admin_reports'),box=$('#arep');
+    if(error){box.textContent=error.message;return}
+    box.innerHTML=(data||[]).map(r=>`<div class="gbi"><div><b>@${esc(r.username)}</b> <small>${new Date(r.created_at).toLocaleString(lang)}</small><p>${esc(r.reason)}</p></div><button type="button" class="ghost sm" data-u="${esc(r.username)}">${T('Открыть','Open')}</button><button type="button" class="ghost sm" data-x="${Number(r.id)}">✕</button></div>`).join('')||`<p class="mute">${T('Жалоб нет.','No reports.')}</p>`;
+    box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{$('#au').value=b.dataset.u;find(b.dataset.u);scrollTo(0,0)});
+    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await sb.rpc('admin_del_report',{p_id:+b.dataset.x});reports()});
+  };
+  await reports();
 }
 
 /* страница для iframe в редакторе: рисует то, что пришло от родителя, ничего не сохраняет и просмотры не считает */
@@ -1412,7 +1485,7 @@ async function leaderboard(){
   const TABS=[[0,T('За всё время','All time'),T('за всё время','of all time')],[30,T('За месяц','Month'),T('за последние 30 дней','in the last 30 days')],[7,T('За неделю','Week'),T('за последние 7 дней','in the last 7 days')]];
   document.title=T('Рейтинг','Leaderboard')+' · niceui';
   app.innerHTML=`<main class="top50"><a class="shop-back" href="/?home">← ${T('На главную','Home')}</a>
-    <header class="lb-head"><h1>${T('Рейтинг по просмотрам','Views leaderboard')}</h1><p id="lbsub"></p>
+    <header class="lb-head"><h1>${T('Рейтинг по просмотрам','Views leaderboard')}</h1><p id="lbsub"></p><p id="lbme" class="lb-me"></p>
     <div class="lb-tabs">${TABS.map(([d,n])=>`<button type="button" data-d="${d}">${n}</button>`).join('')}</div></header>
     <div class="lb-cols"><b>#</b><span>${T('Профиль','Profile')}</span><em>${T('Просмотры','Views')}</em></div><ol id="lbl"></ol></main>`;
   let gen=0;
@@ -1421,6 +1494,8 @@ async function leaderboard(){
     app.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===days));
     $('#lbsub').textContent=T('Топ-50 профилей по просмотрам ','Top 50 profiles by views ')+TABS.find(x=>x[0]===days)[2]+'.';
     list.innerHTML='<li class="mute">…</li>';
+    $('#lbme').textContent='';
+    sb.rpc('my_rank',{p_days:days}).then(r=>{const me=$('#lbme');if(g===gen&&me&&r.data)me.textContent=T(`Ты на ${r.data} месте`,`Your place: #${r.data}`)});
     const {data,error}=await(days?sb.rpc('leaderboard_top',{p_days:days})
       :sb.from('profiles').select('username,display_name,avatar_url,views').eq('banned',false).order('views',{ascending:false}).limit(50));
     if(g!==gen)return; // пока грузили, нажали другую вкладку
@@ -1445,6 +1520,8 @@ async function analytics(box,uid){
   box.innerHTML=`<div class="cd"><h3>${T('Просмотры','Views')}</h3><div class="stnums">${nums.map(([n,l],i)=>`<div><b>${error&&i<3?'—':n.toLocaleString(lang)}</b><span>${l}</span></div>`).join('')}</div></div>
   <div class="cd"><h3>${T('По дням (UTC)','By day (UTC)')}</h3>${error?`<p class="mute">${T('История не подключена: выполни analytics.sql в Supabase.','No history yet: run analytics.sql in Supabase.')}</p>`:`<div class="bars">${v.map((n,i)=>`<i style="height:${Math.max(2,n/max*100)}%" title="${days[i]}: ${n}"></i>`).join('')}</div>`}</div>
   <p><a href="/leaderboard">${T('Рейтинг профилей','Leaderboard')}</a> | <a href="/?home">${T('Главная','Home')}</a></p>`;
+  const {data:cl,error:ce}=await sb.rpc('my_clicks');
+  if(!ce)box.querySelector('.cd:last-of-type').insertAdjacentHTML('afterend',`<div class="cd"><h3>${T('Клики по ссылкам','Link clicks')}</h3>${(cl||[]).map(c=>`<div class="clk"><span>${esc(c.url)}</span><b>${Number(c.n).toLocaleString(lang)}</b></div>`).join('')||`<p class="mute">${T('Кликов пока нет.','No clicks yet.')}</p>`}</div>`);
 }
 /* ---------- снег на всём сайте ---------- */
 if(window===window.top&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -1473,6 +1550,7 @@ function musicPick(){
 if(!path)home().catch(fail);
 else if(path==='dashboard')dash().catch(fail);
 else if(path==='preview')previewPage();
+else if(path==='admin')adminPage().catch(fail);
 else if(path==='leaderboard')leaderboard().catch(fail);
 else if(/^[a-z0-9_]{1,20}\/shop$/.test(path))shopPage(path.split('/')[0]).catch(fail);
 else profile(path).catch(fail);
