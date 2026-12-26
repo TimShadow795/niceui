@@ -876,12 +876,48 @@ async function profile(u){
   const embed=new URLSearchParams(location.search).has('embed');   // мини-страница для витрины: без гейта и без накрутки просмотров
   renderProfile(p,{preview:embed,names,views:Number(p.views)||0});
   if(embed)return;
+  reportButton(p.username);
   if(typeof shopLink==='function')shopLink(p);
   // просмотр засчитывается на сервере (1 с одного IP в час), функция возвращает настоящее число — показываем его
   const key='v_'+p.username;
   if(!seen.has(key)){seen.add(key);
     sb.rpc('bump_views',{uname:p.username}).then(r=>{const n=Number(r&&r.data);if(Number.isFinite(n)&&n>0){const e=$('#vwc');if(e)e.textContent=n.toLocaleString(lang)}}).catch(()=>{});
   }
+}
+
+/* жалоба на профиль: уходит в таблицу reports в Supabase */
+function reportButton(uname){
+  const T=(a,b)=>lang==='ru'?a:b,foot=$('.foot',app);if(!foot)return;
+  const b=document.createElement('button');b.type='button';b.className='report';b.textContent=T('Пожаловаться','Report');
+  // [что увидит посетитель (ru, en)]; в базу всегда пишется русский вариант
+  const WHY=[['Спам или реклама','Spam or ads'],['Мошенничество','Scam'],['Контент 18+','18+ content'],['Чужие личные данные','Someone’s personal data'],['Другое','Other']];
+  b.onclick=()=>{
+    const m=document.createElement('div');m.className='cm';
+    m.innerHTML=`<form class="cm-b" role="dialog" aria-modal="true"><h3>${T('Пожаловаться','Report')}</h3>
+      ${WHY.map(([ru,en],i)=>`<label class="why"><input type="radio" name="why" value="${i}">${T(ru,en)}</label>`).join('')}
+      <textarea rows="3" maxlength="480" placeholder="${T('Напиши, что не так','Tell us what is wrong')}" hidden></textarea>
+      <p role="status"></p><div class="row"><button type="button" class="ghost">${T('Отмена','Cancel')}</button><button type="submit">${T('Отправить','Send')}</button></div></form>`;
+    document.body.append(m);
+    const form=$('form',m),text=$('textarea',m),say=x=>$('p',m).textContent=x,send=$('[type=submit]',m);
+    const close=()=>{document.removeEventListener('keydown',key);m.remove()},key=e=>{if(e.key==='Escape')close()};
+    document.addEventListener('keydown',key);
+    $('.ghost',m).onclick=close;
+    form.onchange=()=>{const r=$('input:checked',m);text.hidden=!r||+r.value!==WHY.length-1;say('')};
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const r=$('input:checked',m);if(!r)return say(T('Выбери причину.','Pick a reason.'));
+      let reason=WHY[+r.value][0];
+      if(+r.value===WHY.length-1){
+        const own=text.value.trim();if(own.length<3)return say(T('Напиши чуть подробнее.','Please add a bit more detail.'));
+        reason+=': '+own;
+      }
+      send.disabled=true;
+      const {data,error}=await sb.rpc('report_profile',{p_uname:uname,p_reason:reason.slice(0,500)});
+      if(error||!data){send.disabled=false;return say(T('Не получилось отправить, попробуй позже.','Could not send, try later.'))}
+      close();b.disabled=true;b.textContent=T('Жалоба отправлена','Report sent');
+    };
+  };
+  foot.after(b);
 }
 
 /* страница для iframe в редакторе: рисует то, что пришло от родителя, ничего не сохраняет и просмотры не считает */
