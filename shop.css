@@ -70,3 +70,6 @@
 .top50 li:nth-child(3) a{background:linear-gradient(90deg,#2a2a2d,#141416 60%,#0b0b0c);border-color:#ffffff44}
 .top50 li:nth-child(-n+3) .pos{color:#fff}
 @media(max-width:560px){.auth .nav{flex-wrap:wrap;justify-content:center;border-radius:22px;padding:.7rem;gap:.4rem}.auth .nav b{width:100%;margin:0;text-align:center}}
+/* ---- забытый пароль ---- */
+#f #forgot{display:none}
+#f[data-mode=log] #forgot{display:block;background:none;color:#a1a1aa;border:0;padding:.4rem;font:600 .9rem Manrope,sans-serif;text-decoration:underline;cursor:pointer}
