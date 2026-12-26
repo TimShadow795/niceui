@@ -214,6 +214,7 @@ async function home(){
     <input id="p" type="password" placeholder="${t('pass')}" minlength="8" autocomplete="current-password" required>
     <div id="cf"></div>
     <div class="row"><button type="submit">${t('create')}</button><button type="button" id="log" class="ghost">${t('login')}</button></div>
+    <button type="button" id="forgot">${lang==='ru'?'Забыли пароль?':'Forgot password?'}</button>
     <p id="msg" role="status"></p></form></div>`;
   $('.center',app).classList.add('auth');landing();authUI();showcase().catch(console.error);
   const msg=x=>$('#msg').textContent=x;
@@ -249,6 +250,15 @@ async function home(){
     // почта уже занята: Supabase не даёт ошибку и письмо не шлёт, а возвращает пользователя без identities
     if(data.user&&data.user.identities&&!data.user.identities.length)return msg(lang==='ru'?'Эта почта уже зарегистрирована. Нажми «Вход».':'This email is already registered. Use Log in.');
     if(data.session)location.href='/dashboard';else askCode($('#e').value.trim());
+  };
+  $('#forgot').onclick=async()=>{
+    const email=$('#e').value.trim();
+    if(!email||!$('#e').checkValidity())return msg(t('e_bad'));
+    const b=$('#forgot');b.disabled=true;
+    const {error}=await sb.auth.resetPasswordForEmail(email,{captchaToken:tok||undefined});
+    b.disabled=false;resetCap();
+    if(error)return msg(error.message);
+    msg('');askReset(email);
   };
   $('#log').onclick=async()=>{
     const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value});
@@ -1086,7 +1096,7 @@ function authUI(){
   f.insertAdjacentHTML('afterbegin',`<button type="button" class="ax" aria-label="${T('Закрыть','Close')}">✕</button><h2 class="at"></h2><div class="atabs"><button type="button" data-m="reg">${T('Регистрация','Sign up')}</button><button type="button" data-m="log">${T('Вход','Log in')}</button></div>`);
   f.dataset.art=T('Твоя страница.\nТвои правила.','Your page.\nYour rules.');
   const open=m=>{
-    f.classList.add('pop');f.dataset.mode=m;
+    f.classList.add('pop');f.dataset.mode=m;f.querySelector('.rc')?.remove();
     $('.at',f).textContent=m==='log'?T('С возвращением','Welcome back'):T('Создай свою страницу','Create your page');
     f.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
     setTimeout(()=>$(m==='log'?'#e':'#u').focus(),350);
@@ -1118,6 +1128,39 @@ function askCode(email){
   $('#otpok').onclick=check;
   $('#otpre').onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email});say(error?error.message:T('Отправил','Sent'))};
   otp.focus();
+}
+/* забытый пароль: код из письма, потом новый пароль */
+function askReset(email){
+  const f=$('#f'),T=(a,b)=>lang==='ru'?a:b;
+  f.dataset.mode='code';$('.at',f).textContent=T('Восстановление пароля','Reset password');
+  const box=document.createElement('div');box.className='codebox rc';
+  box.innerHTML=`<p>${T('Если такой аккаунт есть, мы отправили код на','If this account exists, we sent a code to')} ${esc(email)}</p><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••"><button type="button" id="otpok">${T('Подтвердить','Confirm')}</button><p id="otpm" role="status"></p>`;
+  f.append(box);
+  const otp=$('#otp',box),ok=$('#otpok',box);
+  const check=async()=>{
+    if(ok.disabled||otp.value.length<6)return;ok.disabled=true;
+    const {error}=await sb.auth.verifyOtp({email,token:otp.value,type:'recovery'});
+    if(error){ok.disabled=false;$('#otpm',box).textContent=T('Неверный или устаревший код','Wrong or expired code');return}
+    await mfaGate(); // если включена 2FA, без кода из приложения пароль не сменить
+    newPassword();
+  };
+  otp.oninput=()=>{otp.value=otp.value.replace(/\D/g,'')};
+  otp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
+  ok.onclick=check;
+  otp.focus();
+}
+function newPassword(){
+  const T=(a,b)=>lang==='ru'?a:b;
+  app.innerHTML=`<div class="center auth"><form id="np" class="card"><h3>${T('Новый пароль','New password')}</h3>
+    <input id="npw" type="password" minlength="8" autocomplete="new-password" placeholder="${t('pass')}" required>
+    <button type="submit">${t('save')}</button><p id="msg" role="status"></p></form></div>`;
+  $('#npw').focus();
+  $('#np').onsubmit=async e=>{
+    e.preventDefault();
+    const {error}=await sb.auth.updateUser({password:$('#npw').value});
+    if(error){$('#msg').textContent=t('err')+error.message;return}
+    location.href='/dashboard';
+  };
 }
 function renderProfile(p,o={}){
   teardown();const gen=++renderGen,live=()=>gen===renderGen,pre=!!o.preview;
