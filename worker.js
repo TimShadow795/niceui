@@ -39,6 +39,8 @@ export default {
     if (url.pathname === '/api/discord/start') return discordStart(request, env, url);
     if (url.pathname === '/api/discord/callback') return discordCallback(request, env, url);
     if (url.pathname === '/api/octane' || url.pathname === '/api/octane/avatar') return octane(request, url);
+    const page = request.method === 'GET' && url.pathname.match(/^\/([A-Za-z0-9_]{1,20})\/?$/);
+    if (page && !NOT_PROFILE.includes(page[1].toLowerCase())) return preview(request, env, url, page[1].toLowerCase());
     if (url.pathname !== '/api/ticket') return env.ASSETS.fetch(request);
 
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -111,6 +113,36 @@ export default {
   }
 };
 
+
+/* превью ссылки для Discord и Telegram: подставляем в index.html имя, описание и аватарку */
+const NOT_PROFILE = ['dashboard', 'login', 'admin', 'api', 'index', 'assets', 'preview', 'leaderboard'];
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function preview(request, env, url, name) {
+  let p = null;
+  try {
+    const get = async q => {
+      const r = await fetch(`${env.SUPABASE_URL}/rest/v1/${q}`, { headers: { apikey: SB_PUB } });
+      return r.ok ? (await r.json())[0] : null;
+    };
+    const cols = 'display_name,username,bio,avatar_url,banned';
+    p = await get(`profiles?username=eq.${name}&select=${cols}`);
+    if (!p) p = (await get(`aliases?username=eq.${name}&select=profiles(${cols})`))?.profiles;
+  } catch (e) { console.error('preview', e); }
+  if (!p || p.banned) return env.ASSETS.fetch(request);
+
+  const page = await env.ASSETS.fetch(new Request(new URL('/', url)));
+  const title = p.display_name || p.username;
+  const desc = String(p.bio || '@' + p.username).slice(0, 200);
+  const image = String(p.avatar_url || '').startsWith(env.SUPABASE_URL + '/storage/v1/object/public/media/') ? p.avatar_url : '';
+  const meta = [['og:title', title], ['og:description', desc], ['og:url', url.origin + '/' + name], ['og:site_name', 'niceui'], ['og:image', image]]
+    .filter(([, v]) => v).map(([k, v]) => `<meta property="${k}" content="${escHtml(v)}">`).join('') + '<meta name="twitter:card" content="summary">';
+  return new HTMLRewriter()
+    .on('title', { element: el => { el.setInnerContent(title); } })
+    .on('meta[name="description"]', { element: el => { el.setAttribute('content', desc); } })
+    .on('head', { element: el => { el.append(meta, { html: true }); } })
+    .transform(page);
+}
 
 // виджет Octane: браузер не ходит на octane.wtf сам, запрос идёт через Worker
 async function octane(request, url) {
