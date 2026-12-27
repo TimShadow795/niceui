@@ -92,3 +92,23 @@
 .adm .gbi a,.adm a{display:inline;padding:0;border:0;background:none}
 .adm a.shop-back{display:inline-block}
 .lb-me{font-weight:800;color:#fff!important}.lb-me:empty{display:none}
+/* ---- часы не вылезают из карточки ---- */
+.panel:has(>.clock){container-type:inline-size}
+.panel>.clock{font-size:clamp(1.2rem,17cqw,2.7rem);max-width:100%}
+.panel .sub{overflow-wrap:anywhere}
+/* ---- свой Discord-сервер ---- */
+.dsv{display:flex;align-items:center;gap:.8rem}
+.dsv img{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover}
+.dsv>div{flex:1;min-width:0}.dsv b{display:block;overflow-wrap:anywhere}
+.dsv small{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;color:var(--mute);font-size:.78rem}
+.dsv small i{width:8px;height:8px;border-radius:50%;background:#888}.dsv small i.on{background:#23a55a}
+.dsv a{flex:none;background:#248046;color:#fff;text-decoration:none;font-weight:700;padding:.5rem 1.1rem;border-radius:9px}
+/* ---- админка ---- */
+.adm-fab{position:fixed;left:1rem;bottom:1rem;z-index:90;padding:.6rem 1.1rem;border-radius:99px;box-shadow:0 8px 30px #000a;border:1px solid #000}
+.adm-m{width:min(520px,100%);max-height:90vh;overflow:auto;grid-template-columns:minmax(0,1fr)}
+.adb{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.adm .cd>div{display:grid;gap:.5rem;min-width:0}.adm .cd>div:empty{display:none}
+.adm .adb,.adm-body .adb{display:flex}
+.adm .stnums{margin-top:1rem}
+.notice{position:fixed;left:50%;bottom:1rem;translate:-50% 0;z-index:95;display:flex;gap:.8rem;align-items:center;width:max-content;max-width:calc(100% - 2rem);padding:.7rem 1rem;border-radius:14px;background:#fff;color:#000;font:700 .9rem Manrope,sans-serif;overflow-wrap:anywhere}
+.notice span{min-width:0}.notice button{background:none;color:#000;padding:0 .2rem}
