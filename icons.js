@@ -29,7 +29,8 @@ const I={
 };
 I['📈']=p('M3 3v18h18M7 15l4-4 3 3 6-7');
 I['♪']=I['🎵'];
-const re=/(❚❚|[📈👤🖼🎵🖱🎨✨🏅🧩🔗🔳🛍📋🪪🔒👁📍✕✓↑↓←→↗↕↻▶⏺✔❅♪])\uFE0F?/u;
+I['🔔']=p('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0');
+const re=/(❚❚|[🔔📈👤🖼🎵🖱🎨✨🏅🧩🔗🔳🛍📋🪪🔒👁📍✕✓↑↓←→↗↕↻▶⏺✔❅♪])\uFE0F?/u;
 /* только элементы интерфейса */
 const UI='[data-nav] i,.cd h3,button,a.btn,.shop-pill,.noimg,.thumb,.up i,[data-go],.subs,.meta,.snow i,#statsmount a,.rb h3,.mute a';
 const swap=t=>{
