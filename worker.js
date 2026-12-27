@@ -156,7 +156,7 @@ async function transcribe(request, env) {
     const who = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_SERVICE_KEY, authorization: auth } });
     if (!who.ok) return json({ error: 'войди в аккаунт' }, 401);
     const { id } = await who.json();
-    const { url } = await request.json();
+    const { url, prompt } = await request.json();
     const own = `${env.SUPABASE_URL}/storage/v1/object/public/media/${id}/`;
     const clean = typeof url === 'string' ? new URL(url).href : '';
     if (!clean.startsWith(own)) return json({ error: 'нужен твой загруженный файл' }, 400);
@@ -167,7 +167,7 @@ async function transcribe(request, env) {
     let audio;
     if (bytes.toBase64) audio = bytes.toBase64();
     else { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); audio = btoa(s); }
-    const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio });
+    const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio, condition_on_previous_text: false, ...(typeof prompt === 'string' && prompt ? { initial_prompt: prompt.slice(0, 600) } : {}) });
     return json({ segments: out.segments || [] });
   } catch (e) {
     console.error('transcribe', e);
