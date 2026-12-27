@@ -39,6 +39,7 @@ export default {
     if (url.pathname === '/api/discord/start') return discordStart(request, env, url);
     if (url.pathname === '/api/discord/callback') return discordCallback(request, env, url);
     if (url.pathname === '/api/octane' || url.pathname === '/api/octane/avatar') return octane(request, url);
+    if (url.pathname === '/api/transcribe') return transcribe(request, env);
     if (url.pathname === '/api/invite') return invite(request, env, url);
     const page = request.method === 'GET' && url.pathname.match(/^\/([A-Za-z0-9_]{1,20})\/?$/);
     if (page && !NOT_PROFILE.includes(page[1].toLowerCase())) return preview(request, env, url, page[1].toLowerCase());
@@ -146,6 +147,34 @@ async function preview(request, env, url, name) {
 }
 
 // карточка Discord-сервера: название, значок и число людей по коду приглашения
+// распознавание текста песни (Workers AI). Только для вошедших и только их собственный файл
+async function transcribe(request, env) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!env.AI) return json({ error: 'AI не подключён в wrangler.jsonc' }, 500);
+  try {
+    const auth = request.headers.get('authorization') || '';
+    const who = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_SERVICE_KEY, authorization: auth } });
+    if (!who.ok) return json({ error: 'войди в аккаунт' }, 401);
+    const { id } = await who.json();
+    const { url } = await request.json();
+    const own = `${env.SUPABASE_URL}/storage/v1/object/public/media/${id}/`;
+    const clean = typeof url === 'string' ? new URL(url).href : '';
+    if (!clean.startsWith(own)) return json({ error: 'нужен твой загруженный файл' }, 400);
+    const file = await fetch(clean);
+    if (!file.ok) return json({ error: 'файл не найден' }, 404);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.length > 8e6) return json({ error: 'файл больше 8 МБ' }, 413);
+    let audio;
+    if (bytes.toBase64) audio = bytes.toBase64();
+    else { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); audio = btoa(s); }
+    const out = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio });
+    return json({ segments: out.segments || [] });
+  } catch (e) {
+    console.error('transcribe', e);
+    return json({ error: String(e.message || e).slice(0, 160) }, 500);
+  }
+}
+
 async function invite(request, env, url) {
   const code = url.searchParams.get('code') || '';
   if (request.method !== 'GET' || !/^[a-zA-Z0-9-]{2,32}$/.test(code)) return json({ error: 'bad' }, 400);
