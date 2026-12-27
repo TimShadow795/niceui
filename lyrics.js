@@ -118,6 +118,32 @@ function attach(a,src,host,title,play,ru){
   return()=>{if(close)close()};
 }
 
+/* обычный текст (например с Genius): убираем ссылки, заголовки [Куплет] и старые метки времени */
+const clean=src=>String(src||'').split('\n').map(r=>r.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<\d+:[\d.]+>\s*/g,'').replace(/^\s*\[\d+:[\d.]+\]/,'').trim()).filter(r=>r&&!/^\[[^\]]*\]$/.test(r));
+
+/* разметка тапами: песня играет, на начале каждой строки жмёшь пробел или кнопку */
+function tap(lines,url,done,ru){
+  style();
+  const T=(r,e)=>ru?r:e,el=document.createElement('div');el.className='lyx';
+  el.innerHTML=`<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1rem;text-align:center"><small data-n></small><p data-l style="margin:0;font-size:clamp(1.3rem,4vw,2.4rem);font-weight:800"></p><p data-nx style="margin:0;opacity:.35"></p><button data-t style="font-size:1.2rem;padding:1rem 2.4rem"></button><div style="display:flex;gap:.6rem"><button data-b>${T('↶ Назад','↶ Back')}</button><button data-x>${T('Отмена','Cancel')}</button></div></div>`;
+  document.body.append(el);
+  const $=s=>el.querySelector(s),a=new Audio(url),times=[];
+  const draw=()=>{const i=times.length;$('[data-n]').textContent=(i+1)+' / '+lines.length;$('[data-l]').textContent=lines[i];$('[data-nx]').textContent=lines[i+1]||'';
+    $('[data-t]').textContent=a.paused?T('▶ Включить песню','▶ Play'):T('Строка началась (пробел)','Line starts (space)')};
+  const close=()=>{a.pause();removeEventListener('keydown',key,true);el.remove()};
+  const hit=()=>{
+    if(a.paused){a.play().then(draw).catch(()=>{$('[data-n]').textContent=T('Файл не играет','Cannot play the file')});return}
+    times.push(a.currentTime);
+    if(times.length===lines.length){close();done(lines.map((l,i)=>`[${stamp(times[i])}]${l}`).join('\n'))}else draw();
+  };
+  const back=()=>{if(times.length){a.currentTime=Math.max(0,times.pop()-3);draw()}};
+  const key=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)hit()}else if(e.key==='Backspace'){e.preventDefault();back()}else if(e.key==='Escape')close()};
+  addEventListener('keydown',key,true);
+  $('[data-t]').onclick=hit;$('[data-b]').onclick=back;$('[data-x]').onclick=close;
+  a.onended=()=>{a.currentTime=0;times.length=0;draw()};
+  draw();
+}
+
 /* панель: поиск в LRCLIB и распознавание на своём Worker */
 function editor(box,getUrl,sb,ru){
   if(!box)return;
@@ -132,6 +158,13 @@ function editor(box,getUrl,sb,ru){
       say(hit.length?T('Выбери вариант:','Pick one:'):T('Текста с таймингами нет. Попробуй «Распознать».','No synced lyrics. Try recognition.'));
       for(const x of hit){const b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent=`${x.artistName} — ${x.trackName} (${Math.floor(x.duration/60)}:${String(Math.round(x.duration%60)).padStart(2,'0')})`;b.onclick=()=>{put(x.syncedLyrics);list.textContent=''};list.append(b)}
     }catch(e){say(T('Поиск не ответил, попробуй позже.','Search failed.'))}
+  };
+  const tb=document.createElement('button');tb.type='button';tb.className='sm';tb.textContent=T('⏱ Разметить мой текст под музыку','⏱ Sync my text to the song');area.closest('label').after(tb);
+  tb.onclick=()=>{
+    const url=getUrl(),lines=clean(area.value);
+    if(!url)return say(T('Сначала загрузи свой файл с песней.','Upload your song file first.'));
+    if(!lines.length)return say(T('Вставь текст в поле выше.','Paste the text first.'));
+    tb.blur();tap(lines,url,put,ru);
   };
   $('#lrcai').onclick=async e=>{
     const url=getUrl();if(!url)return say(T('Сначала загрузи свой файл с песней.','Upload your song file first.'));
@@ -151,5 +184,5 @@ function editor(box,getUrl,sb,ru){
     btn.disabled=false;
   };
 }
-window.Lyrics={parse,attach,editor};
+window.Lyrics={parse,clean,attach,editor};
 })();
