@@ -39,6 +39,7 @@ export default {
     if (url.pathname === '/api/discord/start') return discordStart(request, env, url);
     if (url.pathname === '/api/discord/callback') return discordCallback(request, env, url);
     if (url.pathname === '/api/octane' || url.pathname === '/api/octane/avatar') return octane(request, url);
+    if (url.pathname === '/api/invite') return invite(request, env, url);
     const page = request.method === 'GET' && url.pathname.match(/^\/([A-Za-z0-9_]{1,20})\/?$/);
     if (page && !NOT_PROFILE.includes(page[1].toLowerCase())) return preview(request, env, url, page[1].toLowerCase());
     if (url.pathname !== '/api/ticket') return env.ASSETS.fetch(request);
@@ -142,6 +143,21 @@ async function preview(request, env, url, name) {
     .on('meta[name="description"]', { element: el => { el.setAttribute('content', desc); } })
     .on('head', { element: el => { el.append(meta, { html: true }); } })
     .transform(page);
+}
+
+// карточка Discord-сервера: название, значок и число людей по коду приглашения
+async function invite(request, env, url) {
+  const code = url.searchParams.get('code') || '';
+  if (request.method !== 'GET' || !/^[a-zA-Z0-9-]{2,32}$/.test(code)) return json({ error: 'bad' }, 400);
+  const headers = { 'user-agent': DC_UA };
+  if (env.DISCORD_BOT_TOKEN) headers.authorization = 'Bot ' + env.DISCORD_BOT_TOKEN;
+  try {
+    const r = await fetch(`${DC}/invites/${code}?with_counts=true`, { headers, cf: { cacheTtlByStatus: { '200-299': 300, '404': 60 } } });
+    const i = r.ok ? await r.json() : null;
+    if (!i || !i.guild) return json({ error: 'none' }, r.status === 404 ? 404 : 502);
+    return json({ id: i.guild.id, name: i.guild.name, icon: i.guild.icon, online: i.approximate_presence_count, members: i.approximate_member_count },
+      200, { 'cache-control': 'public, max-age=300' });
+  } catch (e) { console.error('invite', e); return json({ error: 'server' }, 502); }
 }
 
 // виджет Octane: браузер не ходит на octane.wtf сам, запрос идёт через Worker
