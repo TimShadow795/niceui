@@ -1,0 +1,155 @@
+/* Караоке: буквы из частиц + строка с подсветкой слов. Формат: LRC, можно с метками слов <мм:сс.сс> */
+(()=>{
+const sec=(m,s)=>+m*60+parseFloat(s);
+const stamp=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t-m*60).toFixed(2);return String(m).padStart(2,'0')+':'+s.padStart(5,'0')};
+function parse(src){
+  const L=[];
+  for(const row of String(src||'').split('\n')){
+    const m=row.match(/^\s*\[(\d{1,3}):(\d{1,2}(?:\.\d+)?)\](.*)$/);if(!m)continue;
+    const t=sec(m[1],m[2]),tags=[...m[3].matchAll(/<(\d{1,3}):(\d{1,2}(?:\.\d+)?)>\s*([^<]*)/g)];
+    const words=tags.map(x=>({w:x[3].trim(),t:sec(x[1],x[2])})).filter(x=>x.w);
+    const text=words.length?words.map(x=>x.w).join(' '):m[3].trim();
+    L.push({t,text,words});
+  }
+  L.sort((a,b)=>a.t-b.t);
+  L.forEach((l,i)=>{
+    const next=L[i+1]?L[i+1].t:l.t+5;
+    l.end=next;
+    if(!l.words.length&&l.text){
+      const w=l.text.split(/\s+/),len=w.reduce((n,x)=>n+x.length+1,0);
+      const dur=Math.min(next-l.t,len*.14+.6);let at=l.t;
+      l.words=w.map(x=>{const o={w:x,t:at};at+=dur*(x.length+1)/len;return o});
+    }
+    l.words.forEach((x,k)=>x.e=l.words[k+1]?l.words[k+1].t:Math.min(next,x.t+.9));
+  });
+  return L;
+}
+
+const CSS=`.lyx{position:fixed;inset:0;z-index:80;background:radial-gradient(60% 60% at 60% 45%,#232326,#050506 75%);color:#fff;font-family:Syne,system-ui,sans-serif}
+.lyx canvas{position:absolute;inset:0;width:100%;height:100%}
+.lyx .top{position:absolute;left:1.2rem;right:1.2rem;top:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.lyx .top b{font-size:.95rem}
+.lyx button{width:auto;margin:0;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:999px;cursor:pointer;padding:.55rem 1rem;font:inherit}
+.lyx .line{position:absolute;left:1rem;right:1rem;bottom:5.6rem;text-align:center;font-weight:700;font-size:clamp(1rem,2.2vw,1.45rem)}
+.lyx .line span{opacity:.32;margin:0 .18em;transition:opacity .2s,text-shadow .2s}
+.lyx .line span.on{opacity:1}.lyx .line span.now{text-shadow:0 0 14px #fff}
+.lyx .bar{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);width:min(760px,94vw);display:flex;align-items:center;gap:.8rem;font-size:.75rem}
+.lyx .bar input{flex:1;min-width:0;accent-color:#fff}
+.lyx-btn{width:auto;margin:.6rem 0 0;padding:.45rem 1rem;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.18);cursor:pointer;font:inherit}`;
+let styled=0;
+const style=()=>{if(!styled++){const s=document.createElement('style');s.textContent=CSS;document.head.append(s)}};
+
+function show(a,L,title,play){
+  style();
+  const el=document.createElement('div');el.className='lyx';
+  el.innerHTML='<canvas></canvas><div class="top"><b></b><button data-x>✕ esc</button></div><div class="line"></div><div class="bar"><button data-p></button><span></span><input type="range" min="0" max="1000" value="0" aria-label="Seek"><span></span></div>';
+  document.body.append(el);
+  const c=el.querySelector('canvas'),g=c.getContext('2d'),line=el.querySelector('.line'),btn=el.querySelector('[data-p]'),seek=el.querySelector('input'),[t0,t1]=el.querySelectorAll('.bar span');
+  el.querySelector('b').textContent=title;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let W,H,P=[],cur=-2,raf=0,spans=[];
+  const off=document.createElement('canvas'),o=off.getContext('2d',{willReadFrequently:true});
+  const resize=()=>{W=c.width=off.width=innerWidth;H=c.height=off.height=innerHeight;cur=-2};
+  const build=i=>{
+    const l=L[i];line.textContent='';spans=[];
+    if(!l||!l.words.length){for(const p of P){p.w=-1}return}
+    l.words.forEach(x=>{const s=document.createElement('span');s.textContent=x.w;line.append(s,' ');spans.push(s)});
+    let size=Math.min(W/7,190),rows;
+    const wrap=()=>{o.font=`800 ${size}px Syne, sans-serif`;rows=[[]];let wd=0;
+      l.words.forEach((x,k)=>{const n=o.measureText(x.w+' ').width;if(wd+n>W*.9&&rows.at(-1).length){rows.push([]);wd=0}rows.at(-1).push(k);wd+=n})};
+    for(wrap();(rows.length*size*1.1>H*.55||l.words.some(x=>o.measureText(x.w).width>W*.92))&&size>24;size*=.9)wrap();
+    o.clearRect(0,0,W,H);o.textBaseline='middle';o.fillStyle='#fff';
+    const boxes=[];
+    rows.forEach((r,ri)=>{
+      const y=H*.42+(ri-(rows.length-1)/2)*size*1.1;
+      let x=(W-o.measureText(r.map(k=>l.words[k].w).join(' ')).width)/2;
+      r.forEach(k=>{const w=l.words[k].w,n=o.measureText(w).width;o.fillText(w,x,y);boxes.push({k,x,y,n});x+=o.measureText(w+' ').width});
+    });
+    const data=o.getImageData(0,0,W,H).data,pts=[];
+    let step=Math.max(3,Math.round(size/30));
+    for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
+      if(data[(y*W+x)*4+3]<140)continue;
+      const b=boxes.find(b=>x>=b.x-4&&x<=b.x+b.n+4&&Math.abs(y-b.y)<size*.62);
+      pts.push([x+(Math.random()-.5)*step*1.2,y+(Math.random()-.5)*step*1.2,b?b.k:0]);
+    }
+    for(let k=pts.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[pts[k],pts[j]]=[pts[j],pts[k]]}
+    const n=Math.min(pts.length,9000);
+    while(P.length<n)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,a:0});
+    P.forEach((p,k)=>{if(k<n){[p.tx,p.ty,p.w]=pts[k]}else p.w=-1});
+  };
+  const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+  const frame=()=>{
+    const t=a.currentTime;let i=-1;while(i+1<L.length&&L[i+1].t<=t+.15)i++;
+    if(i!==cur){cur=i;build(i)}
+    const l=L[i],state=(l?l.words:[]).map(x=>t>=x.e?2:t>=x.t?1:0);
+    spans.forEach((s,k)=>s.className=state[k]===1?'on now':state[k]===2?'on':'');
+    g.clearRect(0,0,W,H);g.fillStyle='#fff';
+    for(const p of P){
+      let goal=0,r=1.7;
+      if(p.w>=0){
+        if(calm){p.x=p.tx;p.y=p.ty}else{p.vx=(p.vx+(p.tx-p.x)*.035)*.8;p.vy=(p.vy+(p.ty-p.y)*.035)*.8;p.x+=p.vx+Math.random()*.5-.25;p.y+=p.vy+Math.random()*.5-.25}
+        const s=state[p.w];goal=s===1?1:s===2?.75:.12;if(s===1&&Math.random()<.04)r=3.2;
+      }else{p.x+=p.vx*=.98;p.y+=(p.vy+=.03)}
+      p.a+=(goal-p.a)*.12;
+      if(p.a<.03)continue;
+      g.globalAlpha=p.a;g.fillRect(p.x,p.y,r,r);
+    }
+    btn.textContent=a.paused?'▶':'❚❚';t0.textContent=fmt(t);t1.textContent=fmt(a.duration);
+    if(a.duration&&document.activeElement!==seek)seek.value=t/a.duration*1000;
+    raf=requestAnimationFrame(frame);
+  };
+  const close=()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('keydown',key);el.remove()};
+  const key=e=>{if(e.key==='Escape')close()};
+  btn.onclick=()=>a.paused?play():a.pause();
+  seek.oninput=()=>{if(a.duration)a.currentTime=seek.value/1000*a.duration};
+  seek.onchange=()=>seek.blur();
+  el.querySelector('[data-x]').onclick=close;
+  addEventListener('resize',resize);addEventListener('keydown',key);
+  resize();if(a.paused)play();
+  (document.fonts?document.fonts.load('800 100px Syne'):Promise.resolve()).finally(()=>{if(el.isConnected)frame()});
+  return close;
+}
+
+function attach(a,src,host,title,play,ru){
+  const L=parse(src);if(!L.length||!a||!host)return()=>{};
+  style();
+  const b=document.createElement('button');b.type='button';b.className='lyx-btn';b.textContent=ru?'🎤 Текст песни':'🎤 Lyrics';
+  let close=null;b.onclick=()=>{close=show(a,L,title,play)};host.append(b);
+  return()=>{if(close)close()};
+}
+
+/* панель: поиск в LRCLIB и распознавание на своём Worker */
+function editor(box,getUrl,sb,ru){
+  if(!box)return;
+  const T=(r,e)=>ru?r:e,$=s=>box.querySelector(s),area=$('#lrc'),info=$('#lrcst'),list=$('#lrcres'),q=$('#lrcq');
+  const say=s=>info.textContent=s;
+  const put=v=>{area.value=v.slice(0,8000);area.dispatchEvent(new Event('input',{bubbles:true}));say(T('Готово. Проверь текст и нажми «Сохранить».','Done. Check the text and save.')+(v.length>8000?T(' Конец обрезан (слишком длинный).',' Cut: too long.'):''))};
+  $('#lrcgo').onclick=async()=>{
+    const s=q.value.trim();if(!s)return;say(T('Ищу…','Searching…'));list.textContent='';
+    try{
+      const j=await(await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(s))).json();
+      const hit=j.filter(x=>x.syncedLyrics).slice(0,6);
+      say(hit.length?T('Выбери вариант:','Pick one:'):T('Текста с таймингами нет. Попробуй «Распознать».','No synced lyrics. Try recognition.'));
+      for(const x of hit){const b=document.createElement('button');b.type='button';b.className='ghost sm';b.textContent=`${x.artistName} — ${x.trackName} (${Math.floor(x.duration/60)}:${String(Math.round(x.duration%60)).padStart(2,'0')})`;b.onclick=()=>{put(x.syncedLyrics);list.textContent=''};list.append(b)}
+    }catch(e){say(T('Поиск не ответил, попробуй позже.','Search failed.'))}
+  };
+  $('#lrcai').onclick=async e=>{
+    const url=getUrl();if(!url)return say(T('Сначала загрузи свой файл с песней.','Upload your song file first.'));
+    const btn=e.currentTarget;btn.disabled=true;say(T('Нейросеть слушает, подожди до минуты…','Listening…'));
+    try{
+      const {data}=await sb.auth.getSession();
+      const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(data.session?.access_token||'')},body:JSON.stringify({url})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+      const rows=[];
+      for(const s of j.segments||[]){
+        const w=(s.words||[]).filter(x=>x.word&&x.word.trim());
+        for(let i=0;i<w.length;i+=7){const c=w.slice(i,i+7);rows.push(`[${stamp(c[0].start)}]`+c.map(x=>`<${stamp(x.start)}>${x.word.trim()} `).join('').trim())}
+        if(!w.length&&s.text?.trim())rows.push(`[${stamp(s.start)}]${s.text.trim()}`);
+      }
+      if(rows.length)put(rows.join('\n'));else say(T('Слов не разобрала.','No words found.'));
+    }catch(err){say(T('Не получилось: ','Failed: ')+err.message)}
+    btn.disabled=false;
+  };
+}
+window.Lyrics={parse,attach,editor};
+})();
