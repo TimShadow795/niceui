@@ -31,7 +31,7 @@ const CSS=`.lyx{position:fixed;inset:0;z-index:80;background:radial-gradient(60%
 .lyx .top b{font-size:.95rem}
 .lyx button{width:auto;margin:0;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:999px;cursor:pointer;padding:.55rem 1rem;font:inherit}
 .lyx .line{position:absolute;left:1rem;right:1rem;bottom:5.6rem;text-align:center;font-weight:700;font-size:clamp(1rem,2.2vw,1.45rem)}
-.lyx .line span{opacity:.32;margin:0 .18em;transition:opacity .2s,text-shadow .2s}
+.lyx .line span{all:unset;opacity:.32;margin:0 .18em;transition:opacity .2s,text-shadow .2s}
 .lyx .line span.on{opacity:1}.lyx .line span.now{text-shadow:0 0 14px #fff}
 .lyx .bar{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);width:min(760px,94vw);display:flex;align-items:center;gap:.8rem;font-size:.75rem}
 .lyx .bar input{flex:1;min-width:0;accent-color:#fff}
@@ -144,6 +144,42 @@ function tap(lines,url,done,ru){
   draw();
 }
 
+/* тайминги берём у нейросети, а слова из своего текста */
+const norm=w=>w.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]/gu,'');
+function sim(a,b){
+  if(a===b)return 1;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}
+  return 1-p[b.length]/Math.max(a.length,b.length);
+}
+function align(lines,heard){
+  const U=[];lines.forEach((l,i)=>l.split(/\s+/).forEach(w=>U.push({w,i,n:norm(w)})));
+  const R=heard.map(x=>({n:norm(x.word),t:x.start})).filter(x=>x.n);
+  const n=U.length,m=R.length,S=Array.from({length:n+1},()=>new Float32Array(m+1));
+  const sc=(i,j)=>{const a=U[i].n,b=R[j].n;if(!a)return 0;const s=sim(a,b);return s>=.6?s*Math.min(a.length,6):0};
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const s=sc(i-1,j-1);S[i][j]=Math.max(S[i-1][j],S[i][j-1],s?S[i-1][j-1]+s:0)}
+  let hit=0;
+  for(let i=n,j=m;i&&j;){
+    const s=sc(i-1,j-1);
+    if(s&&Math.abs(S[i][j]-S[i-1][j-1]-s)<1e-4){if(U[i-1].n.length>2){U[i-1].t=R[j-1].t;hit++}i--;j--}
+    else if(S[i-1][j]>=S[i][j-1])i--;else j--;
+  }
+  /* нерасслышанные слова раскладываем между соседними найденными */
+  for(let a=0;a<n;){
+    if(U[a].t!==undefined){a++;continue}
+    let b=a;while(b<n&&U[b].t===undefined)b++;
+    const k=b-a,prev=a?U[a-1].t:null,next=b<n?U[b].t:null;
+    for(let q=0;q<k;q++){
+      if(prev===null)U[a+q].t=next===null?q*.5:Math.max(0,next-(k-q)*Math.min(.45,next/(k+1)));
+      else{const step=next===null?.5:Math.min(.6,(next-prev)/(k+1));U[a+q].t=prev+step*(q+1)}
+    }
+    a=b;
+  }
+  const rows=tags=>lines.map((l,i)=>{const w=U.filter(x=>x.i===i);return `[${stamp(w[0].t)}]`+(tags?w.map(x=>`<${stamp(x.t)}>${x.w}`).join(' '):l)}).join('\n');
+  let text=rows(true);if(text.length>8000)text=rows(false);
+  return{text,ratio:n?hit/n:0};
+}
+
 /* панель: поиск в LRCLIB и распознавание на своём Worker */
 function editor(box,getUrl,sb,ru){
   if(!box)return;
@@ -166,15 +202,32 @@ function editor(box,getUrl,sb,ru){
     if(!lines.length)return say(T('Вставь текст в поле выше.','Paste the text first.'));
     tb.blur();tap(lines,url,put,ru);
   };
+  const listen=async(url,prompt)=>{
+    const {data}=await sb.auth.getSession();
+    const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(data.session?.access_token||'')},body:JSON.stringify({url,prompt})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    return j.segments||[];
+  };
+  const au=document.createElement('button');au.type='button';au.className='sm';au.textContent=T('✨ Расставить мой текст автоматически','✨ Auto-sync my text');area.closest('label').after(au);
+  au.onclick=async()=>{
+    const url=getUrl(),lines=clean(area.value);
+    if(!url)return say(T('Сначала загрузи свой файл с песней.','Upload your song file first.'));
+    if(!lines.length)return say(T('Вставь свой текст в поле выше.','Paste your text first.'));
+    au.disabled=true;say(T('Нейросеть слушает, подожди до минуты…','Listening…'));
+    try{
+      const heard=(await listen(url,lines.join(' ').slice(0,600))).flatMap(s=>s.words||[]);
+      const res=align(lines,heard),pc=Math.round(res.ratio*100);
+      if(res.ratio<.12)say(T(`Расслышала всего ${pc}% слов, тайминги были бы случайными. Разметь пробелом.`,`Only ${pc}% recognized. Sync by tapping.`));
+      else{put(res.text);say(T(`Расслышано ${pc}% слов, остальные расставлены примерно. Нажми «Сохранить» и проверь на профиле.`,`${pc}% recognized, the rest is estimated. Save and check.`))}
+    }catch(err){say(T('Не получилось: ','Failed: ')+err.message)}
+    au.disabled=false;
+  };
   $('#lrcai').onclick=async e=>{
     const url=getUrl();if(!url)return say(T('Сначала загрузи свой файл с песней.','Upload your song file first.'));
     const btn=e.currentTarget;btn.disabled=true;say(T('Нейросеть слушает, подожди до минуты…','Listening…'));
     try{
-      const {data}=await sb.auth.getSession();
-      const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(data.session?.access_token||'')},body:JSON.stringify({url})});
-      const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
       const rows=[];
-      for(const s of j.segments||[]){
+      for(const s of await listen(url)){
         const w=(s.words||[]).filter(x=>x.word&&x.word.trim());
         for(let i=0;i<w.length;i+=7){const c=w.slice(i,i+7);rows.push(`[${stamp(c[0].start)}]`+c.map(x=>`<${stamp(x.start)}>${x.word.trim()} `).join('').trim())}
         if(!w.length&&s.text?.trim())rows.push(`[${stamp(s.start)}]${s.text.trim()}`);
@@ -184,5 +237,5 @@ function editor(box,getUrl,sb,ru){
     btn.disabled=false;
   };
 }
-window.Lyrics={parse,clean,attach,editor};
+window.Lyrics={parse,clean,align,attach,editor};
 })();
