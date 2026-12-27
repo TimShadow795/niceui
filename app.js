@@ -149,7 +149,7 @@ const host=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 const NAMEFX=['none','glitch','neon','shimmer','rainbow','pulse','flicker'];
 const BGFX=['none','rain','snow','stars','particles'];
 const DEF={glitch:1,grain:1,particles:0,cursor:0,tilt:0,blur:14,dim:55,shape:'circle',lstyle:'glass',width:'wide',type:'',track:'',vis:1,discord:'',clock:0,tz:'UTC',gh:'',rb:'',oct:'',
-  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',layout:'classic',say:'',avfx:'ring',games:'',itu:'',gb:1};
+  tx:'#ffffff',bgc:'#000000',ic:'#ffffff',fxc:'#ffffff',grad:0,g1:'#797979',g2:'#131313',mono:0,anim:0,swap:0,volc:1,dca:0,dcd:0,opac:60,glowN:1,glowS:0,glowB:0,loc:'',pron:'',occ:'',curl:'',bhide:[],aura:0,trail:0,lux:0,dcc:0,ico:0,stickers:'',layout:'classic',say:'',avfx:'ring',games:'',itu:'',gb:1,dsv:''};
 const AVFX=[['ring','Кольцо','Ring'],['rainbow','Радуга','Rainbow'],['pulse','Пульс','Pulse'],['orbit','Орбита','Orbit'],['none','Без эффекта','None']];
 const ituUrl=u=>typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.itunes\.apple\.com\/[^\s"'<>]+$/i.test(u)?u:'';
 const STYLE_KEYS=['tx','bgc','ic','fxc','grad','g1','g2','mono','anim','swap','volc','dca','dcd','opac','blur','dim','shape','lstyle','width','namefx','bgfx','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','stickers','layout','say','avfx'];
@@ -158,7 +158,7 @@ const colr=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c.toLowerCase():d;
 const cleanFx=raw=>{const r=sane(raw),f={...DEF,...r};
   f.blur=Math.min(30,Math.max(0,+f.blur||0));f.dim=Math.min(90,Math.max(0,+f.dim||0));
   f.opac=isNaN(+f.opac)?DEF.opac:Math.min(100,Math.max(0,+f.opac));
-  for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','layout','say','games','itu'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
+  for(const k of ['type','track','discord','tz','gh','rb','oct','shape','lstyle','width','loc','pron','occ','curl','stickers','layout','say','games','itu','dsv'])if(typeof f[k]!=='string')f[k]=DEF[k]??'';
   for(const k of ['tx','bgc','ic','fxc','g1','g2'])f[k]=colr(f[k],DEF[k]);
   for(const k of ['grad','mono','anim','swap','volc','dca','dcd','glowN','glowS','glowB','grain','cursor','tilt','aura','trail','lux','dcc','ico','vis','clock','gb'])f[k]=!!f[k];
   f.avfx=AVFX.some(a=>a[0]===f.avfx)?f.avfx:'ring';f.games=f.games.slice(0,600);f.itu=ituUrl(f.itu);
@@ -529,6 +529,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
      <div class="cd"><h3>${t('vis')}</h3>${sw('vs',t('vis'),F.vis)}<p class="mute sm">${t('v_real')}</p></div>
      <div class="cd"><h3>${lang==='ru'?'Гостевая книга':'Guestbook'}</h3>${sw('gbs',lang==='ru'?'Показывать на странице':'Show on my page',F.gb)}</div>
      <div class="cd" id="dccard" data-nd></div>
+     <div class="cd"><h3>${lang==='ru'?'Мой Discord-сервер':'My Discord server'}</h3>${fld('dsv',lang==='ru'?'Ссылка-приглашение (лучше бессрочная)':'Invite link (a permanent one is best)',F.dsv?'discord.gg/'+F.dsv:'','','discord.gg/...')}</div>
      <div class="cd"><h3>${t('clock')}</h3>${sw('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}</div>
      <div class="cd"><h3>GitHub · Roblox · Octane</h3>${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}${fld('oct','Octane ID',F.oct,'','1')}</div>
     </section>
@@ -709,7 +710,7 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
     const ls=[...document.querySelectorAll('.lrow')].map(r=>{const k=$('.lt',r).value,v=$('.lv',r).value.trim();
       const u=k==='site'?safeUrl(v):v?PRE[k][1].replace('{}',encodeURIComponent(v.replace(/^@/,''))):'';
       return{type:k,val:v,label:$('.ln',r).value.trim()||(k==='site'?'':PRE[k][0]),sub:$('.lb',r).value.trim(),url:u}}).filter(l=>l.label&&l.url).slice(0,30);
-    const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,gb:$('#gbs').checked,
+    const fx={...styleNow(),type:$('#ty').value.trim(),track:$('#tr').value.trim(),vis:$('#vs').checked,gb:$('#gbs').checked,dsv:inviteCode($('#dsv').value),
       clock:$('#ck').checked,games:$('#gms').value.trim(),itu:ituUrl($('#itu').value),tz:$('#tz').value,
       oct:/^\d{1,12}$/.test($('#oct').value.trim())?$('#oct').value.trim():'',
       gh:/^[a-z0-9-]{1,39}$/i.test($('#gh').value.trim())?$('#gh').value.trim():'',rb:/^\d{1,12}$/.test($('#rb').value.trim())?$('#rb').value.trim():'',
@@ -880,6 +881,7 @@ async function profile(u){
   if(embed)return;
   reportButton(p.username);
   social(p).catch(console.error);
+  adminButton(p.username).catch(console.error);
   if(typeof shopLink==='function')shopLink(p);
   // просмотр засчитывается на сервере (1 с одного IP в час), функция возвращает настоящее число — показываем его
   const key='v_'+p.username;
@@ -960,7 +962,41 @@ async function social(p){
   if(await load())grid.append(box);
 }
 
-/* админка /admin: права проверяет сама база (is_admin) */
+/* админка: права на каждое действие проверяет база (is_admin), кнопки здесь только интерфейс */
+const inviteCode=v=>{const c=String(v||'').trim().replace(/^(https?:\/\/)?(www\.)?(discord\.gg\/|discord(app)?\.com\/invite\/)/i,'').replace(/\/$/,'');return /^[a-z0-9-]{2,32}$/i.test(c)?c:''};
+async function adminCard(box,name,changed){
+  const T=(a,b)=>lang==='ru'?a:b;
+  const {data:u,error}=await sb.rpc('admin_user',{p_uname:name});
+  if(error||!u){box.textContent=error?error.message:T('Не найден.','Not found.');return}
+  const has=new Set(u.badges||[]);
+  const run=async(action,value)=>{
+    const {error}=await sb.rpc('admin_do',{p_uname:u.username,p_action:action,p_value:value});
+    if(error)return alert(error.message);
+    await adminCard(box,u.username,changed);if(changed)changed();
+  };
+  const CLEAR=[['clear_avatar','Удалить аватар','Remove avatar'],['clear_bg','Удалить фон','Remove background'],['clear_music','Удалить музыку','Remove music'],['clear_text','Сбросить имя и био','Reset name and bio'],['clear_links','Удалить ссылки','Remove links'],['clear_gb','Очистить гостевую','Clear guestbook'],['clear_likes','Сбросить лайки','Reset likes'],['clear_reports','Закрыть жалобы','Dismiss reports']];
+  box.innerHTML=`<p><a href="/${esc(u.username)}" target="_blank" rel="noopener">@${esc(u.username)}</a> · ${u.banned?T('забанен','banned'):T('активен','active')} · ${Number(u.views)} ${t('st_views')} · ${T('жалоб','reports')}: ${Number(u.reports)}</p>
+    <div class="adb"><button type="button" class="sm" data-ban>${u.banned?T('Разбанить','Unban'):T('Забанить','Ban')}</button><button type="button" class="ghost sm" data-shop>${u.shop?T('Выключить магазин','Disable shop'):T('Выдать магазин','Give shop')}</button><button type="button" class="ghost sm" data-nicks>${T('Лимит ников','Name limit')}: ${Number(u.nicks)}</button></div>
+    <div class="bgrid">${Object.keys(BADGE_META).map(k=>`<button type="button" class="bdg big ${has.has(k)?'':'off'}" data-b="${k}" data-tip="${esc(t('b_'+k))}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</button>`).join('')}</div>
+    <div class="adb">${CLEAR.map(([a,ru,en])=>`<button type="button" class="ghost sm" data-a="${a}">${T(ru,en)}</button>`).join('')}</div>`;
+  $('[data-ban]',box).onclick=()=>{if(confirm(u.banned?T('Разбанить?','Unban?'):T('Забанить?','Ban?')))run('ban',!u.banned)};
+  $('[data-shop]',box).onclick=()=>run('shop',!u.shop);
+  $('[data-nicks]',box).onclick=()=>{const n=parseInt(prompt(T('Сколько ников разрешить (1-20)?','How many usernames (1-20)?'),u.nicks),10);if(n>0)run('nicks',n)};
+  box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;has.has(k)?has.delete(k):has.add(k);run('badges',[...has])});
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(confirm(b.textContent+'?'))run(b.dataset.a,null)});
+}
+async function adminButton(uname){
+  const {data:{session}}=await sb.auth.getSession();if(!session)return;
+  const {data:ok}=await sb.rpc('is_admin');if(!ok||$('.adm-fab'))return;
+  const b=document.createElement('button');b.type='button';b.className='adm-fab';b.textContent='Admin';
+  b.onclick=()=>{
+    const m=document.createElement('div');m.className='cm';
+    m.innerHTML=`<div class="cm-b adm-m" role="dialog" aria-modal="true"><div class="adb"><button type="button" class="ghost sm" data-close>${lang==='ru'?'Закрыть':'Close'}</button><a class="btn ghost sm" href="/admin">${lang==='ru'?'Вся админка':'Full panel'}</a></div><div class="adm-body">…</div></div>`;
+    document.body.append(m);$('[data-close]',m).onclick=()=>m.remove();
+    adminCard($('.adm-body',m),uname);
+  };
+  document.body.append(b);
+}
 async function adminPage(){
   const T=(a,b)=>lang==='ru'?a:b;
   const {data:{session}}=await sb.auth.getSession();
@@ -969,29 +1005,48 @@ async function adminPage(){
   const {data:ok}=await sb.rpc('is_admin');
   if(!ok){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute"><a href="/">${T('На главную','Home')}</a></p></div>`;return}
   app.innerHTML=`<main class="top50 adm"><a class="shop-back" href="/dashboard">← ${T('В кабинет','Dashboard')}</a><h1>${T('Админка','Admin')}</h1>
-    <div class="cd"><h3>${T('Пользователь','User')}</h3><form id="af" class="mylink"><input id="au" maxlength="20" placeholder="${T('ник','username')}" required><button type="submit" class="sm">${T('Найти','Find')}</button></form><div id="ares"></div></div>
-    <div class="cd"><h3>${T('Жалобы','Reports')}</h3><div id="arep"></div></div></main>`;
-  const find=async name=>{
-    const box=$('#ares'),{data:u,error}=await sb.rpc('admin_user',{p_uname:name});
-    if(error||!u){box.textContent=error?error.message:T('Не найден.','Not found.');return}
-    const has=new Set(u.badges||[]);
-    const set=async(banned,badges)=>{const {error}=await sb.rpc('admin_set',{p_uname:u.username,p_banned:banned,p_badges:badges});if(error)return alert(error.message);find(u.username)};
-    box.innerHTML=`<p><a href="/${esc(u.username)}" target="_blank" rel="noopener">@${esc(u.username)}</a> · ${u.banned?T('забанен','banned'):T('активен','active')}</p>
-      <button type="button" class="sm" id="aban">${u.banned?T('Разбанить','Unban'):T('Забанить','Ban')}</button>
-      <div class="bgrid">${Object.keys(BADGE_META).map(k=>`<button type="button" class="bdg big ${has.has(k)?'':'off'}" data-b="${k}" data-tip="${esc(t('b_'+k))}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</button>`).join('')}</div>`;
-    $('#aban').onclick=()=>{if(confirm(u.banned?T('Разбанить?','Unban?'):T('Забанить?','Ban?')))set(!u.banned,[...has])};
-    box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b;has.has(k)?has.delete(k):has.add(k);set(u.banned,[...has])});
+    <div class="stnums" id="ast"></div>
+    <div class="cd"><h3>${T('Объявление на весь сайт','Site announcement')}</h3><form id="an" class="mylink"><input id="ant" maxlength="200" placeholder="${T('Пусто = убрать','Empty = remove')}"><button type="submit" class="sm">${t('save')}</button></form></div>
+    <div class="cd"><h3>${T('Пользователи','Users')}</h3><input id="au" maxlength="20" placeholder="${T('поиск по нику','search username')}"><div id="ares"></div><div id="alist"></div></div>
+    <div class="cd"><h3>${T('Жалобы','Reports')}</h3><div id="arep"></div></div>
+    <div class="cd"><h3>${T('Журнал действий','Action log')}</h3><div id="alog"></div></div></main>`;
+  const open=name=>{adminCard($('#ares'),name,refresh);$('#ares').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  const bindOpen=box=>box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>open(b.dataset.u));
+  let gen=0;
+  const users=async()=>{
+    const g=++gen,{data,error}=await sb.rpc('admin_users',{p_q:$('#au').value.trim()}),box=$('#alist');
+    if(g!==gen)return;
+    if(error){box.textContent=error.message;return}
+    box.innerHTML=(data||[]).map(u=>`<div class="gbi"><div><b>@${esc(u.username)}</b> <small>${Number(u.views)} ${t('st_views')}${u.banned?' · '+T('бан','banned'):''}</small></div><button type="button" class="ghost sm" data-u="${esc(u.username)}">${T('Открыть','Open')}</button></div>`).join('');
+    bindOpen(box);
   };
-  $('#af').onsubmit=e=>{e.preventDefault();find($('#au').value.trim().toLowerCase())};
   const reports=async()=>{
     const {data,error}=await sb.rpc('admin_reports'),box=$('#arep');
     if(error){box.textContent=error.message;return}
     box.innerHTML=(data||[]).map(r=>`<div class="gbi"><div><b>@${esc(r.username)}</b> <small>${new Date(r.created_at).toLocaleString(lang)}</small><p>${esc(r.reason)}</p></div><button type="button" class="ghost sm" data-u="${esc(r.username)}">${T('Открыть','Open')}</button><button type="button" class="ghost sm" data-x="${Number(r.id)}">✕</button></div>`).join('')||`<p class="mute">${T('Жалоб нет.','No reports.')}</p>`;
-    box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{$('#au').value=b.dataset.u;find(b.dataset.u);scrollTo(0,0)});
-    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await sb.rpc('admin_del_report',{p_id:+b.dataset.x});reports()});
+    bindOpen(box);
+    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await sb.rpc('admin_del_report',{p_id:+b.dataset.x});refresh()});
   };
-  await reports();
+  const stats=async()=>{
+    const {data:s,error}=await sb.rpc('admin_stats');
+    if(error){$('#ast').textContent=error.message;return}
+    $('#ast').innerHTML=[[s.users,T('Профилей','Profiles')],[s.views,T('Просмотров','Views')],[s.banned,T('В бане','Banned')],[s.reports,T('Жалоб','Reports')]].map(([n,l])=>`<div><b>${Number(n).toLocaleString(lang)}</b><span>${l}</span></div>`).join('');
+    $('#alog').innerHTML=(s.log||[]).map(l=>`<div class="clk"><span>${esc(l.action)} · @${esc(l.target)}</span><small>${new Date(l.created_at).toLocaleString(lang)}</small></div>`).join('')||'<p class="mute">—</p>';
+  };
+  function refresh(){stats();users();reports()}
+  $('#au').oninput=users;
+  sb.rpc('site_notice').then(({data})=>{$('#ant').value=data||''});
+  $('#an').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('admin_notice',{p_text:$('#ant').value});if(error)return alert(error.message);alert(t('saved'));stats()};
+  refresh();
 }
+/* объявление от админа: показывается на всех страницах, кроме превью и мини-профилей */
+if(path!=='preview'&&!new URLSearchParams(location.search).has('embed'))sb.rpc('site_notice').then(({data})=>{
+  if(!data)return;
+  const n=document.createElement('div');n.className='notice';
+  const s=document.createElement('span');s.textContent=data;
+  const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','close');x.onclick=()=>n.remove();
+  n.append(s,x);document.body.append(n);
+});
 
 /* страница для iframe в редакторе: рисует то, что пришло от родителя, ничего не сохраняет и просмотры не считает */
 function previewPage(){
@@ -1437,6 +1492,16 @@ function widgets(F,views,live){
       go();const iv=setInterval(go,30000);later(()=>clearInterval(iv));
     }
   }
+  if(/^[a-z0-9-]{2,32}$/i.test(F.dsv))jget('/api/invite?code='+F.dsv,300000).then(s=>{
+    if(!live()||!s||!s.name)return;
+    const w=P('#g2','Discord',`<div class="dsv"><img alt=""><div><b></b><small><i class="on"></i><span></span><i></i><span></span></small></div><a href="https://discord.gg/${F.dsv}" target="_blank" rel="noopener noreferrer">${lang==='ru'?'Войти':'Join'}</a></div>`);
+    if(!w)return;
+    const img=$('img',w),[a,b]=w.querySelectorAll('small span');
+    if(/^\d{15,21}$/.test(s.id)&&/^\w+$/.test(s.icon||''))img.src='https://cdn.discordapp.com/icons/'+s.id+'/'+s.icon+'.png?size=128';else img.remove();
+    $('b',w).textContent=s.name;
+    a.textContent=Number(s.online||0).toLocaleString(lang)+(lang==='ru'?' в сети':' Online');
+    b.textContent=Number(s.members||0).toLocaleString(lang)+(lang==='ru'?' участников':' Members');
+  }).catch(()=>{});
   if(/^\d{1,12}$/.test(F.rb)){
     const j=p=>jget('https://'+p);
     Promise.all([j('users.roproxy.com/v1/users/'+F.rb),j('friends.roproxy.com/v1/users/'+F.rb+'/friends/count'),j('friends.roproxy.com/v1/users/'+F.rb+'/followers/count'),j('friends.roproxy.com/v1/users/'+F.rb+'/followings/count'),
