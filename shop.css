@@ -112,3 +112,6 @@
 .adm .stnums{margin-top:1rem}
 .notice{position:fixed;left:50%;bottom:1rem;translate:-50% 0;z-index:95;display:flex;gap:.8rem;align-items:center;width:max-content;max-width:calc(100% - 2rem);padding:.7rem 1rem;border-radius:14px;background:#fff;color:#000;font:700 .9rem Manrope,sans-serif;overflow-wrap:anywhere}
 .notice span{min-width:0}.notice button{background:none;color:#000;padding:0 .2rem}
+/* ---- задания ---- */
+.task{display:grid;gap:.35rem}.tbar{height:6px;border-radius:9px;background:#ffffff22;overflow:hidden}.tbar i{display:block;height:100%;background:#fff}
+.like:disabled{cursor:default}
