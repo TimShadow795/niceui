@@ -196,6 +196,15 @@ const BADGE_META={
   gifter:{c:'#fb923c',i:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M3.5 9h17M12 9c-2.5 0-4.5-1-4.5-2.8S10 3.8 12 9zM12 9c2.5 0 4.5-1 4.5-2.8S14 3.8 12 9z"/>'}
 };
 Object.assign(L.ru,{n_shop:'Магазин'});Object.assign(L.en,{n_shop:'Shop'});
+Object.assign(BADGE_META,{
+  v100:{c:'#93c5fd',i:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'},
+  v1000:{c:'#c4b5fd',i:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'},
+  fans:{c:'#86efac',i:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6.5M18 14.5c2 .8 3 2.700 3 5.500"/>'},
+  loved:{c:'#fda4af',i:'<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0112 7.200 4.300 4.300 0 0119.500 10c0 5.400-7.500 10-7.500 10z"/><path d="M9 12h6"/>'},
+  streak:{c:'#fdba74',i:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>'}
+});
+Object.assign(L.ru,{b_v100:'100 просмотров',b_v1000:'1000 просмотров',b_fans:'10 подписчиков',b_loved:'25 лайков',b_streak:'7 дней подряд',n_subs:'Подписки',n_tasks:'Задания'});
+Object.assign(L.en,{b_v100:'100 views',b_v1000:'1000 views',b_fans:'10 followers',b_loved:'25 likes',b_streak:'7-day streak',n_subs:'Following',n_tasks:'Tasks'});
 const badgeSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${BADGE_META[k].i}</svg>`;
 // значок: серый кружок с цветной иконкой; название показывается сверху при наведении (data-tip)
 const badgeHtml=k=>{const nm=t('b_'+k);return `<span class="bdg" tabindex="0" role="img" aria-label="${esc(nm)}" data-tip="${esc(nm)}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</span>`};
@@ -432,6 +441,7 @@ async function dash(){
   if(!session)return location.replace('/');
   if(!await mfaGate())return;
   const uid=session.user.id;
+  const rewards=(await sb.rpc('claim_rewards')).data; // до загрузки профиля, чтобы новые значки сразу были видны
   let {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if(pe){app.innerHTML=`<div class="center"><h1 class="logo">:(</h1><p class="mute">${esc(pe.message)}</p><div class="row"><a class="btn ghost" href="/dashboard">↻</a><button class="ghost" id="lo">${t('out')}</button></div></div>`;
     $('#lo').onclick=async()=>{await sb.auth.signOut();location.replace('/')};return}
@@ -466,6 +476,7 @@ async function dash(){
   const noneCard='<div class="pv"><i class="none">—</i></div>';
   const NAV=[['prof','👤','t_prof'],['media','🖼️','n_media'],['look','🎨','t_look'],['fx','✨','t_fx'],['badges','🏅','n_badges'],['wid','🧩','t_wid'],['links','🔗','t_links'],['shop','🛍️','n_shop'],['tpl','📋','t_tpl'],['nicks','🪪','t_nicks'],['sec','🔒','n_sec']];
 NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Аналитика';L.en.n_an='Analytics';L.ru.n_stats='Ссылка';L.en.n_stats='Link';
+NAV.splice(3,0,['subs','🔔','n_subs'],['tasks','🏅','n_tasks']);
 
   app.innerHTML=`<div class="ds">
    <aside class="ds-side"><div class="ds-logo">niceui</div>
@@ -529,13 +540,15 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
      <div class="cd"><h3>${t('vis')}</h3>${sw('vs',t('vis'),F.vis)}<p class="mute sm">${t('v_real')}</p></div>
      <div class="cd"><h3>${lang==='ru'?'Гостевая книга':'Guestbook'}</h3>${sw('gbs',lang==='ru'?'Показывать на странице':'Show on my page',F.gb)}</div>
      <div class="cd" id="dccard" data-nd></div>
-     <div class="cd"><h3>${lang==='ru'?'Мой Discord-сервер':'My Discord server'}</h3>${fld('dsv',lang==='ru'?'Ссылка-приглашение (лучше бессрочная)':'Invite link (a permanent one is best)',F.dsv?'discord.gg/'+F.dsv:'','','discord.gg/...')}</div>
+     <div class="cd"><h3>${lang==='ru'?'Мой Discord-сервер':'My Discord server'}</h3>${fld('dsv',lang==='ru'?'Ссылка-приглашение (лучше бессрочная)':'Invite link (a permanent one is best)',F.dsv?'discord.gg/'+F.dsv:'','','discord.gg/...')}<p class="mute sm" id="dsvst" role="status"></p></div>
      <div class="cd"><h3>${t('clock')}</h3>${sw('ck',t('clock'),F.clock)}${sel('tz',t('tz'),TZ.map(z=>[z,z]),F.tz)}</div>
      <div class="cd"><h3>GitHub · Roblox · Octane</h3>${fld('gh',t('gh'),F.gh)}${fld('rb',t('rb'),F.rb,'','7041264196')}${fld('oct','Octane ID',F.oct,'','1')}</div>
     </section>
 
     <section class="pane" data-pane="links"><div class="cd"><div id="ls2" class="grid"></div><button class="ghost" id="add" type="button">${t('add')}</button></div></section>
 
+    <section class="pane" data-pane="subs" data-nd><div id="subsmount" class="pgbox"></div></section>
+    <section class="pane" data-pane="tasks" data-nd><div id="tasksmount" class="pgbox"></div></section>
     <section class="pane" data-pane="an" data-nd><div id="anmount" class="pgbox"></div></section>
     <section class="pane" data-pane="stats" data-nd><div id="statsmount"></div></section>
     <section class="pane" data-pane="shop" data-nd><div id="shopmount"></div></section>
@@ -705,6 +718,23 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
   };
   renderDc();
 
+  /* ----- проверяем приглашение своего сервера и пишем, что не так ----- */
+  let dsvT,dsvGen=0;
+  const checkDsv=()=>{
+    const raw=$('#dsv').value.trim(),code=inviteCode(raw),out=$('#dsvst'),g=++dsvGen,T=(a,b)=>lang==='ru'?a:b;
+    if(!raw){out.textContent='';return}
+    if(!code){out.textContent=T('Это не похоже на приглашение. Нужно так: discord.gg/abc123','This does not look like an invite: discord.gg/abc123');return}
+    out.textContent='…';
+    fetch('/api/invite?code='+code).then(async r=>{
+      const j=await r.json().catch(()=>null);if(g!==dsvGen)return;
+      if(!j)out.textContent=T('Сервер сайта не отвечает на /api/invite: проверь, что новый worker.js задеплоен.','/api/invite does not respond: deploy the new worker.js.');
+      else if(j.name)out.textContent=T('Найден сервер: ','Found: ')+j.name+T('. Нажми «Сохранить».','. Press Save.');
+      else out.textContent=(r.status===404?T('Приглашение не найдено или истекло.','Invite not found or expired.'):T('Discord не отдал данные.','Discord did not return data.'))+(j.code?' (Discord '+Number(j.code)+')':'');
+    }).catch(()=>{if(g===dsvGen)out.textContent=T('Нет соединения.','No connection.')});
+  };
+  $('#dsv').addEventListener('input',()=>{clearTimeout(dsvT);dsvT=setTimeout(checkDsv,600)});
+  checkDsv();
+
   /* ----- сохранение ----- */
   const collect=()=>{
     const ls=[...document.querySelectorAll('.lrow')].map(r=>{const k=$('.lt',r).value,v=$('.lv',r).value.trim();
@@ -772,6 +802,8 @@ NAV.splice(1,0,['an','📈','n_an'],['stats','🔳','n_stats']);L.ru.n_an='Ан�
     main.querySelectorAll('.pane').forEach(s=>s.classList.toggle('on',s.dataset.pane===k));
     $('#dtitle').textContent=t(NAV.find(n=>n[0]===k)[2]);
     if(k==='an')analytics($('#anmount'),uid).catch(fail);
+    if(k==='subs')subsPane($('#subsmount')).catch(console.error);
+    if(k==='tasks')tasksPane($('#tasksmount'),rewards);
     if(k==='fx')startFx();else stopFx();
     if(k==='tpl'&&!tplLoaded){tplLoaded=true;loadTpl()}
     main.scrollTop=0;
@@ -940,6 +972,20 @@ async function social(p){
   like.onclick=async()=>{like.disabled=true;await setLike(true);like.disabled=false};
   setLike(false);
 
+  const fol=document.createElement('button');fol.type='button';fol.className='like';fol.hidden=true;hero.append(fol);
+  const setFol=async toggle=>{
+    const {data,error}=await sb.rpc('follow_profile',{p_uname:uname,p_toggle:toggle});
+    if(error||!data)return;
+    fol.hidden=false;fol.disabled=data.own;fol.classList.toggle('on',data.following);
+    fol.textContent=(data.own?T('Подписчики','Followers'):data.following?T('Вы подписаны','Following'):T('Подписаться','Follow'))+' · '+Number(data.n).toLocaleString(lang);
+  };
+  fol.onclick=async()=>{
+    const {data:{session:s}}=await sb.auth.getSession();
+    if(!s)return alert(T('Чтобы подписаться, войди в свой аккаунт niceui.','Log in to niceui to follow.'));
+    fol.disabled=true;await setFol(true);
+  };
+  setFol(false);
+
   if(!cleanFx(p.fx).gb)return;
   const {data:{session}}=await sb.auth.getSession(),own=session&&session.user.id===p.id;
   const box=document.createElement('section');box.className='panel gb';
@@ -960,6 +1006,24 @@ async function social(p){
     form.b.value='';say('');load();
   };
   if(await load())grid.append(box);
+}
+
+/* вкладка «Подписки»: на кого подписан и что у них нового */
+async function subsPane(box){
+  const T=(a,b)=>lang==='ru'?a:b,{data,error}=await sb.rpc('my_feed');
+  if(error){box.innerHTML=`<div class="cd"><p class="mute">${T('Не загрузилось. Проверь, что выполнен update2.sql.','Failed to load. Run update2.sql.')}</p></div>`;return}
+  const WHAT={avatar:T('сменил аватар','changed avatar'),bg:T('сменил фон','changed background'),music:T('сменил музыку','changed music'),bio:T('обновил описание','updated bio'),links:T('обновил ссылки','updated links')};
+  const a=n=>`<a href="/${esc(n)}" target="_blank" rel="noopener">@${esc(n)}</a>`;
+  box.innerHTML=`<div class="cd"><h3>${T('Лента','Feed')}</h3>${data.events.map(e=>`<div class="clk"><span>${a(e.username)} ${WHAT[e.what]||''}</span><small class="mute">${new Date(e.created_at).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||`<p class="mute">${T('Пока тихо.','Nothing new yet.')}</p>`}</div>
+    <div class="cd"><h3>${T('Мои подписки','I follow')}</h3><p>${data.following.map(a).join(' · ')||T('Ты пока ни на кого не подписан.','You do not follow anyone yet.')}</p><p class="mute sm">${T('Твоих подписчиков','Your followers')}: ${Number(data.followers)}</p></div>`;
+}
+/* вкладка «Задания»: ежедневные задания и значки за активность */
+function tasksPane(box,r){
+  const T=(a,b)=>lang==='ru'?a:b;
+  if(!r){box.innerHTML=`<div class="cd"><p class="mute">${T('Не загрузилось. Проверь, что выполнен update2.sql.','Failed to load. Run update2.sql.')}</p></div>`;return}
+  const row=(name,now,goal)=>{const v=Math.min(Number(now)||0,goal);return `<div class="task"><div class="clk"><span>${v>=goal?'✓ ':''}${name}</span><b>${v}/${goal}</b></div><div class="tbar"><i style="width:${v/goal*100}%"></i></div></div>`};
+  box.innerHTML=`<div class="cd"><h3>${T('Сегодня','Today')}</h3>${row(T('Зайти в кабинет','Open the dashboard'),1,1)}${row(T('Получить 5 просмотров','Get 5 views'),r.today,5)}${row(T('Обновить что-нибудь на странице','Update something on your page'),r.updated?1:0,1)}<p class="mute sm">${T('Обновляются раз в сутки по UTC.','Reset daily (UTC).')}</p></div>
+    <div class="cd"><h3>${T('Значки','Badges')}</h3>${row(t('b_v100'),r.views,100)}${row(t('b_v1000'),r.views,1000)}${row(t('b_fans'),r.followers,10)}${row(t('b_loved'),r.likes,25)}${row(t('b_streak'),r.streak,7)}<p class="mute sm">${T('Значок выдаётся сам, когда ты открываешь кабинет.','Badges are granted when you open the dashboard.')}</p></div>`;
 }
 
 /* админка: права на каждое действие проверяет база (is_admin), кнопки здесь только интерфейс */
