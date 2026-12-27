@@ -150,11 +150,14 @@ async function invite(request, env, url) {
   const code = url.searchParams.get('code') || '';
   if (request.method !== 'GET' || !/^[a-zA-Z0-9-]{2,32}$/.test(code)) return json({ error: 'bad' }, 400);
   const headers = { 'user-agent': DC_UA };
-  if (env.DISCORD_BOT_TOKEN) headers.authorization = 'Bot ' + env.DISCORD_BOT_TOKEN;
+  const get = h => fetch(`${DC}/invites/${code}?with_counts=true`, { headers: h, cf: { cacheTtlByStatus: { '200-299': 300, '404': 60 } } });
   try {
-    const r = await fetch(`${DC}/invites/${code}?with_counts=true`, { headers, cf: { cacheTtlByStatus: { '200-299': 300, '404': 60 } } });
+    // сначала от имени бота (у него свои лимиты), если не вышло, то без токена
+    let r = env.DISCORD_BOT_TOKEN ? await get({ ...headers, authorization: 'Bot ' + env.DISCORD_BOT_TOKEN }) : null;
+    if (!r || !r.ok) r = await get(headers);
     const i = r.ok ? await r.json() : null;
-    if (!i || !i.guild) return json({ error: 'none' }, r.status === 404 ? 404 : 502);
+    if (!r.ok) console.error('invite', r.status);
+    if (!i || !i.guild) return json({ error: 'none', code: r.status }, r.status === 404 ? 404 : 502);
     return json({ id: i.guild.id, name: i.guild.name, icon: i.guild.icon, online: i.approximate_presence_count, members: i.approximate_member_count },
       200, { 'cache-control': 'public, max-age=300' });
   } catch (e) { console.error('invite', e); return json({ error: 'server' }, 502); }
