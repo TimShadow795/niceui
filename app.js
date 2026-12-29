@@ -1041,10 +1041,14 @@ async function adminCard(box,name,changed){
     await adminCard(box,u.username,changed);if(changed)changed();
   };
   const CLEAR=[['clear_avatar','Удалить аватар','Remove avatar'],['clear_bg','Удалить фон','Remove background'],['clear_music','Удалить музыку','Remove music'],['clear_text','Сбросить имя и био','Reset name and bio'],['clear_links','Удалить ссылки','Remove links'],['clear_gb','Очистить гостевую','Clear guestbook'],['clear_likes','Сбросить лайки','Reset likes'],['clear_reports','Закрыть жалобы','Dismiss reports']];
-  box.innerHTML=`<p><a href="/${esc(u.username)}" target="_blank" rel="noopener">@${esc(u.username)}</a> · ${u.banned?T('забанен','banned'):T('активен','active')} · ${Number(u.views)} ${t('st_views')} · ${T('жалоб','reports')}: ${Number(u.reports)}</p>
+  box.innerHTML=`<div class="au-h"><b>@${esc(u.username)}</b><em class="${u.banned?'bad':''}">${u.banned?T('забанен','banned'):T('активен','active')}</em></div>
+    <p class="mute">${Number(u.views)} ${t('st_views')} · ${T('жалоб','reports')}: ${Number(u.reports)}</p>
+    <div class="adb"><a class="btn ghost sm" href="/${encodeURIComponent(u.username)}" target="_blank" rel="noopener">${T('Открыть профиль','View profile')}</a><button type="button" class="ghost sm" data-copy>${T('Копировать ссылку','Copy link')}</button></div>
+    <h4>${T('Модерация и возможности','Moderation and perks')}</h4>
     <div class="adb"><button type="button" class="sm" data-ban>${u.banned?T('Разбанить','Unban'):T('Забанить','Ban')}</button><button type="button" class="ghost sm" data-shop>${u.shop?T('Выключить магазин','Disable shop'):T('Выдать магазин','Give shop')}</button><button type="button" class="ghost sm" data-nicks>${T('Лимит ников','Name limit')}: ${Number(u.nicks)}</button></div>
-    <div class="bgrid">${Object.keys(BADGE_META).map(k=>`<button type="button" class="bdg big ${has.has(k)?'':'off'}" data-b="${k}" data-tip="${esc(t('b_'+k))}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</button>`).join('')}</div>
-    <div class="adb">${CLEAR.map(([a,ru,en])=>`<button type="button" class="ghost sm" data-a="${a}">${T(ru,en)}</button>`).join('')}</div>`;
+    <h4>${T('Значки','Badges')}</h4><div class="bgrid">${Object.keys(BADGE_META).map(k=>`<button type="button" class="bdg big ${has.has(k)?'':'off'}" data-b="${k}" data-tip="${esc(t('b_'+k))}" style="--bc:${BADGE_META[k].c}">${badgeSvg(k)}</button>`).join('')}</div>
+    <details><summary>${T('Очистка профиля (необратимо)','Clean up profile (cannot be undone)')}</summary><div class="adb">${CLEAR.map(([a,ru,en])=>`<button type="button" class="ghost sm" data-a="${a}">${T(ru,en)}</button>`).join('')}</div></details>`;
+  $('[data-copy]',box).onclick=e=>navigator.clipboard.writeText(location.origin+'/'+encodeURIComponent(u.username)).then(()=>{e.target.textContent=T('Скопировано','Copied')});
   $('[data-ban]',box).onclick=()=>{if(confirm(u.banned?T('Разбанить?','Unban?'):T('Забанить?','Ban?')))run('ban',!u.banned)};
   $('[data-shop]',box).onclick=()=>run('shop',!u.shop);
   $('[data-nicks]',box).onclick=()=>{const n=parseInt(prompt(T('Сколько ников разрешить (1-20)?','How many usernames (1-20)?'),u.nicks),10);if(n>0)run('nicks',n)};
@@ -1070,27 +1074,37 @@ async function adminPage(){
   if(!await mfaGate())return;
   const {data:ok}=await sb.rpc('is_admin');
   if(!ok){app.innerHTML=`<div class="center"><h1 class="logo">404</h1><p class="mute"><a href="/">${T('На главную','Home')}</a></p></div>`;return}
+  const TABS=[['users',T('Пользователи','Users')],['reports',T('Жалобы','Reports')],['notice',T('Объявление','Announcement')],['log',T('Журнал','Log')]];
   app.innerHTML=`<main class="top50 adm"><a class="shop-back" href="/dashboard">← ${T('В кабинет','Dashboard')}</a><h1>${T('Админка','Admin')}</h1>
     <div class="stnums" id="ast"></div>
-    <div class="cd"><h3>${T('Объявление на весь сайт','Site announcement')}</h3><form id="an" class="mylink"><input id="ant" maxlength="200" placeholder="${T('Пусто = убрать','Empty = remove')}"><button type="submit" class="sm">${t('save')}</button></form></div>
-    <div class="cd"><h3>${T('Пользователи','Users')}</h3><input id="au" maxlength="20" placeholder="${T('поиск по нику','search username')}"><div id="ares"></div><div id="alist"></div></div>
-    <div class="cd"><h3>${T('Жалобы','Reports')}</h3><div id="arep"></div></div>
-    <div class="cd"><h3>${T('Журнал действий','Action log')}</h3><div id="alog"></div></div></main>`;
-  const open=name=>{adminCard($('#ares'),name,refresh);$('#ares').scrollIntoView({behavior:'smooth',block:'nearest'})};
+    <nav class="lb-tabs au-tabs">${TABS.map(([k,l])=>`<button type="button" data-tab="${k}">${l} <i></i></button>`).join('')}</nav>
+    <section data-s="users" class="au-cols"><div class="cd"><input id="au" maxlength="20" placeholder="${T('Поиск по нику ( / ), Enter открывает первого','Search username ( / ), Enter opens first')}">
+      <div class="adb"><select id="af"><option value="all">${T('Все','All')}</option><option value="banned">${T('Забаненные','Banned')}</option></select><select id="as"><option value="def">${T('Обычный порядок','Default order')}</option><option value="views">${T('По просмотрам','By views')}</option></select></div><div id="alist"></div></div>
+      <div class="cd au-card"><div id="ares"><p class="mute">${T('Выбери пользователя из списка.','Pick a user from the list.')}</p></div></div></section>
+    <section data-s="reports" class="cd"><div id="arep"></div></section>
+    <section data-s="notice" class="cd"><form id="an" class="mylink"><input id="ant" maxlength="200" placeholder="${T('Пусто = убрать','Empty = remove')}"><button type="submit" class="sm">${t('save')}</button></form></section>
+    <section data-s="log" class="cd"><div id="alog"></div></section></main>`;
+  const tab=k=>{app.querySelectorAll('[data-s]').forEach(x=>x.hidden=x.dataset.s!==k);app.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===k))};
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));tab('users');
+  const open=name=>{tab('users');adminCard($('#ares'),name,refresh);$('#ares').scrollIntoView({behavior:'smooth',block:'nearest'})};
   const bindOpen=box=>box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>open(b.dataset.u));
   let gen=0;
   const users=async()=>{
     const g=++gen,{data,error}=await sb.rpc('admin_users',{p_q:$('#au').value.trim()}),box=$('#alist');
     if(g!==gen)return;
     if(error){box.textContent=error.message;return}
-    box.innerHTML=(data||[]).map(u=>`<div class="gbi"><div><b>@${esc(u.username)}</b> <small>${Number(u.views)} ${t('st_views')}${u.banned?' · '+T('бан','banned'):''}</small></div><button type="button" class="ghost sm" data-u="${esc(u.username)}">${T('Открыть','Open')}</button></div>`).join('');
+    let list=(data||[]).filter(u=>$('#af').value!=='banned'||u.banned);
+    if($('#as').value==='views')list=[...list].sort((x,y)=>y.views-x.views);
+    box.innerHTML=list.map(u=>`<div class="gbi"><div><b>@${esc(u.username)}</b> <small>${Number(u.views)} ${t('st_views')}${u.banned?' · '+T('бан','banned'):''}</small></div><button type="button" class="ghost sm" data-u="${esc(u.username)}">${T('Открыть','Open')}</button></div>`).join('')||`<p class="mute">${T('Никого не найдено.','No users found.')}</p>`;
     bindOpen(box);
   };
   const reports=async()=>{
     const {data,error}=await sb.rpc('admin_reports'),box=$('#arep');
     if(error){box.textContent=error.message;return}
-    box.innerHTML=(data||[]).map(r=>`<div class="gbi"><div><b>@${esc(r.username)}</b> <small>${new Date(r.created_at).toLocaleString(lang)}</small><p>${esc(r.reason)}</p></div><button type="button" class="ghost sm" data-u="${esc(r.username)}">${T('Открыть','Open')}</button><button type="button" class="ghost sm" data-x="${Number(r.id)}">✕</button></div>`).join('')||`<p class="mute">${T('Жалоб нет.','No reports.')}</p>`;
+    box.innerHTML=(data||[]).map(r=>`<div class="gbi"><div><b>@${esc(r.username)}</b> <small>${new Date(r.created_at).toLocaleString(lang)}</small><p>${esc(r.reason)}</p></div><button type="button" class="ghost sm" data-u="${esc(r.username)}">${T('Открыть','Open')}</button><button type="button" class="ghost sm" data-ban="${esc(r.username)}">${T('Бан','Ban')}</button><button type="button" class="ghost sm" data-x="${Number(r.id)}" title="${T('Закрыть жалобу','Dismiss')}">✕</button></div>`).join('')||`<p class="mute">${T('Жалоб нет.','No reports.')}</p>`;
     bindOpen(box);
+    $('[data-tab=reports] i').textContent=(data||[]).length||'';
+    box.querySelectorAll('[data-ban]').forEach(b=>b.onclick=async()=>{const n=b.dataset.ban;if(!confirm(T('Забанить @','Ban @')+n+'?'))return;const {error}=await sb.rpc('admin_do',{p_uname:n,p_action:'ban',p_value:true});if(error)return alert(error.message);refresh()});
     box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await sb.rpc('admin_del_report',{p_id:+b.dataset.x});refresh()});
   };
   const stats=async()=>{
@@ -1100,7 +1114,10 @@ async function adminPage(){
     $('#alog').innerHTML=(s.log||[]).map(l=>`<div class="clk"><span>${esc(l.action)} · @${esc(l.target)}</span><small>${new Date(l.created_at).toLocaleString(lang)}</small></div>`).join('')||'<p class="mute">—</p>';
   };
   function refresh(){stats();users();reports()}
-  $('#au').oninput=users;
+  let wait;$('#au').oninput=()=>{clearTimeout(wait);wait=setTimeout(users,250)};
+  $('#au').onkeydown=async e=>{if(e.key!=='Enter')return;clearTimeout(wait);await users();$('#alist [data-u]')?.click()};
+  $('#af').onchange=$('#as').onchange=users;
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest('input,textarea')){e.preventDefault();tab('users');$('#au').focus()}});
   sb.rpc('site_notice').then(({data})=>{$('#ant').value=data||''});
   $('#an').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('admin_notice',{p_text:$('#ant').value});if(error)return alert(error.message);alert(t('saved'));stats()};
   refresh();
